@@ -60,6 +60,8 @@
   .hero::after{content:"NYA";position:absolute;right:-.08em;bottom:-.2em;font-family:var(--display);font-size:clamp(9rem,45vw,22rem);color:#fff;opacity:.035;line-height:1;pointer-events:none}
   .hero h1{font-size:clamp(3rem,14vw,6.2rem);margin:.15em 0 .3em}
   .hero h1 em{font-style:normal;color:var(--gold)}
+  .hero h1{margin-bottom:.05em}
+  .hero .sub{font-family:var(--display);font-size:clamp(1.4rem,6vw,2.2rem);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:.8em}
   .hero .lead{font-size:1.08rem;color:#cfcac1}
   .hero-ctas{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 30px}
   .facts{display:grid;grid-template-columns:1fr;gap:10px;list-style:none}
@@ -127,11 +129,9 @@
 
   /* Local */
   .local{display:grid;gap:14px;margin-top:28px}
-  .local .ph{aspect-ratio:16/10;border-radius:var(--radius);border:1px dashed var(--gold)}
 
-  .map{margin-top:24px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);aspect-ratio:4/3;background:var(--surface)}
+  .map{border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);aspect-ratio:4/3;background:var(--surface)}
   .map iframe{width:100%;height:100%;border:0;display:block;filter:grayscale(.2) contrast(1.05)}
-  @media (min-width:700px){.map{aspect-ratio:21/9}}
   footer.site{border-top:1px solid var(--line);padding:36px 0 30px;color:var(--muted);font-size:.85rem}
   footer.site .logo{color:var(--text);display:inline-block;margin-bottom:8px}
 
@@ -190,7 +190,8 @@
   <section class="hero">
     <div class="wrap">
       <p class="kicker">San Pedro, Buenos Aires · +1000 en stock</p>
-      <h1>Elegí tu camiseta.<br><em>Elegí NYA.</em></h1>
+      <h1>NYA <em>Fútbol</em></h1>
+      <p class="sub">Jerseys &amp; Más</p>
       <p class="lead">Camisetas de fútbol de clubes y selecciones, retro, conjuntos y línea de niños. Vení al local o pedila por WhatsApp: enviamos a todo el país.</p>
       <div class="hero-ctas">
         <a class="btn btn-wa js-wa" data-msg="Hola, vi la web y quería consultar por una camiseta" href="#"><svg class="ico"><use href="#i-wa"/></svg>Consultar por WhatsApp</a>
@@ -301,33 +302,20 @@
   <section id="local">
     <div class="wrap">
       <div class="local">
-        <div class="ph" role="img" aria-label="Espacio para foto del local">
-          <svg><use href="#i-pin"/></svg><strong>Foto del local</strong><span>Pendiente: usar foto de la destacada “LOCAL”</span>
+        <div class="map">
+          <iframe title="Mapa: NYA Fútbol, Bottaro 895, San Pedro, Buenos Aires"
+            src="https://maps.google.com/maps?q=Bottaro%20895%2C%20San%20Pedro%2C%20Buenos%20Aires&amp;z=16&amp;output=embed"
+            loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
         </div>
         <div>
           <p class="kicker">Vení a verlas</p>
           <h2>Nuestro local</h2>
           <p class="lead">Bottaro 895, San Pedro, Buenos Aires.<br>Lunes a sábado de 9 a 13 hs y de 17 a 20:30 hs.</p>
           <div class="hero-ctas">
-            <a class="btn btn-ghost" href="https://www.google.com/maps/search/?api=1&amp;query=Bottaro+895+San+Pedro+Buenos+Aires" target="_blank" rel="noopener"><svg class="ico"><use href="#i-pin"/></svg>Cómo llegar</a>
+            <a class="btn btn-light" href="https://www.google.com/maps/search/?api=1&amp;query=Bottaro+895+San+Pedro+Buenos+Aires" target="_blank" rel="noopener"><svg class="ico"><use href="#i-pin"/></svg>Abrir en Google Maps</a>
             <a class="btn btn-wa js-wa" data-msg="Hola, vi la web y quería consultar si tienen stock antes de ir al local" href="#"><svg class="ico"><use href="#i-wa"/></svg>Consultar stock</a>
           </div>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="mapa">
-    <div class="wrap">
-      <p class="kicker">Cómo llegar</p>
-      <h2>Bottaro 895, San Pedro</h2>
-      <div class="map">
-        <iframe title="Mapa: NYA Fútbol, Bottaro 895, San Pedro, Buenos Aires"
-          src="https://maps.google.com/maps?q=Bottaro%20895%2C%20San%20Pedro%2C%20Buenos%20Aires&amp;z=16&amp;output=embed"
-          loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-      </div>
-      <div class="hero-ctas">
-        <a class="btn btn-light" href="https://www.google.com/maps/search/?api=1&amp;query=Bottaro+895+San+Pedro+Buenos+Aires" target="_blank" rel="noopener"><svg class="ico"><use href="#i-pin"/></svg>Abrir en Google Maps</a>
       </div>
     </div>
   </section>
