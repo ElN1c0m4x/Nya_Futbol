@@ -122,6 +122,7 @@
     <div class="tabs" role="tablist" aria-label="Secciones del panel">
       <button type="button" role="tab" aria-selected="true" aria-controls="tab-productos" data-tab="productos">Productos</button>
       <button type="button" role="tab" aria-selected="false" aria-controls="tab-inicio" data-tab="inicio">Inicio (carrusel)</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="tab-fechas" data-tab="fechas">Fechas especiales</button>
     </div>
     <div id="tab-productos" role="tabpanel">
     <div class="bar">
@@ -145,6 +146,29 @@
       <p class="hint">Son las camisetas grandes que pasan al abrir la web. La imagen de la camiseta (PNG sin fondo) y la del escudo o mapa de fondo se preparan antes, por ejemplo con IA. Con las flechas cambiás el orden.</p>
       <p class="msg" id="ini-msg"></p>
       <div class="list" id="ini-lista"></div>
+    </div>
+
+    <div id="tab-fechas" role="tabpanel" hidden>
+      <div class="bar"><h2>Fechas especiales</h2></div>
+      <p class="hint" style="margin-bottom:14px">Decora la web para la fecha: cartel arriba, logo con gorro, luces y nieve en Navidad, papel picado en Año Nuevo y huevitos en Pascua.</p>
+      <form class="card" id="form-tema">
+        <div class="field">
+          <label>Decoración</label>
+          <div class="list" id="t-opciones" style="gap:8px">
+            <label class="check"><input type="radio" name="tema" value="auto"> Automática según la fecha <small style="color:var(--muted)">(Navidad del 1 al 26/12 · Año Nuevo del 27/12 al 6/1 · Pascua en Semana Santa)</small></label>
+            <label class="check"><input type="radio" name="tema" value="ninguno"> Apagada</label>
+            <label class="check"><input type="radio" name="tema" value="navidad"> Navidad <a href="./?tema=navidad" target="_blank" rel="noopener">ver cómo queda</a></label>
+            <label class="check"><input type="radio" name="tema" value="anio"> Año Nuevo <a href="./?tema=anio" target="_blank" rel="noopener">ver cómo queda</a></label>
+            <label class="check"><input type="radio" name="tema" value="pascua"> Pascua <a href="./?tema=pascua" target="_blank" rel="noopener">ver cómo queda</a></label>
+          </div>
+        </div>
+        <p class="hint" style="margin:0 0 10px">Texto del cartel de arriba. Si lo dejás vacío se usa el de ejemplo. En Año Nuevo podés escribir {año} y se reemplaza solo.</p>
+        <div class="field"><label for="t-msg-navidad">Cartel de Navidad</label><input id="t-msg-navidad" data-clave="msg_navidad" maxlength="90" placeholder="🎄 Felices fiestas · Regalá la camiseta de su equipo"></div>
+        <div class="field"><label for="t-msg-anio">Cartel de Año Nuevo</label><input id="t-msg-anio" data-clave="msg_anio" maxlength="90" placeholder="🥂 ¡Feliz {año}! Arrancá el año con la camiseta nueva"></div>
+        <div class="field"><label for="t-msg-pascua">Cartel de Pascua</label><input id="t-msg-pascua" data-clave="msg_pascua" maxlength="90" placeholder="🐣 Felices Pascuas de parte de NYA"></div>
+        <button class="btn btn-gold" id="tema-guardar">Guardar</button>
+        <p class="msg" id="tema-msg"></p>
+      </form>
     </div>
   </section>
 </main>
@@ -547,9 +571,9 @@
     const t = e.target.closest("[data-tab]");
     if (!t) return;
     document.querySelectorAll(".tabs [data-tab]").forEach((b) => b.setAttribute("aria-selected", b === t));
-    $("tab-productos").hidden = t.dataset.tab !== "productos";
-    $("tab-inicio").hidden = t.dataset.tab !== "inicio";
+    ["productos", "inicio", "fechas"].forEach((n) => { $("tab-" + n).hidden = t.dataset.tab !== n; });
     if (t.dataset.tab === "inicio" && !inicioCargado) cargarInicio();
+    if (t.dataset.tab === "fechas") cargarTema();
   });
 
   // ---- Inicio (carrusel de camisetas grandes) ----
@@ -691,6 +715,29 @@
     } finally {
       $("ini-guardar").disabled = false;
     }
+  });
+
+  // ---- Fechas especiales ----
+  async function cargarTema() {
+    msg("tema-msg", "Cargando…");
+    const { data, error } = await sb.from("ajustes").select("clave,valor");
+    if (error) return msg("tema-msg", "No se pudo cargar: " + error.message, "err");
+    const v = Object.fromEntries(data.map((x) => [x.clave, x.valor]));
+    const sel = document.querySelector(`input[name="tema"][value="${v.tema || "auto"}"]`) || document.querySelector('input[name="tema"][value="auto"]');
+    sel.checked = true;
+    $("form-tema").querySelectorAll("[data-clave]").forEach((i) => { i.value = v[i.dataset.clave] || ""; });
+    msg("tema-msg", "");
+  }
+  $("form-tema").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    $("tema-guardar").disabled = true;
+    msg("tema-msg", "Guardando…");
+    const filas = [{ clave: "tema", valor: document.querySelector('input[name="tema"]:checked')?.value || "auto" },
+      ...[...$("form-tema").querySelectorAll("[data-clave]")].map((i) => ({ clave: i.dataset.clave, valor: i.value.trim() }))];
+    const { error } = await sb.from("ajustes").upsert(filas, { onConflict: "clave" });
+    $("tema-guardar").disabled = false;
+    if (error) return msg("tema-msg", "No se pudo guardar: " + error.message, "err");
+    msg("tema-msg", "Guardado. Recargá la web para verlo.", "ok");
   });
 
   // ---- Datos de pago ----

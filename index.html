@@ -544,6 +544,30 @@
   footer.site nav a:hover{transform:translateX(4px)}
   .ft-social a{transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .2s,color .2s}
   .ft-social a:hover{transform:translateY(-3px) rotate(-8deg)}
+  /* ---- Fechas especiales (se eligen en el panel) ---- */
+  .tema-bar{position:relative;z-index:21;text-align:center;padding:9px 48px;font:700 .86rem/1.3 var(--body);color:#fff;background:linear-gradient(90deg,#8e0b1b,#d6322f,#8e0b1b)}
+  .tema-bar[hidden]{display:none}
+  html.t-anio .tema-bar{background:linear-gradient(100deg,#141416 30%,#3a2e14 50%,#141416 70%) 0 0/300% 100%;color:var(--gold);animation:brilloBar 5s linear infinite}
+  html.t-pascua .tema-bar{background:linear-gradient(90deg,#f7b6c8,#c9b8f0,#b8e0d2);color:#2a1a33}
+  @keyframes brilloBar{from{background-position:100% 0}to{background-position:-100% 0}}
+  .tema-fx{position:fixed;inset:0;z-index:25;pointer-events:none}
+  html[class*="t-"] .top .logo{position:relative}
+  html[class*="t-"] .top .logo::before{content:"";position:absolute;pointer-events:none;background:no-repeat center/contain}
+  html.t-navidad .top .logo::before{left:-13px;top:-12px;width:28px;height:24px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 34'%3E%3Cpath d='M5 26C10 10 22 1 34 7c-4 5-6 11-4 19z' fill='%23d6322f'/%3E%3Crect x='2' y='23' width='33' height='9' rx='4.5' fill='%23fff'/%3E%3Ccircle cx='35' cy='7' r='4.5' fill='%23fff'/%3E%3C/svg%3E");transform:rotate(-20deg)}
+  html.t-anio .top .logo::before{left:-8px;top:-16px;width:20px;height:24px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 34'%3E%3Cpath d='M15 4 27 31H3z' fill='%23d4a64a'/%3E%3Cpath d='M10 15h10M7 22h16' stroke='%231a1408' stroke-width='2.2'/%3E%3Ccircle cx='15' cy='4' r='3.5' fill='%23fff'/%3E%3C/svg%3E");transform:rotate(-18deg)}
+  html.t-pascua .top .logo::before{left:0;top:-19px;width:30px;height:26px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 34'%3E%3Cg transform='rotate(-12 12 17)'%3E%3Cellipse cx='12' cy='17' rx='6' ry='15' fill='%23fff'/%3E%3Cellipse cx='12' cy='18' rx='3' ry='11' fill='%23f7b6c8'/%3E%3C/g%3E%3Cg transform='rotate(12 28 17)'%3E%3Cellipse cx='28' cy='17' rx='6' ry='15' fill='%23fff'/%3E%3Cellipse cx='28' cy='18' rx='3' ry='11' fill='%23f7b6c8'/%3E%3C/g%3E%3C/svg%3E")}
+  html.t-navidad header.top::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:12px;pointer-events:none;
+    background:radial-gradient(circle,#ff4d4d 0 3px,transparent 3.6px) 0 50%/66px 12px repeat-x,radial-gradient(circle,#3ecf8e 0 3px,transparent 3.6px) 22px 50%/66px 12px repeat-x,radial-gradient(circle,#ffd34d 0 3px,transparent 3.6px) 44px 50%/66px 12px repeat-x;
+    animation:luces 1.4s steps(2) infinite}
+  @keyframes luces{50%{filter:brightness(.5) saturate(.6)}}
+  html.t-anio header.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--gold),#fff,var(--gold),transparent) 0 0/40% 100% no-repeat;animation:brilloLinea 3s linear infinite}
+  @keyframes brilloLinea{from{background-position:-60% 0}to{background-position:160% 0}}
+  html.t-pascua header.top::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:8px;pointer-events:none;
+    background:radial-gradient(ellipse 3px 4px,#f7b6c8 96%,transparent) 0 50%/48px 8px repeat-x,radial-gradient(ellipse 3px 4px,#c9b8f0 96%,transparent) 16px 50%/48px 8px repeat-x,radial-gradient(ellipse 3px 4px,#b8e0d2 96%,transparent) 32px 50%/48px 8px repeat-x}
+  html.t-navidad .card{position:relative}
+  html.t-navidad .card::before{content:"";position:absolute;left:-2px;right:-2px;top:-1px;height:13px;z-index:2;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath d='M0 0h120v6c-8 0-10 6-18 6s-8-7-16-7-10 6-20 6-10-7-20-7-12 9-22 9S12 6 0 7z' fill='%23fff'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+  html.t-navidad .fab-wa{position:relative}
+  html.t-navidad .fab-wa::after{content:"";position:absolute;right:-6px;top:-12px;width:30px;height:26px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 34'%3E%3Cpath d='M5 26C10 10 22 1 34 7c-4 5-6 11-4 19z' fill='%23d6322f'/%3E%3Crect x='2' y='23' width='33' height='9' rx='4.5' fill='%23fff'/%3E%3Ccircle cx='35' cy='7' r='4.5' fill='%23fff'/%3E%3C/svg%3E") no-repeat center/contain;transform:rotate(18deg) scaleX(-1)}
   .galeria-local img{cursor:zoom-in}
   .envios-g{display:grid;gap:14px;margin-top:28px}
   .envios-g .two{margin-top:0;align-content:start}
@@ -584,6 +608,7 @@
 </svg>
 
 <div class="progress" id="progress" aria-hidden="true"></div>
+<div class="tema-bar" id="tema-bar" role="note" hidden></div>
 <header class="top">
   <div class="wrap">
     <a class="logo" href="#inicio" aria-label="NYA Fútbol, inicio">NYA<span>FÚTBOL</span></a>
@@ -1470,6 +1495,75 @@
   document.addEventListener("visibilitychange", clPlay);
 
   }
+  // ---- Fechas especiales: Navidad, Año Nuevo y Pascua ----
+  // ajustes.tema: "auto" (según la fecha), "ninguno", "navidad", "anio" o "pascua". Para probar: ?tema=navidad
+  function fechaPascua(y) {
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
+      g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4,
+      l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    return new Date(y, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1);
+  }
+  function temaSegunFecha(d = new Date()) {
+    const mes = d.getMonth(), dia = d.getDate();
+    if (mes === 11 && dia <= 26) return "navidad";
+    if ((mes === 11 && dia >= 27) || (mes === 0 && dia <= 6)) return "anio";
+    const dif = (new Date(d.getFullYear(), mes, dia) - fechaPascua(d.getFullYear())) / 864e5;
+    return dif >= -7 && dif <= 1 ? "pascua" : "";
+  }
+  function aplicarTema(aj) {
+    const hoy = new Date(), anio = hoy.getMonth() === 11 ? hoy.getFullYear() + 1 : hoy.getFullYear();
+    const TEMAS = {
+      navidad: { fx: "nieve", msg: "🎄 Felices fiestas · Regalá la camiseta de su equipo" },
+      anio: { fx: "confeti", msg: `🥂 ¡Feliz ${anio}! Arrancá el año con la camiseta nueva` },
+      pascua: { fx: "huevos", msg: "🐣 Felices Pascuas de parte de NYA" },
+    };
+    const prueba = new URLSearchParams(location.search).get("tema");
+    let t = prueba || aj.tema || "auto";
+    if (t === "auto") t = temaSegunFecha(hoy);
+    if (!TEMAS[t]) return;
+    document.documentElement.classList.add("t-" + t);
+    const bar = $("tema-bar");
+    bar.textContent = (aj["msg_" + t] || TEMAS[t].msg).replace("{año}", anio);
+    bar.hidden = false;
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) particulas(TEMAS[t].fx);
+  }
+  function particulas(tipo) {
+    const c = document.createElement("canvas");
+    c.className = "tema-fx"; c.setAttribute("aria-hidden", "true");
+    document.body.appendChild(c);
+    const ctx = c.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1);
+    let W = 0, H = 0;
+    const medir = () => { W = innerWidth; H = innerHeight; c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    medir(); addEventListener("resize", medir);
+    const COL = { nieve: ["#ffffff"], confeti: ["#d4a64a", "#f4f1ea", "#ffd34d", "#e2b75c", "#ff6b6b", "#6cb2e6"], huevos: ["#f7b6c8", "#b8e0d2", "#fde2a7", "#c9b8f0", "#a8d8f0"] }[tipo];
+    const nueva = (ini) => ({
+      x: Math.random() * W, y: ini ? Math.random() * H : -20,
+      r: tipo === "nieve" ? 1.2 + Math.random() * 2.6 : tipo === "huevos" ? 5 + Math.random() * 4 : 4 + Math.random() * 4,
+      vy: tipo === "nieve" ? 0.4 + Math.random() * 0.9 : tipo === "huevos" ? 0.6 + Math.random() * 0.7 : 1 + Math.random() * 1.4,
+      vx: (Math.random() - 0.5) * 0.6, a: Math.random() * 6.28, va: (Math.random() - 0.5) * 0.08,
+      col: COL[Math.floor(Math.random() * COL.length)], o: tipo === "nieve" ? 0.35 + Math.random() * 0.5 : 0.85,
+    });
+    const ps = Array.from({ length: innerWidth < 700 ? 26 : 50 }, () => nueva(true));
+    let corre = true;
+    document.addEventListener("visibilitychange", () => { const antes = corre; corre = !document.hidden; if (corre && !antes) requestAnimationFrame(cuadro); });
+    function cuadro() {
+      if (!corre) return;
+      ctx.clearRect(0, 0, W, H);
+      ps.forEach((p, i) => {
+        p.y += p.vy; p.x += p.vx + Math.sin(p.a) * 0.3; p.a += p.va;
+        if (p.y > H + 20) { ps[i] = nueva(false); return; }
+        ctx.globalAlpha = p.o; ctx.fillStyle = p.col;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
+        if (tipo === "nieve") { ctx.beginPath(); ctx.arc(0, 0, p.r, 0, 6.28); ctx.fill(); }
+        else if (tipo === "huevos") { ctx.beginPath(); ctx.ellipse(0, 0, p.r * 0.78, p.r, 0, 0, 6.28); ctx.fill(); ctx.fillStyle = "rgba(255,255,255,.65)"; ctx.fillRect(-p.r * 0.7, -1, p.r * 1.4, 2); }
+        else ctx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2);
+        ctx.restore();
+      });
+      requestAnimationFrame(cuadro);
+    }
+    cuadro();
+  }
+
   // ---- Fotos del local en grande ----
   function galeriaLocal() {
     const fotos = [...document.querySelectorAll(".galeria-local img")];
@@ -1567,7 +1661,7 @@
     els.forEach((el) => rv.observe(el));
   }
 
-  Promise.all([cargarProductos(), cargarAjustes()]).then(([lista, aj]) => { if (lista) productos = lista; ajustes = aj; initCatalogo(); galeriaLocal(); microInteracciones(); });
+  Promise.all([cargarProductos(), cargarAjustes()]).then(([lista, aj]) => { if (lista) productos = lista; ajustes = aj; initCatalogo(); galeriaLocal(); microInteracciones(); aplicarTema(aj); });
 
   document.querySelectorAll(".js-wa").forEach((a) => {
     a.href = waLink(a.dataset.msg);
