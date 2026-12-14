@@ -315,6 +315,7 @@
   .pm-lbl{font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
   .pm-talles{display:flex;flex-wrap:wrap;gap:8px}
   .pm-talles button{min-width:52px;min-height:46px;padding:0 .8em;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:700 .95rem var(--body);cursor:pointer}
+  .pm-talles button:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
   .pm-talles button[aria-checked="true"]{background:var(--gold);border-color:var(--gold);color:#1a1408}
   .pm-err{color:#ff8a80;font-size:.85rem}
   .pm-qty{display:flex;align-items:center;justify-content:space-between}
@@ -627,6 +628,7 @@
   <a class="fab-wa js-wa" data-msg="Hola, vi la web y quería hacer una consulta" href="#" aria-label="Escribinos por WhatsApp"><svg class="ico"><use href="#i-wa"/></svg></a>
 </div>
 
+<script src="config.js"></script>
 <script>
   const WA = "5493329392107";
   const waLink = (msg) => "https://wa.me/" + WA + "?text=" + encodeURIComponent(msg);
@@ -634,7 +636,7 @@
   // Productos: solo lo publicado en Instagram (ver datos.md). Precio sin publicar = null.
   // cat: arg | sel | eur | sud | nino | otros · retro: true si la publicación dice "Retro"
   // marca: la que se ve en la foto · likes: me gusta de la publicación (14/12/2026) · precio: número en pesos cuando el dueño lo confirme
-  const productos = [
+  const productosLocal = [
     { nombre: "Conjunto River negro", detalle: "Remera + short", talles: "Consultar talles", tag: "Más pedido", cat: "arg", marca: "adidas", likes: 41800, linea: "adulto", post: "Dg0IejHm3Ra" },
     { nombre: "Camiseta Boca 2026/27", detalle: "Termosellados · Calidad nacional", talles: null, cat: "arg", marca: "adidas", likes: 455, linea: "adulto", post: "DfPZn9PmyIz" },
     { nombre: "Camiseta River 2026/27 roja", detalle: "Lo nuevo 2026/27", talles: null, tag: "Nuevo", cat: "arg", marca: "adidas", likes: 1399, linea: "adulto", post: "DfA5YXdm5OU" },
@@ -660,6 +662,29 @@
     { nombre: "Short Jordan negro", detalle: "Diamond Import", talles: null, cat: "otros", marca: "Jordan", likes: 5215, linea: "adulto", post: "Df-nEarm-qJ" },
     { nombre: "Conjuntos de niño", detalle: "Escudos y marca bordados", talles: "Del 8 al 16", tag: "Niños", cat: "nino", marca: null, likes: 1833, linea: "nino", post: "Dfrr43-m1ON" },
   ];
+  productosLocal.forEach((p) => { p.foto = "img/" + p.post + ".jpg"; p.ig = p.post; });
+  let productos = productosLocal;
+
+  // Productos desde Supabase (config.js). Si no está configurado o falla, se usa la lista local de arriba.
+  async function cargarProductos() {
+    const cfg = window.NYA_CONFIG || {};
+    if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) return null;
+    try {
+      const r = await fetch(cfg.supabaseUrl + "/rest/v1/productos?select=*&activo=eq.true&order=orden.asc,creado.desc",
+        { headers: { apikey: cfg.supabaseAnonKey } });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const rows = await r.json();
+      if (!rows.length) return null;
+      return rows.map((x) => ({
+        post: x.id, ig: x.instagram_post || null, foto: x.foto_url || "", nombre: x.nombre, detalle: x.detalle || "",
+        talles: x.talles_info || null, tag: x.etiqueta || null, cat: x.categoria, retro: !!x.retro, marca: x.marca || null,
+        likes: x.likes || 0, linea: x.linea, precio: typeof x.precio === "number" ? x.precio : null, stock: x.talles || {},
+      }));
+    } catch (e) {
+      console.warn("Supabase no respondió, uso el catálogo local", e);
+      return null;
+    }
+  }
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -727,6 +752,7 @@
 
   render(); schedule();
 
+  function initCatalogo() {
   // ---- Catálogo con filtros ----
   const CATS = [["todos", "Todas"], ["arg", "River y Boca"], ["sel", "Selecciones"], ["eur", "Europa"], ["sud", "Brasil"], ["retro", "Retro"], ["nino", "Niños"], ["otros", "Shorts"]];
   const TALLES = ["S", "M", "L", "XL", "8–16"];
@@ -734,6 +760,12 @@
   const fmtPrecio = (n) => "$ " + n.toLocaleString("es-AR");
   const norm = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const enCat = (p, c) => c === "todos" || p.cat === c || (c === "retro" && p.retro);
+  const conStock = (p) => p.stock && Object.keys(p.stock).length ? p.stock : null;
+  const tallesTxt = (p) => {
+    const st = conStock(p);
+    if (st) { const d = Object.keys(st).filter((t) => st[t] > 0); return d.length ? "Talles " + esc(d.join(" ")) : '<span class="falta">Sin stock</span>'; }
+    return p.talles ? esc(p.talles) : '<span class="falta">Talles</span>';
+  };
   const enTalle = (p, t) => !t || (t === "8–16" ? p.linea === "nino" : p.linea !== "nino");
   const conPrecio = productos.filter((p) => typeof p.precio === "number");
   const st = { q: "", cat: "todos", marcas: new Set(), talle: null, min: null, max: null, sort: "dest" };
@@ -742,15 +774,15 @@
   productos.forEach((p, i) => { p.i = i; });
   grid.innerHTML = productos.map((p, i) => `
     <article class="card" id="p-${p.post}" data-i="${i}">
-      <button type="button" class="card-open" data-open="${i}" aria-label="Ver ${esc(p.nombre)} y elegir talle"><img class="foto" src="img/${p.post}.jpg" alt="" width="1080" height="1350" ${i < 4 ? "" : 'loading="lazy"'} decoding="async"><span class="ver">Ver talles</span></button>
+      <button type="button" class="card-open" data-open="${i}" aria-label="Ver ${esc(p.nombre)} y elegir talle"><img class="foto" src="${esc(p.foto)}" alt="" width="1080" height="1350" ${i < 4 ? "" : 'loading="lazy"'} decoding="async"><span class="ver">Ver talles</span></button>
       <div class="card-body">
         ${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ""}
         <span class="marca">${esc(p.marca || "Varias marcas")}</span>
         <h3>${esc(p.nombre)}</h3>
-        <p class="meta">${esc(p.detalle)} · ${p.talles ? esc(p.talles) : '<span class="falta">Talles</span>'}</p>
+        <p class="meta">${esc(p.detalle)} · ${tallesTxt(p)}</p>
         <p class="price">${typeof p.precio === "number" ? fmtPrecio(p.precio) : '<span class="falta">Precio a confirmar</span>'}</p>
         <div class="card-acts"><a class="btn btn-gold" href="${waLink("Hola, vi la web y quería consultar por " + p.nombre)}" target="_blank" rel="noopener">Consultar</a><button type="button" class="btn btn-ghost add" data-open="${i}" aria-label="Agregar ${esc(p.nombre)} al carrito"><svg class="ico"><use href="#i-cart"/></svg></button></div>
-        <a class="ig" href="https://www.instagram.com/nya_futbol/p/${p.post}/" target="_blank" rel="noopener">Ver en Instagram</a>
+        ${p.ig ? `<a class="ig" href="https://www.instagram.com/nya_futbol/p/${esc(p.ig)}/" target="_blank" rel="noopener">Ver en Instagram</a>` : ""}
       </div>
     </article>`).join("");
   const cards = [...grid.children];
@@ -878,7 +910,7 @@
 
   // Más gustados
   document.getElementById("f-top").innerHTML = [...productos].sort((a, b) => b.likes - a.likes).slice(0, 4).map((p) => `
-    <li><button type="button" data-go="${p.post}"><img src="img/${p.post}.jpg" alt="" loading="lazy" decoding="async"><span><b>${esc(p.nombre)}</b><small>${fmtLikes(p.likes)}</small></span></button></li>`).join("");
+    <li><button type="button" data-go="${p.post}"><img src="${esc(p.foto)}" alt="" loading="lazy" decoding="async"><span><b>${esc(p.nombre)}</b><small>${fmtLikes(p.likes)}</small></span></button></li>`).join("");
   document.getElementById("f-top").addEventListener("click", (e) => {
     const id = e.target.closest("button")?.dataset.go;
     if (!id) return;
@@ -901,14 +933,18 @@
   function abrirFicha(i) {
     const p = productos[i];
     pmP = p; pmT = null; pmQ = 1;
-    $("pm-img").src = "img/" + p.post + ".jpg";
+    $("pm-img").src = p.foto;
     $("pm-img").alt = p.nombre;
     $("pm-marca").textContent = p.marca || "Varias marcas";
     $("pm-name").textContent = p.nombre;
     $("pm-meta").textContent = p.detalle;
     $("pm-price").innerHTML = typeof p.precio === "number" ? fmtPrecio(p.precio) : '<span class="falta">Precio a confirmar</span>';
-    $("pm-talles").innerHTML = (p.linea === "nino" ? TALLES_NI : TALLES_AD)
-      .map((t) => `<button type="button" role="radio" aria-checked="false" data-t="${t}">${t}</button>`).join("");
+    const st = conStock(p), base = p.linea === "nino" ? TALLES_NI : TALLES_AD;
+    const lista = st ? [...base.filter((t) => t in st), ...Object.keys(st).filter((t) => !base.includes(t))] : base;
+    $("pm-talles").innerHTML = lista.map((t) => {
+      const sin = st && !(st[t] > 0);
+      return `<button type="button" role="radio" aria-checked="false" data-t="${esc(t)}" ${sin ? 'disabled title="Sin stock"' : ""}>${esc(t)}</button>`;
+    }).join("");
     $("pm-q").textContent = 1;
     $("pm-err").hidden = true;
     fichaWa();
@@ -963,7 +999,7 @@
     $("cart-n").textContent = n;
     $("cart-list").innerHTML = cart.map((x, k) => {
       const p = byPost(x.post);
-      return `<li><img src="img/${p.post}.jpg" alt="" loading="lazy"><div><b>${esc(p.nombre)}</b><small>Talle ${esc(x.talle)} · ${typeof p.precio === "number" ? fmtPrecio(p.precio) : "Precio a confirmar"}</small><button type="button" class="rm" data-rm="${k}">Quitar</button></div><div class="qty"><button type="button" data-d="${k}" data-v="-1" aria-label="Restar">−</button><output>${x.q}</output><button type="button" data-d="${k}" data-v="1" aria-label="Sumar">+</button></div></li>`;
+      return `<li><img src="${esc(p.foto)}" alt="" loading="lazy"><div><b>${esc(p.nombre)}</b><small>Talle ${esc(x.talle)} · ${typeof p.precio === "number" ? fmtPrecio(p.precio) : "Precio a confirmar"}</small><button type="button" class="rm" data-rm="${k}">Quitar</button></div><div class="qty"><button type="button" data-d="${k}" data-v="-1" aria-label="Restar">−</button><output>${x.q}</output><button type="button" data-d="${k}" data-v="1" aria-label="Sumar">+</button></div></li>`;
     }).join("");
     $("cart-list").hidden = !cart.length;
     $("cart-foot").hidden = !cart.length;
@@ -1052,6 +1088,9 @@
   }, { passive: true });
   new IntersectionObserver(([e]) => { clVisible = e.isIntersecting; clPlay(); }).observe(tr);
   document.addEventListener("visibilitychange", clPlay);
+
+  }
+  cargarProductos().then((lista) => { if (lista) productos = lista; initCatalogo(); });
 
   document.querySelectorAll(".js-wa").forEach((a) => {
     a.href = waLink(a.dataset.msg);

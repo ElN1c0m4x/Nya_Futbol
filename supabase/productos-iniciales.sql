@@ -1,0 +1,27 @@
+-- Carga las 24 camisetas que hoy muestra la web (fotos servidas desde GitHub Pages).
+-- Correr UNA sola vez, después de esquema.sql.
+insert into public.productos (nombre, detalle, marca, categoria, retro, linea, etiqueta, precio, talles_info, foto_url, instagram_post, likes, orden) values
+  ('Conjunto River negro', 'Remera + short', 'adidas', 'arg', false, 'adulto', 'Más pedido', null, 'Consultar talles', 'https://eln1c0m4x.github.io/Nya_Futbol/img/Dg0IejHm3Ra.jpg', 'Dg0IejHm3Ra', 41800, 0),
+  ('Camiseta Boca 2026/27', 'Termosellados · Calidad nacional', 'adidas', 'arg', false, 'adulto', null, null, null, 'https://eln1c0m4x.github.io/Nya_Futbol/img/DfPZn9PmyIz.jpg', 'DfPZn9PmyIz', 455, 1),
+  ('Camiseta River 2026/27 roja', 'Lo nuevo 2026/27', 'adidas', 'arg', false, 'adulto', 'Nuevo', null, null, 'https://eln1c0m4x.github.io/Nya_Futbol/img/DfA5YXdm5OU.jpg', 'DfA5YXdm5OU', 1399, 2),
+  ('Camiseta Argentina', 'Detalles bordados', 'adidas', 'sel', false, 'adulto', null, null, null, 'https://eln1c0m4x.github.io/Nya_Futbol/img/DfUwFOTmzaG.jpg', 'DfUwFOTmzaG', 1345, 3),
+  ('Camiseta Boca azul premium', 'Termosellados', 'adidas', 'arg', false, 'adulto', null, null, null, 'https://eln1c0m4x.github.io/Nya_Futbol/img/DfcPee9G23J.jpg', 'DfcPee9G23J', 2007, 4),
+  ('Camiseta Boca blanca', 'Termosellados y bordados', 'adidas', 'arg', false, 'adulto', null, null, null, 'https://eln1c0m4x.github.io/Nya_Futbol/img/Df7YCdYG3_2.jpg', 'Df7YCdYG3_2', 19700, 5),
+  ('Camiseta River retro blanca', 'Retro', 'adidas', 'arg', true, 'adulto', null, null, null, 'https://eln1c0m4x.github.io/Nya_Futbol/img/DgIKB2tm-WZ.jpg', 'DgIKB2tm-WZ', 4339, 6),
+  ('Camiseta Chelsea retro', 'Retro', 'adidas', 'eur', true, 'adulto', null, null, null, 'https://eln1c0m4x.github.io/Nya_Futbol/img/DfF9sF_myYU.jpg', 'DfF9sF_myYU', 4788, 7),
+  ('Camiseta Alemania retro', 'Retro', 'adidas', 'sel', true, 'adulto', null, null, null, 'https://eln1c0m4x.github.io/Nya_Futbol/img/DfSLvgLm5mV.jpg', 'DfSLvgLm5mV', 5351, 8),
+  ('Camiseta España final 2010', 'Retro', 'adidas', 'sel', true, 'adulto', null, null, null, 'https://eln1c0m4x.github.io/Nya_Futbol/img/DfXNHG8G5bO.jpg', 'DfXNHG8G5bO', 459, 9),
+  ('Camiseta Bayern final 2013', 'Retro', 'adidas', 'eur', true, 'adulto', null, null, null, 'https://eln1c0m4x.github.io/Nya_Futbol/img/DfQZ021GyyZ.jpg', 'DfQZ021GyyZ', 1371, 10),
+  ('Camiseta Juventus retro', 'Retro', 'Nike', 'eur', true, 'adulto', null, null, null, 'https://eln1c0m4x.github.io/Nya_Futbol/img/DfvLocVG0X7.jpg', 'DfvLocVG0X7', 1052, 11),
+  ('Camiseta Real Madrid blanca', 'Clásica', 'adidas', 'eur', false, 'adulto', null, null, null, 'https://eln1c0m4x.github.io/Nya_Futbol/img/DfHvJpwGwaD.jpg', 'DfHvJpwGwaD', 462, 12),
+  ('Camiseta Milan dorada', 'Ingreso nuevo', 'adidas', 'eur', false, 'adulto', null, null, null, 'https://eln1c0m4x.github.io/Nya_Futbol/img/DfKUB8gG4p8.jpg', 'DfKUB8gG4p8', 214, 13),
+  ('Camiseta Portugal negra', 'Termosellados', 'Puma', 'sel', false, 'adulto', null, null, null, 'https://eln1c0m4x.github.io/Nya_Futbol/img/DfpLM3_G9u2.jpg', 'DfpLM3_G9u2', 201, 14),
+  ('Camiseta Botafogo negra', 'Termosellados', 'Reebok', 'sud', false, 'adulto', null, null, 'Hasta XL (amplio)', 'https://eln1c0m4x.github.io/Nya_Futbol/img/DgxXMpuGwIz.jpg', 'DgxXMpuGwIz', 380, 15),
+  ('Camiseta Flamengo negra y dorada', 'Ingreso nuevo', 'adidas', 'sud', false, 'adulto', null, null, null, 'https://eln1c0m4x.github.io/Nya_Futbol/img/Dgut2eum7gL.jpg', 'Dgut2eum7gL', 419, 16),
+  ('Camiseta Santos 2026/27', 'Termosellados', 'Umbro', 'sud', false, 'adulto', null, null, null, 'https://eln1c0m4x.github.io/Nya_Futbol/img/DfhoKH2mwBw.jpg', 'DfhoKH2mwBw', 223, 17),
+  ('Camiseta Torino blanca', 'Detalles bordados', 'Joma', 'eur', false, 'adulto', null, null, null, 'https://eln1c0m4x.github.io/Nya_Futbol/img/DfZzkdgmztH.jpg', 'DfZzkdgmztH', 132, 18),
+  ('Camiseta Atalanta', 'Ingreso nuevo', 'New Balance', 'eur', false, 'adulto', null, null, null, 'https://eln1c0m4x.github.io/Nya_Futbol/img/Dgpu1S9m11o.jpg', 'Dgpu1S9m11o', 207, 19),
+  ('Camiseta Brighton verde agua', 'Ingreso nuevo', 'Nike', 'eur', false, 'adulto', null, null, null, 'https://eln1c0m4x.github.io/Nya_Futbol/img/DgkZ9YyG_R0.jpg', 'DgkZ9YyG_R0', 1972, 20),
+  ('Camiseta Wolves naranja', 'Ingreso nuevo', 'Sudu', 'eur', false, 'adulto', null, null, null, 'https://eln1c0m4x.github.io/Nya_Futbol/img/Dgh0_Rym_qE.jpg', 'Dgh0_Rym_qE', 380, 21),
+  ('Short Jordan negro', 'Diamond Import', 'Jordan', 'otros', false, 'adulto', null, null, null, 'https://eln1c0m4x.github.io/Nya_Futbol/img/Df-nEarm-qJ.jpg', 'Df-nEarm-qJ', 5215, 22),
+  ('Conjuntos de niño', 'Escudos y marca bordados', null, 'nino', false, 'nino', 'Niños', null, 'Del 8 al 16', 'https://eln1c0m4x.github.io/Nya_Futbol/img/Dfrr43-m1ON.jpg', 'Dfrr43-m1ON', 1833, 23);
