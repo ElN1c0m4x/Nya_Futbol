@@ -122,6 +122,7 @@
     <div class="tabs" role="tablist" aria-label="Secciones del panel">
       <button type="button" role="tab" aria-selected="true" aria-controls="tab-productos" data-tab="productos">Productos</button>
       <button type="button" role="tab" aria-selected="false" aria-controls="tab-inicio" data-tab="inicio">Inicio (carrusel)</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="tab-clientes" data-tab="clientes">Clientes</button>
       <button type="button" role="tab" aria-selected="false" aria-controls="tab-fechas" data-tab="fechas">Fechas especiales</button>
     </div>
     <div id="tab-productos" role="tabpanel">
@@ -146,6 +147,20 @@
       <p class="hint">Son las camisetas grandes que pasan al abrir la web. La imagen de la camiseta (PNG sin fondo) y la del escudo o mapa de fondo se preparan antes, por ejemplo con IA. Con las flechas cambiás el orden.</p>
       <p class="msg" id="ini-msg"></p>
       <div class="list" id="ini-lista"></div>
+    </div>
+
+    <div id="tab-clientes" role="tabpanel" hidden>
+      <div class="bar">
+        <h2>Clientes NYA <small id="cli-total" style="font:600 .9rem var(--body);color:var(--muted)"></small></h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-ghost" id="cli-frase">+ Frase</button>
+          <label class="btn btn-gold" for="cli-files" style="cursor:pointer">+ Agregar fotos</label>
+          <input id="cli-files" class="sr" type="file" accept="image/*" multiple>
+        </div>
+      </div>
+      <p class="hint">Fotos e historias que mandan los clientes. Podés elegir varias a la vez: las verticales largas quedan como historia y las demás como foto. Las nuevas aparecen primero. Antes de subir, recortá caras o nombres si el cliente no dio permiso.</p>
+      <p class="msg" id="cli-msg"></p>
+      <div class="list" id="cli-lista"></div>
     </div>
 
     <div id="tab-fechas" role="tabpanel" hidden>
@@ -266,6 +281,30 @@
       <p class="msg" id="ini-form-msg"></p>
     </div>
     <div class="dlg-foot"><button type="button" class="btn btn-ghost" data-cerrar>Cancelar</button><button class="btn btn-gold" id="ini-guardar">Guardar</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-cli" aria-labelledby="cli-t">
+  <form id="form-cli">
+    <div class="dlg-head"><h2 id="cli-t">Editar</h2><button type="button" class="x" data-cerrar aria-label="Cerrar">&times;</button></div>
+    <div class="dlg-body">
+      <div class="field"><label for="c-tipo">Tipo</label>
+        <select id="c-tipo"><option value="historia">Historia (vertical)</option><option value="foto">Foto</option><option value="texto">Frase de un cliente</option></select></div>
+      <div id="c-img-campos">
+        <div class="field up"><img id="c-prev" alt="" style="object-fit:cover"><div><label for="c-file">Cambiar imagen (opcional)</label><input id="c-file" type="file" accept="image/*"></div></div>
+        <div class="field"><label for="c-alt">Qué se ve en la foto</label><input id="c-alt" maxlength="120" placeholder="Cliente con la camiseta de Boca"><small class="hint">Sirve para buscadores y para personas que no ven.</small></div>
+      </div>
+      <div id="c-txt-campos">
+        <div class="field"><label for="c-texto">Frase</label><textarea id="c-texto" rows="3" maxlength="300" placeholder="Lo que dijo el cliente, tal cual"></textarea></div>
+        <div class="row">
+          <div class="field"><label for="c-autor">Quién lo dijo</label><input id="c-autor" maxlength="60" placeholder="Juan"></div>
+          <div class="field"><label for="c-fuente">Dónde</label><input id="c-fuente" maxlength="60" placeholder="Por WhatsApp"></div>
+        </div>
+      </div>
+      <div class="field"><label class="check"><input type="checkbox" id="c-activo" checked> Visible en la web</label></div>
+      <p class="msg" id="cli-form-msg"></p>
+    </div>
+    <div class="dlg-foot"><button type="button" class="btn btn-ghost" data-cerrar>Cancelar</button><button class="btn btn-gold" id="cli-guardar">Guardar</button></div>
   </form>
 </dialog>
 
@@ -571,7 +610,8 @@
     const t = e.target.closest("[data-tab]");
     if (!t) return;
     document.querySelectorAll(".tabs [data-tab]").forEach((b) => b.setAttribute("aria-selected", b === t));
-    ["productos", "inicio", "fechas"].forEach((n) => { $("tab-" + n).hidden = t.dataset.tab !== n; });
+    ["productos", "inicio", "clientes", "fechas"].forEach((n) => { $("tab-" + n).hidden = t.dataset.tab !== n; });
+    if (t.dataset.tab === "clientes" && !clientesCargado) cargarClientes();
     if (t.dataset.tab === "inicio" && !inicioCargado) cargarInicio();
     if (t.dataset.tab === "fechas") cargarTema();
   });
@@ -715,6 +755,128 @@
     } finally {
       $("ini-guardar").disabled = false;
     }
+  });
+
+  // ---- Clientes NYA ----
+  let clientesL = [], clientesCargado = false, editCli = null, cliNueva = null;
+  async function cargarClientes() {
+    msg("cli-msg", "Cargando…");
+    const { data, error } = await sb.from("clientes").select("*").order("orden").order("creado", { ascending: false });
+    if (error) return msg("cli-msg", "No se pudo cargar: " + error.message, "err");
+    clientesL = data; clientesCargado = true;
+    msg("cli-msg", "");
+    dibujarClientes();
+  }
+  function dibujarClientes() {
+    const ult = clientesL.length - 1;
+    $("cli-total").textContent = `(${clientesL.length})`;
+    $("cli-lista").innerHTML = clientesL.length ? clientesL.map((c, i) => `
+      <div class="item${c.activo ? "" : " off"}">
+        ${posHtml(i, ult, c.id, c.tipo === "texto" ? "frase" : c.alt || "foto")}
+        ${c.tipo === "texto" ? '<div class="slide-th" style="--c1:#2a2a2e;--c2:#1c1c1f;display:grid;place-items:center;font-size:1.6rem;color:var(--gold)">“</div>' : `<img src="${esc(c.img_url)}" alt="" loading="lazy">`}
+        <div><b>${c.tipo === "texto" ? esc((c.texto || "").slice(0, 70)) : esc(c.alt || "Sin descripción")}${c.activo ? "" : '<span class="pill">Oculta</span>'}</b>
+          <small>${{ historia: "Historia", foto: "Foto", texto: "Frase" }[c.tipo]}${c.autor ? " · " + esc(c.autor) : ""}</small></div>
+        <div class="acts">
+          <button class="btn btn-ghost" data-edit="${c.id}">Editar</button>
+          <button class="btn btn-ghost" data-toggle="${c.id}">${c.activo ? "Ocultar" : "Mostrar"}</button>
+          <button class="btn btn-red" data-del="${c.id}">Borrar</button>
+        </div>
+      </div>`).join("") : '<p class="empty">Todavía no hay fotos de clientes. Mientras tanto la web muestra las de siempre.</p>';
+  }
+  $("cli-lista").addEventListener("click", async (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.mv) return mover(clientesL, "clientes", b.dataset.id, b.dataset.mv, dibujarClientes, "cli-msg", cargarClientes);
+    const c = clientesL.find((x) => x.id === (b.dataset.edit || b.dataset.toggle || b.dataset.del));
+    if (b.dataset.edit) abrirCli(c);
+    if (b.dataset.toggle) {
+      const { error } = await sb.from("clientes").update({ activo: !c.activo }).eq("id", c.id);
+      if (error) return msg("cli-msg", error.message, "err");
+      cargarClientes();
+    }
+    if (b.dataset.del) {
+      if (!confirm("¿Borrar esta " + (c.tipo === "texto" ? "frase" : "foto") + "? No se puede deshacer.")) return;
+      const { error } = await sb.from("clientes").delete().eq("id", c.id);
+      if (error) return msg("cli-msg", error.message, "err");
+      const ruta = rutaFoto(c.img_url);
+      if (ruta) await sb.storage.from("fotos").remove([ruta]);
+      msg("cli-msg", "Borrada.", "ok");
+      cargarClientes();
+    }
+  });
+  const primeroOrden = () => (clientesL.length ? Math.min(...clientesL.map((x) => x.orden)) : 0) - 1;
+  $("cli-files").addEventListener("change", async (e) => {
+    const files = [...e.target.files];
+    e.target.value = "";
+    if (!files.length) return;
+    if (!clientesCargado) await cargarClientes();
+    let orden = primeroOrden() - files.length + 1, ok = 0;
+    for (const f of files) {
+      msg("cli-msg", `Subiendo ${ok + 1} de ${files.length}…`);
+      try {
+        const bmp = await createImageBitmap(f);
+        const tipo = bmp.height / bmp.width > 1.5 ? "historia" : "foto";
+        const blob = await achicar(f, 1200);
+        const img_url = await subir(blob, "clientes");
+        const { error } = await sb.from("clientes").insert({ tipo, img_url, orden: orden++ });
+        if (error) throw error;
+        ok++;
+      } catch (err) { msg("cli-msg", `No se pudo subir “${f.name}”: ${err.message || err}`, "err"); await cargarClientes(); return; }
+    }
+    await cargarClientes();
+    msg("cli-msg", `${ok} ${ok === 1 ? "foto subida" : "fotos subidas"}. Tocá Editar para describir qué se ve.`, "ok");
+  });
+  function camposCli() {
+    const txt = $("c-tipo").value === "texto";
+    $("c-img-campos").hidden = txt; $("c-txt-campos").hidden = !txt;
+  }
+  $("c-tipo").addEventListener("change", camposCli);
+  function abrirCli(c) {
+    editCli = c || null; cliNueva = null;
+    $("cli-t").textContent = c ? (c.tipo === "texto" ? "Editar frase" : "Editar foto") : "Nueva frase";
+    $("c-tipo").value = c?.tipo || "texto";
+    $("c-file").value = "";
+    if (c?.img_url) $("c-prev").src = c.img_url; else $("c-prev").removeAttribute("src");
+    $("c-alt").value = c?.alt || "";
+    $("c-texto").value = c?.texto || "";
+    $("c-autor").value = c?.autor || "";
+    $("c-fuente").value = c?.fuente || "";
+    $("c-activo").checked = c ? c.activo : true;
+    msg("cli-form-msg", "");
+    camposCli();
+    $("dlg-cli").showModal();
+  }
+  $("cli-frase").addEventListener("click", async () => { if (!clientesCargado) await cargarClientes(); abrirCli(null); });
+  $("c-file").addEventListener("change", async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    try { cliNueva = await achicar(f, 1200); $("c-prev").src = URL.createObjectURL(cliNueva); }
+    catch (err) { msg("cli-form-msg", "No se pudo leer la imagen.", "err"); }
+  });
+  $("form-cli").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const tipo = $("c-tipo").value;
+    if (tipo === "texto" && !$("c-texto").value.trim()) return msg("cli-form-msg", "Falta la frase.", "err");
+    if (tipo !== "texto" && !editCli?.img_url && !cliNueva) return msg("cli-form-msg", "Falta la imagen.", "err");
+    $("cli-guardar").disabled = true;
+    msg("cli-form-msg", "Guardando…");
+    try {
+      let img_url = editCli?.img_url || null;
+      const viejas = [];
+      if (tipo !== "texto" && cliNueva) { const u = await subir(cliNueva, "clientes"); if (img_url) viejas.push(img_url); img_url = u; }
+      if (tipo === "texto" && img_url) { viejas.push(img_url); img_url = null; }
+      const fila = { tipo, img_url, alt: $("c-alt").value.trim(), texto: $("c-texto").value.trim(), autor: $("c-autor").value.trim(), fuente: $("c-fuente").value.trim(), activo: $("c-activo").checked };
+      if (!editCli) fila.orden = primeroOrden();
+      const r = editCli ? await sb.from("clientes").update(fila).eq("id", editCli.id) : await sb.from("clientes").insert(fila);
+      if (r.error) throw r.error;
+      const paths = viejas.map(rutaFoto).filter(Boolean);
+      if (paths.length) await sb.storage.from("fotos").remove(paths);
+      $("dlg-cli").close();
+      msg("cli-msg", "Guardado. Ya se ve en la web.", "ok");
+      cargarClientes();
+    } catch (err) {
+      msg("cli-form-msg", "No se pudo guardar: " + (err.message || err), "err");
+    } finally { $("cli-guardar").disabled = false; }
   });
 
   // ---- Fechas especiales ----
