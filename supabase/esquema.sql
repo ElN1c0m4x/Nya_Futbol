@@ -66,3 +66,35 @@ create policy "admin cambia fotos" on storage.objects
 drop policy if exists "admin borra fotos" on storage.objects;
 create policy "admin borra fotos" on storage.objects
   for delete to authenticated using (bucket_id = 'fotos' and public.es_admin());
+
+-- 4) Varias fotos por producto (la primera es la principal; foto_url = fotos[0])
+alter table public.productos add column if not exists fotos jsonb not null default '[]'::jsonb;
+update public.productos set fotos = jsonb_build_array(foto_url) where fotos = '[]'::jsonb and foto_url is not null;
+
+-- 5) Categorías libres (además de las fijas se pueden crear nuevas desde el panel)
+alter table public.productos drop constraint if exists productos_categoria_check;
+alter table public.productos drop constraint if exists productos_categoria_largo;
+alter table public.productos add constraint productos_categoria_largo check (char_length(categoria) between 1 and 40);
+
+-- 6) Ajustes de la tienda (datos para transferencia). La web los lee; solo admins los cambian.
+create table if not exists public.ajustes (
+  clave text primary key,
+  valor text not null default ''
+);
+alter table public.ajustes enable row level security;
+grant select on public.ajustes to anon, authenticated;
+grant insert, update, delete on public.ajustes to authenticated;
+
+drop policy if exists "web ve ajustes" on public.ajustes;
+create policy "web ve ajustes" on public.ajustes for select using (true);
+
+drop policy if exists "admin crea ajustes" on public.ajustes;
+create policy "admin crea ajustes" on public.ajustes
+  for insert to authenticated with check (public.es_admin());
+
+drop policy if exists "admin edita ajustes" on public.ajustes;
+create policy "admin edita ajustes" on public.ajustes
+  for update to authenticated using (public.es_admin()) with check (public.es_admin());
+
+insert into public.ajustes (clave) values ('pago_alias'), ('pago_cbu'), ('pago_titular'), ('pago_banco')
+on conflict (clave) do nothing;
