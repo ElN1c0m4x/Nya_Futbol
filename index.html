@@ -998,7 +998,21 @@
     </div>`;
   }).join("");
   els = [...track.children];
+  ajustarBig();
   }
+  // El texto grande de fondo nunca debe salirse de la diapositiva (nombres largos como "Liverpool" o "Argentina")
+  function ajustarBig() {
+    els.forEach((el) => {
+      const b = el.querySelector(".big");
+      if (!b) return;
+      b.style.fontSize = "";
+      const max = el.clientWidth * 0.94, ancho = b.scrollWidth;
+      if (max > 0 && ancho > max) b.style.fontSize = (parseFloat(getComputedStyle(b).fontSize) * max / ancho) + "px";
+    });
+  }
+  let bigT = null;
+  addEventListener("resize", () => { clearTimeout(bigT); bigT = setTimeout(ajustarBig, 150); });
+  if (document.fonts) document.fonts.ready.then(ajustarBig);
   armarSlides();
   const $ = (id) => document.getElementById(id);
   const DUR = 4500;

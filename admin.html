@@ -668,6 +668,8 @@
     pv.style.setProperty("--k", $("i-k").value);
     pv.style.setProperty("--kt", $("i-kt").value);
     $("p-big").textContent = $("i-big").value;
+    $("p-big").style.fontSize = ""; { const b = $("p-big"), max = pv.clientWidth * 0.94; if (max > 0 && b.scrollWidth > max) b.style.fontSize = (70 * max / b.scrollWidth) + "px"; }
+    $("p-big").style.left = "50%"; $("p-big").style.transform = "translateX(-50%)";
     $("p-name").textContent = $("i-nombre").value;
     const shirt = $("i-shirt-prev").getAttribute("src");
     $("p-shirt").hidden = !shirt; if (shirt) $("p-shirt").src = shirt;
@@ -703,6 +705,7 @@
     msg("ini-form-msg", "");
     previa();
     $("dlg-ini").showModal();
+    previa();
   }
   $("ini-nuevo").addEventListener("click", () => abrirIni(null));
 
