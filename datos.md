@@ -82,3 +82,9 @@ Camisetas completas sacadas de las fotos de producto de adidas.com.ar, con el fo
 - River 125 aniversario (carrusel de https://www.instagram.com/nya_futbol/p/DfA5YXdm5OU/)
 - Argentina 2026 (la publicación https://www.instagram.com/nya_futbol/p/DfUwFOTmzaG/ dice "W18-W26"; confirmar que tenga la 2026)
 Confirmar con el dueño que tiene estos modelos en stock y si prefiere fotos propias.
+
+## Filtros del catálogo
+- Marca de cada producto: la que se ve en la foto de la publicación (confirmar). "Conjuntos de niño" queda como "Varias marcas".
+- Talles: filtro general según lo publicado (adultos hasta XL, niños 8 al 16). Falta stock por talle de cada modelo.
+- Precio: el filtro y el orden por precio se activan solos cuando se cargan los precios (campo `precio` en número, en `index.html`).
+- "Más gustados": me gusta de cada publicación al 14/12/2026.

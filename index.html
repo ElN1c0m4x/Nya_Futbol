@@ -111,10 +111,6 @@
   .ph strong{color:var(--gold);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}
   .card[hidden]{display:none}
   .foto{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;background:var(--surface-2)}
-  .chips{display:flex;gap:8px;overflow-x:auto;margin:24px calc(var(--pad) * -1) 0;padding:2px var(--pad) 6px;scrollbar-width:none}
-  .chips::-webkit-scrollbar{display:none}
-  .chip{flex:none;min-height:40px;padding:.45em 1.05em;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:600 .88rem var(--body);cursor:pointer}
-  .chip[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
   .card-body{padding:12px 12px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
   .card h3{font-family:var(--body);text-transform:none;font-weight:700;font-size:.95rem;line-height:1.25;letter-spacing:0}
   .meta{font-size:.78rem;color:var(--muted)}
@@ -163,6 +159,78 @@
   /* Local */
   .local{display:grid;gap:14px;margin-top:28px}
 
+  /* Catálogo con filtros (estilo referencia: columna lateral) */
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .shop{margin-top:26px}
+  .toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+  .f-count{color:var(--muted);font-size:.92rem;white-space:nowrap}
+  .f-count b{color:var(--text);font-size:1.05rem}
+  .tb-r{display:flex;gap:8px;align-items:center;min-width:0}
+  @media (max-width:380px){.f-count span{display:none}}
+  .f-open{min-height:42px;padding:.45em 1em;font-size:.9rem;position:relative}
+  .f-badge{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--gold);color:#1a1408;font-size:.72rem;font-weight:700;margin-left:2px}
+  .f-badge[hidden]{display:none}
+  .f-sort{min-height:42px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:600 .88rem var(--body);padding:0 .9em;max-width:132px;min-width:0}
+  .f-active{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .f-active:empty{display:none}
+  .f-pill{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:.25em .5em .25em .85em;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);color:var(--text);font:600 .8rem var(--body);cursor:pointer}
+  .f-pill span{font-size:1.1rem;line-height:1;color:var(--muted)}
+  .f-pill:hover span{color:var(--text)}
+  .empty{margin-top:22px;padding:28px 22px;border:1px dashed var(--line);border-radius:var(--radius);text-align:center;color:var(--muted)}
+  .empty p+p{margin-top:6px}
+  .empty a,.linkbtn{color:var(--gold);font:inherit;background:none;border:0;text-decoration:underline;cursor:pointer;padding:0}
+
+  .filters{position:fixed;left:0;right:0;bottom:0;z-index:60;max-height:86svh;overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border-radius:20px 20px 0 0;border-top:1px solid var(--line);padding:0 20px;transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.7,.2,1);visibility:hidden}
+  .filters.open{transform:none;visibility:visible}
+  .f-backdrop{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.6)}
+  .f-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:16px 0 12px;background:var(--surface);border-bottom:1px solid var(--line)}
+  .f-head h3{font-size:1.5rem}
+  .f-close{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--text);font-size:1.5rem;line-height:1;cursor:pointer}
+  .f-block{padding:18px 0;border-bottom:1px solid var(--line)}
+  .f-title{display:block;font-family:var(--display);font-size:1.15rem;text-transform:uppercase;letter-spacing:.03em;margin-bottom:12px;padding-left:12px;position:relative}
+  .f-title::before{content:"";position:absolute;left:0;top:.18em;bottom:.18em;width:3px;border-radius:2px;background:var(--red)}
+  .f-search{position:relative}
+  .f-search input{width:100%;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:500 .95rem var(--body);padding:0 44px 0 14px}
+  .f-search input::placeholder{color:#77736c}
+  .f-search .ico{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--muted)}
+  .f-list{list-style:none;display:grid;gap:2px}
+  .f-opt{width:100%;display:flex;align-items:center;gap:10px;min-height:40px;padding:6px 8px;border-radius:8px;border:0;background:transparent;color:#d9d4cb;font:500 .93rem var(--body);text-align:left;cursor:pointer}
+  .f-opt:hover{background:var(--surface-2);color:var(--text)}
+  .f-opt .n{margin-left:auto;font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
+  .f-opt .box{width:18px;height:18px;border-radius:5px;border:1.5px solid #5b5852;flex:none;display:grid;place-items:center}
+  .f-opt .dot{width:18px;height:18px;border-radius:50%;border:1.5px solid #5b5852;flex:none;display:grid;place-items:center}
+  .f-opt[aria-pressed="true"],.f-opt[aria-checked="true"]{color:var(--text);font-weight:700}
+  .f-opt[aria-checked="true"] .box{background:var(--red);border-color:var(--red)}
+  .f-opt[aria-checked="true"] .box::after{content:"";width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+  .f-opt[aria-pressed="true"] .dot{border-color:var(--red)}
+  .f-opt[aria-pressed="true"] .dot::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--red)}
+  .f-talles{display:flex;flex-wrap:wrap;gap:8px}
+  .f-talle{min-width:48px;min-height:44px;padding:0 .8em;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:700 .9rem var(--body);cursor:pointer}
+  .f-talle[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+  .f-note{margin-top:10px;font-size:.78rem;color:var(--muted);line-height:1.45}
+  .f-range{display:flex;gap:8px;align-items:center}
+  .f-range input{width:100%;min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:500 .9rem var(--body);padding:0 10px}
+  .f-top{list-style:none;display:grid;gap:10px}
+  .f-top button{width:100%;display:flex;gap:12px;align-items:center;padding:0;border:0;background:none;color:var(--text);text-align:left;cursor:pointer;font:inherit}
+  .f-top img{width:54px;height:54px;border-radius:8px;object-fit:cover;flex:none;background:var(--surface-2)}
+  .f-top b{display:block;font-size:.86rem;line-height:1.25}
+  .f-top small{font-size:.76rem;color:var(--muted)}
+  .f-top small::before{content:"♥ ";color:var(--red)}
+  .f-top button:hover b{color:var(--gold)}
+  .f-foot{position:sticky;bottom:0;display:flex;gap:10px;padding:14px 0 calc(14px + env(safe-area-inset-bottom));background:var(--surface)}
+  .f-foot .btn{flex:1;min-height:48px}
+  .card .marca{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .card.flash{animation:flash 1.4s ease}
+  @keyframes flash{0%,60%{box-shadow:0 0 0 3px var(--gold)}100%{box-shadow:0 0 0 0 transparent}}
+  body.no-scroll{overflow:hidden}
+  @media (min-width:960px){
+    .shop{display:grid;grid-template-columns:260px 1fr;gap:32px;align-items:start}
+    .filters{position:sticky;top:80px;z-index:1;max-height:calc(100vh - 100px);transform:none;visibility:visible;transition:none;background:transparent;border:0;border-radius:0;padding:0 6px 0 0;scrollbar-width:none}
+    .f-backdrop,.f-head,.f-open,#f-apply{display:none !important}
+    .f-block:first-of-type{padding-top:0}
+    .f-foot{position:static;padding:14px 0 0;background:none}
+    .shop .grid{grid-template-columns:repeat(3,1fr)}
+  }
   .map{border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);aspect-ratio:4/3;background:var(--surface)}
   .map iframe{width:100%;height:100%;border:0;display:block;filter:grayscale(.2) contrast(1.05)}
   footer.site{border-top:1px solid var(--line);padding:36px 0 30px;color:var(--muted);font-size:.85rem}
@@ -255,10 +323,52 @@
   <section id="destacados">
     <div class="wrap">
       <p class="kicker">Últimos ingresos · Stock limitado</p>
-      <h2>Destacados</h2>
-      <p class="lead">Tocá el botón de la camiseta que te guste y te respondemos por WhatsApp con precio y talles disponibles.</p>
-      <div class="chips" id="filtros" role="group" aria-label="Filtrar camisetas"></div>
-      <div class="grid" id="productos"></div>
+      <h2>Catálogo</h2>
+      <p class="lead">Filtrá por club, marca o talle. Tocá “Consultar” y te respondemos por WhatsApp con precio y talles disponibles.</p>
+      <div class="shop">
+        <div class="f-backdrop" id="f-backdrop" hidden></div>
+        <aside class="filters" id="filters" aria-label="Filtros del catálogo">
+          <div class="f-head"><h3>Filtrar</h3><button type="button" class="f-close" id="f-close" aria-label="Cerrar filtros">&times;</button></div>
+          <div class="f-block">
+            <label class="f-title" for="f-q">Buscar</label>
+            <div class="f-search"><input type="search" id="f-q" placeholder="River, Boca, retro…" autocomplete="off"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+          </div>
+          <div class="f-block"><p class="f-title">Categorías</p><ul class="f-list" id="f-cat"></ul></div>
+          <div class="f-block"><p class="f-title">Marca</p><ul class="f-list" id="f-marca"></ul></div>
+          <div class="f-block">
+            <p class="f-title">Talle</p>
+            <div class="f-talles" id="f-talle" role="group" aria-label="Talle"></div>
+            <p class="f-note">Adultos hasta XL (calce amplio) · Niños del 8 al 16. El stock por talle se confirma por WhatsApp.</p>
+          </div>
+          <div class="f-block"><p class="f-title">Precio</p><div id="f-precio"></div></div>
+          <div class="f-block"><p class="f-title">Más gustados en Instagram</p><ol class="f-top" id="f-top"></ol></div>
+          <div class="f-foot">
+            <button type="button" class="btn btn-ghost" id="f-clear">Limpiar</button>
+            <button type="button" class="btn btn-light" id="f-apply">Ver <span id="f-n2">24</span></button>
+          </div>
+        </aside>
+        <div class="results">
+          <div class="toolbar">
+            <p class="f-count"><b id="f-n">24</b> <span>camisetas</span></p>
+            <div class="tb-r">
+              <button type="button" class="btn btn-ghost f-open" id="f-open" aria-controls="filters" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Filtrar<span class="f-badge" id="f-badge" hidden></span></button>
+              <label class="sr" for="f-sort">Ordenar</label>
+              <select id="f-sort" class="f-sort">
+                <option value="dest">Destacados</option>
+                <option value="likes">Más gustados</option>
+                <option value="az">A – Z</option>
+                <option value="precio-asc" disabled>Precio (a confirmar)</option>
+              </select>
+            </div>
+          </div>
+          <div class="f-active" id="f-active"></div>
+          <div class="grid" id="productos"></div>
+          <div class="empty" id="f-empty" hidden>
+            <p>No encontramos camisetas con esos filtros.</p>
+            <p>Tenemos más de 1000 en stock: <a class="js-wa" data-msg="Hola, vi la web y no encontré la camiseta que busco" href="#">preguntanos por WhatsApp</a> o <button type="button" class="linkbtn" id="f-clear2">limpiá los filtros</button>.</p>
+          </div>
+        </div>
+      </div>
       <div class="more">
         <a class="btn btn-ghost" href="https://www.instagram.com/nya_futbol/" target="_blank" rel="noopener">Ver todo en Instagram</a>
         <a class="btn btn-ghost" href="https://wa.me/c/5493329392107" target="_blank" rel="noopener">Ver catálogo de WhatsApp</a>
@@ -385,53 +495,37 @@
   const waLink = (msg) => "https://wa.me/" + WA + "?text=" + encodeURIComponent(msg);
 
   // Productos: solo lo publicado en Instagram (ver datos.md). Precio sin publicar = null.
-  // cat: arg | sel | eur | sud | otros   ·   retro: true si la publicación dice "Retro"
+  // cat: arg | sel | eur | sud | nino | otros · retro: true si la publicación dice "Retro"
+  // marca: la que se ve en la foto · likes: me gusta de la publicación (14/12/2026) · precio: número en pesos cuando el dueño lo confirme
   const productos = [
-    { nombre: "Conjunto River negro", detalle: "Remera + short", talles: "Consultar talles", tag: "Más pedido", cat: "arg", post: "Dg0IejHm3Ra" },
-    { nombre: "Camiseta Boca 2026/27", detalle: "Termosellados · Calidad nacional", talles: null, cat: "arg", post: "DfPZn9PmyIz" },
-    { nombre: "Camiseta River 2026/27 roja", detalle: "Lo nuevo 2026/27", talles: null, tag: "Nuevo", cat: "arg", post: "DfA5YXdm5OU" },
-    { nombre: "Camiseta Argentina", detalle: "Detalles bordados", talles: null, cat: "sel", post: "DfUwFOTmzaG" },
-    { nombre: "Camiseta Boca azul premium", detalle: "Termosellados", talles: null, cat: "arg", post: "DfcPee9G23J" },
-    { nombre: "Camiseta Boca blanca", detalle: "Termosellados y bordados", talles: null, cat: "arg", post: "Df7YCdYG3_2" },
-    { nombre: "Camiseta River retro blanca", detalle: "Retro", talles: null, cat: "arg", retro: true, post: "DgIKB2tm-WZ" },
-    { nombre: "Camiseta Chelsea retro", detalle: "Retro", talles: null, cat: "eur", retro: true, post: "DfF9sF_myYU" },
-    { nombre: "Camiseta Alemania retro", detalle: "Retro", talles: null, cat: "sel", retro: true, post: "DfSLvgLm5mV" },
-    { nombre: "Camiseta España final 2010", detalle: "Retro", talles: null, cat: "sel", retro: true, post: "DfXNHG8G5bO" },
-    { nombre: "Camiseta Bayern final 2013", detalle: "Retro", talles: null, cat: "eur", retro: true, post: "DfQZ021GyyZ" },
-    { nombre: "Camiseta Juventus retro", detalle: "Retro", talles: null, cat: "eur", retro: true, post: "DfvLocVG0X7" },
-    { nombre: "Camiseta Real Madrid blanca", detalle: "Clásica", talles: null, cat: "eur", post: "DfHvJpwGwaD" },
-    { nombre: "Camiseta Milan dorada", detalle: "Ingreso nuevo", talles: null, cat: "eur", post: "DfKUB8gG4p8" },
-    { nombre: "Camiseta Portugal negra", detalle: "Termosellados", talles: null, cat: "sel", post: "DfpLM3_G9u2" },
-    { nombre: "Camiseta Botafogo negra", detalle: "Termosellados", talles: "Hasta XL (amplio)", cat: "sud", post: "DgxXMpuGwIz" },
-    { nombre: "Camiseta Flamengo negra y dorada", detalle: "Ingreso nuevo", talles: null, cat: "sud", post: "Dgut2eum7gL" },
-    { nombre: "Camiseta Santos 2026/27", detalle: "Termosellados", talles: null, cat: "sud", post: "DfhoKH2mwBw" },
-    { nombre: "Camiseta Torino blanca", detalle: "Detalles bordados", talles: null, cat: "eur", post: "DfZzkdgmztH" },
-    { nombre: "Camiseta Atalanta", detalle: "Ingreso nuevo", talles: null, cat: "eur", post: "Dgpu1S9m11o" },
-    { nombre: "Camiseta Brighton verde agua", detalle: "Ingreso nuevo", talles: null, cat: "eur", post: "DgkZ9YyG_R0" },
-    { nombre: "Camiseta Wolves naranja", detalle: "Ingreso nuevo", talles: null, cat: "eur", post: "Dgh0_Rym_qE" },
-    { nombre: "Short Jordan negro", detalle: "Diamond Import", talles: null, cat: "otros", post: "Df-nEarm-qJ" },
-    { nombre: "Conjuntos de niño", detalle: "Escudos y marca bordados", talles: "Del 8 al 16", tag: "Niños", cat: "otros", post: "Dfrr43-m1ON" },
-  ];
-
-  const filtros = [
-    ["todos", "Todos"], ["arg", "River y Boca"], ["sel", "Selecciones"], ["eur", "Europa"],
-    ["sud", "Brasil"], ["retro", "Retro"], ["otros", "Niños y más"],
+    { nombre: "Conjunto River negro", detalle: "Remera + short", talles: "Consultar talles", tag: "Más pedido", cat: "arg", marca: "adidas", likes: 41800, linea: "adulto", post: "Dg0IejHm3Ra" },
+    { nombre: "Camiseta Boca 2026/27", detalle: "Termosellados · Calidad nacional", talles: null, cat: "arg", marca: "adidas", likes: 455, linea: "adulto", post: "DfPZn9PmyIz" },
+    { nombre: "Camiseta River 2026/27 roja", detalle: "Lo nuevo 2026/27", talles: null, tag: "Nuevo", cat: "arg", marca: "adidas", likes: 1399, linea: "adulto", post: "DfA5YXdm5OU" },
+    { nombre: "Camiseta Argentina", detalle: "Detalles bordados", talles: null, cat: "sel", marca: "adidas", likes: 1345, linea: "adulto", post: "DfUwFOTmzaG" },
+    { nombre: "Camiseta Boca azul premium", detalle: "Termosellados", talles: null, cat: "arg", marca: "adidas", likes: 2007, linea: "adulto", post: "DfcPee9G23J" },
+    { nombre: "Camiseta Boca blanca", detalle: "Termosellados y bordados", talles: null, cat: "arg", marca: "adidas", likes: 19700, linea: "adulto", post: "Df7YCdYG3_2" },
+    { nombre: "Camiseta River retro blanca", detalle: "Retro", talles: null, cat: "arg", retro: true, marca: "adidas", likes: 4339, linea: "adulto", post: "DgIKB2tm-WZ" },
+    { nombre: "Camiseta Chelsea retro", detalle: "Retro", talles: null, cat: "eur", retro: true, marca: "adidas", likes: 4788, linea: "adulto", post: "DfF9sF_myYU" },
+    { nombre: "Camiseta Alemania retro", detalle: "Retro", talles: null, cat: "sel", retro: true, marca: "adidas", likes: 5351, linea: "adulto", post: "DfSLvgLm5mV" },
+    { nombre: "Camiseta España final 2010", detalle: "Retro", talles: null, cat: "sel", retro: true, marca: "adidas", likes: 459, linea: "adulto", post: "DfXNHG8G5bO" },
+    { nombre: "Camiseta Bayern final 2013", detalle: "Retro", talles: null, cat: "eur", retro: true, marca: "adidas", likes: 1371, linea: "adulto", post: "DfQZ021GyyZ" },
+    { nombre: "Camiseta Juventus retro", detalle: "Retro", talles: null, cat: "eur", retro: true, marca: "Nike", likes: 1052, linea: "adulto", post: "DfvLocVG0X7" },
+    { nombre: "Camiseta Real Madrid blanca", detalle: "Clásica", talles: null, cat: "eur", marca: "adidas", likes: 462, linea: "adulto", post: "DfHvJpwGwaD" },
+    { nombre: "Camiseta Milan dorada", detalle: "Ingreso nuevo", talles: null, cat: "eur", marca: "adidas", likes: 214, linea: "adulto", post: "DfKUB8gG4p8" },
+    { nombre: "Camiseta Portugal negra", detalle: "Termosellados", talles: null, cat: "sel", marca: "Puma", likes: 201, linea: "adulto", post: "DfpLM3_G9u2" },
+    { nombre: "Camiseta Botafogo negra", detalle: "Termosellados", talles: "Hasta XL (amplio)", cat: "sud", marca: "Reebok", likes: 380, linea: "adulto", post: "DgxXMpuGwIz" },
+    { nombre: "Camiseta Flamengo negra y dorada", detalle: "Ingreso nuevo", talles: null, cat: "sud", marca: "adidas", likes: 419, linea: "adulto", post: "Dgut2eum7gL" },
+    { nombre: "Camiseta Santos 2026/27", detalle: "Termosellados", talles: null, cat: "sud", marca: "Umbro", likes: 223, linea: "adulto", post: "DfhoKH2mwBw" },
+    { nombre: "Camiseta Torino blanca", detalle: "Detalles bordados", talles: null, cat: "eur", marca: "Joma", likes: 132, linea: "adulto", post: "DfZzkdgmztH" },
+    { nombre: "Camiseta Atalanta", detalle: "Ingreso nuevo", talles: null, cat: "eur", marca: "New Balance", likes: 207, linea: "adulto", post: "Dgpu1S9m11o" },
+    { nombre: "Camiseta Brighton verde agua", detalle: "Ingreso nuevo", talles: null, cat: "eur", marca: "Nike", likes: 1972, linea: "adulto", post: "DgkZ9YyG_R0" },
+    { nombre: "Camiseta Wolves naranja", detalle: "Ingreso nuevo", talles: null, cat: "eur", marca: "Sudu", likes: 380, linea: "adulto", post: "Dgh0_Rym_qE" },
+    { nombre: "Short Jordan negro", detalle: "Diamond Import", talles: null, cat: "otros", marca: "Jordan", likes: 5215, linea: "adulto", post: "Df-nEarm-qJ" },
+    { nombre: "Conjuntos de niño", detalle: "Escudos y marca bordados", talles: "Del 8 al 16", tag: "Niños", cat: "nino", marca: null, likes: 1833, linea: "nino", post: "Dfrr43-m1ON" },
   ];
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  document.getElementById("productos").innerHTML = productos.map((p, i) => `
-    <article class="card" data-cat="${p.cat}${p.retro ? " retro" : ""}">
-      <img class="foto" src="img/${p.post}.jpg" alt="${esc(p.nombre)}" width="1080" height="1350" ${i < 4 ? "" : 'loading="lazy"'} decoding="async">
-      <div class="card-body">
-        ${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ""}
-        <h3>${esc(p.nombre)}</h3>
-        <p class="meta">${esc(p.detalle)} · ${p.talles ? esc(p.talles) : '<span class="falta">Talles</span>'}</p>
-        <p class="price">${p.precio ? esc(p.precio) : '<span class="falta">Precio a confirmar</span>'}</p>
-        <a class="btn btn-wa" href="${waLink("Hola, vi la web y quería consultar por " + p.nombre)}" target="_blank" rel="noopener"><svg class="ico"><use href="#i-wa"/></svg>Consultar</a>
-        <a class="ig" href="https://www.instagram.com/nya_futbol/p/${p.post}/" target="_blank" rel="noopener">Ver en Instagram</a>
-      </div>
-    </article>`).join("");
 
   // Carrusel de inicio: camisetas completas (fotos de producto recortadas, en img/hero)
   const slides = [
@@ -489,18 +583,152 @@
 
   render(); schedule();
 
-  const chips = document.getElementById("filtros");
-  chips.innerHTML = filtros.map(([id, txt], i) =>
-    `<button type="button" class="chip" data-f="${id}" aria-pressed="${i === 0}">${txt}</button>`).join("");
-  chips.addEventListener("click", (e) => {
-    const b = e.target.closest(".chip");
+  // ---- Catálogo con filtros ----
+  const CATS = [["todos", "Todas"], ["arg", "River y Boca"], ["sel", "Selecciones"], ["eur", "Europa"], ["sud", "Brasil"], ["retro", "Retro"], ["nino", "Niños"], ["otros", "Shorts"]];
+  const TALLES = ["S", "M", "L", "XL", "8–16"];
+  const fmtLikes = (n) => n >= 10000 ? (n / 1000).toLocaleString("es-AR", { maximumFractionDigits: 1 }) + " mil" : n.toLocaleString("es-AR");
+  const fmtPrecio = (n) => "$ " + n.toLocaleString("es-AR");
+  const norm = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const enCat = (p, c) => c === "todos" || p.cat === c || (c === "retro" && p.retro);
+  const enTalle = (p, t) => !t || (t === "8–16" ? p.linea === "nino" : p.linea !== "nino");
+  const conPrecio = productos.filter((p) => typeof p.precio === "number");
+  const st = { q: "", cat: "todos", marcas: new Set(), talle: null, min: null, max: null, sort: "dest" };
+
+  const grid = document.getElementById("productos");
+  productos.forEach((p, i) => { p.i = i; });
+  grid.innerHTML = productos.map((p, i) => `
+    <article class="card" id="p-${p.post}" data-i="${i}">
+      <img class="foto" src="img/${p.post}.jpg" alt="${esc(p.nombre)}" width="1080" height="1350" ${i < 4 ? "" : 'loading="lazy"'} decoding="async">
+      <div class="card-body">
+        ${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ""}
+        <span class="marca">${esc(p.marca || "Varias marcas")}</span>
+        <h3>${esc(p.nombre)}</h3>
+        <p class="meta">${esc(p.detalle)} · ${p.talles ? esc(p.talles) : '<span class="falta">Talles</span>'}</p>
+        <p class="price">${typeof p.precio === "number" ? fmtPrecio(p.precio) : '<span class="falta">Precio a confirmar</span>'}</p>
+        <a class="btn btn-wa" href="${waLink("Hola, vi la web y quería consultar por " + p.nombre)}" target="_blank" rel="noopener"><svg class="ico"><use href="#i-wa"/></svg>Consultar</a>
+        <a class="ig" href="https://www.instagram.com/nya_futbol/p/${p.post}/" target="_blank" rel="noopener">Ver en Instagram</a>
+      </div>
+    </article>`).join("");
+  const cards = [...grid.children];
+
+  // Precio: se activa solo cuando hay precios cargados
+  const fp = document.getElementById("f-precio");
+  if (conPrecio.length) {
+    document.querySelector('#f-sort option[value="precio-asc"]').disabled = false;
+    document.querySelector('#f-sort option[value="precio-asc"]').textContent = "Menor precio";
+    fp.innerHTML = `<div class="f-range"><label class="sr" for="f-min">Mínimo</label><input id="f-min" type="number" inputmode="numeric" placeholder="Desde $"><span>–</span><label class="sr" for="f-max">Máximo</label><input id="f-max" type="number" inputmode="numeric" placeholder="Hasta $"></div>`;
+    fp.addEventListener("input", (e) => { st[e.target.id === "f-min" ? "min" : "max"] = e.target.value ? +e.target.value : null; update(); });
+  } else {
+    fp.innerHTML = '<span class="falta">Precios a confirmar</span>';
+  }
+
+  const marcas = [...new Set(productos.map((p) => p.marca || "Varias marcas"))];
+  const pasa = (p, skip) =>
+    (skip === "q" || !st.q || norm(p.nombre + " " + p.detalle + " " + (p.marca || "")).includes(norm(st.q))) &&
+    (skip === "cat" || enCat(p, st.cat)) &&
+    (skip === "marca" || !st.marcas.size || st.marcas.has(p.marca || "Varias marcas")) &&
+    (skip === "talle" || enTalle(p, st.talle)) &&
+    (st.min === null || (typeof p.precio === "number" && p.precio >= st.min)) &&
+    (st.max === null || (typeof p.precio === "number" && p.precio <= st.max));
+
+  function drawSide() {
+    document.getElementById("f-cat").innerHTML = CATS.map(([id, txt]) => {
+      const n = productos.filter((p) => pasa(p, "cat") && enCat(p, id)).length;
+      return `<li><button type="button" class="f-opt" data-cat="${id}" aria-pressed="${st.cat === id}"><span class="dot"></span>${txt}<span class="n">${n}</span></button></li>`;
+    }).join("");
+    document.getElementById("f-marca").innerHTML = marcas
+      .map((m) => [m, productos.filter((p) => pasa(p, "marca") && (p.marca || "Varias marcas") === m).length])
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([m, n]) => `<li><button type="button" class="f-opt" role="checkbox" data-marca="${esc(m)}" aria-checked="${st.marcas.has(m)}"><span class="box"></span>${esc(m)}<span class="n">${n}</span></button></li>`).join("");
+    document.getElementById("f-talle").innerHTML = TALLES.map((t) =>
+      `<button type="button" class="f-talle" data-talle="${t}" aria-pressed="${st.talle === t}">${t}</button>`).join("");
+  }
+
+  function update() {
+    const vis = productos.filter((p) => pasa(p));
+    const orden = [...vis].sort((a, b) =>
+      st.sort === "likes" ? b.likes - a.likes :
+      st.sort === "az" ? a.nombre.localeCompare(b.nombre, "es") :
+      st.sort === "precio-asc" ? (a.precio ?? Infinity) - (b.precio ?? Infinity) : a.i - b.i);
+    const set = new Set(vis);
+    cards.forEach((c) => { c.hidden = !set.has(productos[c.dataset.i]); });
+    orden.forEach((p) => grid.appendChild(cards[p.i]));
+    document.getElementById("f-n").textContent = vis.length;
+    document.getElementById("f-n2").textContent = vis.length + (vis.length === 1 ? " camiseta" : " camisetas");
+    document.getElementById("f-empty").hidden = vis.length > 0;
+    const act = [];
+    if (st.q) act.push(["q", `“${st.q}”`]);
+    if (st.cat !== "todos") act.push(["cat", CATS.find((c) => c[0] === st.cat)[1]]);
+    st.marcas.forEach((m) => act.push(["marca:" + m, m]));
+    if (st.talle) act.push(["talle", "Talle " + st.talle]);
+    document.getElementById("f-active").innerHTML = act.map(([k, t]) =>
+      `<button type="button" class="f-pill" data-k="${esc(k)}" aria-label="Quitar filtro ${esc(t)}">${esc(t)}<span aria-hidden="true">&times;</span></button>`).join("");
+    const nAct = act.length, badge = document.getElementById("f-badge");
+    badge.hidden = !nAct; badge.textContent = nAct;
+    drawSide();
+  }
+
+  function limpiar() {
+    Object.assign(st, { q: "", cat: "todos", talle: null, min: null, max: null });
+    st.marcas.clear();
+    document.getElementById("f-q").value = "";
+    fp.querySelectorAll("input").forEach((i) => { i.value = ""; });
+    update();
+  }
+
+  const side = document.getElementById("filters");
+  side.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
     if (!b) return;
-    chips.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c === b));
-    const f = b.dataset.f;
-    document.querySelectorAll("#productos .card").forEach((c) => {
-      c.hidden = f !== "todos" && !c.dataset.cat.split(" ").includes(f);
-    });
+    if (b.dataset.cat) st.cat = b.dataset.cat;
+    else if (b.dataset.marca) { const m = b.dataset.marca; st.marcas.has(m) ? st.marcas.delete(m) : st.marcas.add(m); }
+    else if (b.dataset.talle) st.talle = st.talle === b.dataset.talle ? null : b.dataset.talle;
+    else return;
+    update();
   });
+  document.getElementById("f-q").addEventListener("input", (e) => { st.q = e.target.value.trim(); update(); });
+  document.getElementById("f-sort").addEventListener("change", (e) => { st.sort = e.target.value; update(); });
+  document.getElementById("f-active").addEventListener("click", (e) => {
+    const k = e.target.closest(".f-pill")?.dataset.k;
+    if (!k) return;
+    if (k === "q") { st.q = ""; document.getElementById("f-q").value = ""; }
+    else if (k === "cat") st.cat = "todos";
+    else if (k === "talle") st.talle = null;
+    else st.marcas.delete(k.slice(6));
+    update();
+  });
+  document.getElementById("f-clear").addEventListener("click", limpiar);
+  document.getElementById("f-clear2").addEventListener("click", limpiar);
+
+  // Panel en el celular
+  const openBtn = document.getElementById("f-open"), backdrop = document.getElementById("f-backdrop");
+  function panel(open) {
+    side.classList.toggle("open", open);
+    backdrop.hidden = !open;
+    document.body.classList.toggle("no-scroll", open);
+    openBtn.setAttribute("aria-expanded", open);
+    if (open) document.getElementById("f-close").focus(); else openBtn.focus();
+  }
+  openBtn.addEventListener("click", () => panel(true));
+  document.getElementById("f-close").addEventListener("click", () => panel(false));
+  document.getElementById("f-apply").addEventListener("click", () => { panel(false); document.getElementById("destacados").scrollIntoView(); });
+  backdrop.addEventListener("click", () => panel(false));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && side.classList.contains("open")) panel(false); });
+
+  // Más gustados
+  document.getElementById("f-top").innerHTML = [...productos].sort((a, b) => b.likes - a.likes).slice(0, 4).map((p) => `
+    <li><button type="button" data-go="${p.post}"><img src="img/${p.post}.jpg" alt="" loading="lazy" decoding="async"><span><b>${esc(p.nombre)}</b><small>${fmtLikes(p.likes)}</small></span></button></li>`).join("");
+  document.getElementById("f-top").addEventListener("click", (e) => {
+    const id = e.target.closest("button")?.dataset.go;
+    if (!id) return;
+    limpiar();
+    if (side.classList.contains("open")) panel(false);
+    const c = document.getElementById("p-" + id);
+    c.scrollIntoView({ behavior: "smooth", block: "center" });
+    c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash");
+  });
+
+  update();
 
   document.querySelectorAll(".js-wa").forEach((a) => {
     a.href = waLink(a.dataset.msg);
