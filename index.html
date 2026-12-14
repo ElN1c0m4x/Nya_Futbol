@@ -544,6 +544,16 @@
   footer.site nav a:hover{transform:translateX(4px)}
   .ft-social a{transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .2s,color .2s}
   .ft-social a:hover{transform:translateY(-3px) rotate(-8deg)}
+  .galeria-local img{cursor:zoom-in}
+  .lb{margin:0;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;border:0;background:rgba(5,5,6,.95);padding:0;display:none;align-items:center;justify-content:center}
+  .lb[open]{display:flex;animation:bdIn .25s ease}
+  .lb::backdrop{background:transparent}
+  .lb img{max-width:min(92vw,900px);max-height:82vh;width:auto;height:auto;border-radius:var(--radius);box-shadow:0 30px 80px rgba(0,0,0,.6);animation:pmIn .35s cubic-bezier(.2,.8,.2,1)}
+  .lb .x{position:absolute;top:16px;right:16px}
+  .lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:rgba(20,20,22,.85);color:var(--text);font-size:2rem;line-height:1;cursor:pointer;transition:border-color .2s,transform .2s,color .2s}
+  .lb-nav:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-50%) scale(1.08)}
+  .lb-nav.prev{left:14px}.lb-nav.next{right:14px}
+  .lb-cap{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:var(--muted);font-size:.88rem;padding:0 70px}
   .rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
   .rv.in{opacity:1;transform:none}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}.rv{opacity:1;transform:none}}
@@ -829,6 +839,14 @@
     <button type="button" class="linkbtn" id="cart-clear">Vaciar carrito</button>
     <p class="note">Te respondemos con el precio final, el stock por talle y el envío.</p>
   </div>
+</dialog>
+
+<dialog class="lb" id="lb" aria-label="Fotos del local">
+  <button type="button" class="x" data-close aria-label="Cerrar">&times;</button>
+  <button type="button" class="lb-nav prev" id="lb-prev" aria-label="Foto anterior">&lsaquo;</button>
+  <img id="lb-img" src="" alt="">
+  <button type="button" class="lb-nav next" id="lb-next" aria-label="Foto siguiente">&rsaquo;</button>
+  <p class="lb-cap" id="lb-cap"></p>
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1407,6 +1425,38 @@
   document.addEventListener("visibilitychange", clPlay);
 
   }
+  // ---- Fotos del local en grande ----
+  function galeriaLocal() {
+    const fotos = [...document.querySelectorAll(".galeria-local img")];
+    const lb = $("lb"), im = $("lb-img");
+    let gi = 0;
+    const ver = (k) => {
+      gi = (k + fotos.length) % fotos.length;
+      im.src = fotos[gi].currentSrc || fotos[gi].src;
+      im.alt = fotos[gi].alt;
+      $("lb-cap").textContent = `${fotos[gi].alt} · ${gi + 1} de ${fotos.length}`;
+      im.style.animation = "none"; void im.offsetWidth; im.style.animation = "";
+    };
+    const abrir = (k) => { ver(k); lb.showModal(); };
+    fotos.forEach((f, k) => {
+      f.tabIndex = 0;
+      f.setAttribute("aria-label", "Ver en grande: " + f.alt);
+      f.addEventListener("click", () => abrir(k));
+      f.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrir(k); } });
+    });
+    $("lb-prev").addEventListener("click", () => ver(gi - 1));
+    $("lb-next").addEventListener("click", () => ver(gi + 1));
+    lb.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") ver(gi - 1); if (e.key === "ArrowRight") ver(gi + 1); });
+    let sx = null;
+    lb.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; }, { passive: true });
+    lb.addEventListener("touchend", (e) => {
+      if (sx === null) return;
+      const dx = e.changedTouches[0].clientX - sx;
+      if (Math.abs(dx) > 40) ver(gi + (dx < 0 ? 1 : -1));
+      sx = null;
+    });
+  }
+
   // ---- Micro interacciones ----
   function microInteracciones() {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1472,7 +1522,7 @@
     els.forEach((el) => rv.observe(el));
   }
 
-  Promise.all([cargarProductos(), cargarAjustes()]).then(([lista, aj]) => { if (lista) productos = lista; ajustes = aj; initCatalogo(); microInteracciones(); });
+  Promise.all([cargarProductos(), cargarAjustes()]).then(([lista, aj]) => { if (lista) productos = lista; ajustes = aj; initCatalogo(); galeriaLocal(); microInteracciones(); });
 
   document.querySelectorAll(".js-wa").forEach((a) => {
     a.href = waLink(a.dataset.msg);
