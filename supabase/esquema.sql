@@ -98,3 +98,47 @@ create policy "admin edita ajustes" on public.ajustes
 
 insert into public.ajustes (clave) values ('pago_alias'), ('pago_cbu'), ('pago_titular'), ('pago_banco')
 on conflict (clave) do nothing;
+
+-- 7) Inicio: carrusel de camisetas grandes (se edita desde el panel, pestaña Inicio)
+create table if not exists public.inicio (
+  id uuid primary key default gen_random_uuid(),
+  orden integer not null default 0,
+  activo boolean not null default true,
+  big text not null check (char_length(big) between 1 and 20),   -- palabra grande de fondo
+  etiqueta text not null default '',                             -- texto vertical
+  nombre text not null check (char_length(nombre) between 2 and 120),
+  detalle text not null default '',
+  marca text not null default '',
+  tipo text not null default 'Camiseta titular',
+  color1 text not null default '#1446a8',
+  color2 text not null default '#0a2560',
+  boton text not null default '#d4a64a',
+  boton_texto text not null default '#1a1408',
+  camiseta_url text not null,                                    -- PNG/WebP sin fondo
+  fondo_url text,                                                -- escudo o mapa (opcional)
+  fondo_tipo text not null default 'crest' check (fondo_tipo in ('crest', 'map')),
+  datos jsonb not null default '[]'::jsonb,                      -- [[valor, título], ...] hasta 3
+  creado timestamptz not null default now()
+);
+alter table public.inicio enable row level security;
+grant select on public.inicio to anon, authenticated;
+grant insert, update, delete on public.inicio to authenticated;
+
+drop policy if exists "web ve inicio" on public.inicio;
+create policy "web ve inicio" on public.inicio for select using (activo or public.es_admin());
+drop policy if exists "admin crea inicio" on public.inicio;
+create policy "admin crea inicio" on public.inicio for insert to authenticated with check (public.es_admin());
+drop policy if exists "admin edita inicio" on public.inicio;
+create policy "admin edita inicio" on public.inicio for update to authenticated using (public.es_admin()) with check (public.es_admin());
+drop policy if exists "admin borra inicio" on public.inicio;
+create policy "admin borra inicio" on public.inicio for delete to authenticated using (public.es_admin());
+
+-- Carga inicial: las 4 diapositivas actuales (solo si la tabla está vacía)
+insert into public.inicio (orden, big, etiqueta, nombre, detalle, marca, tipo, color1, color2, boton, boton_texto, camiseta_url, fondo_url, fondo_tipo, datos)
+select * from (values
+  (0, 'River', 'River Plate · Titular', 'Camiseta River titular', 'Titular · Consultá talles', 'adidas', 'Camiseta titular', '#d4152b', '#8e0b1b', '#d4152b', '#fff', 'https://eln1c0m4x.github.io/Nya_Futbol/img/hero/river.webp', 'https://eln1c0m4x.github.io/Nya_Futbol/img/hero/wm-river.webp', 'crest', '[["1901","Fundación"],["El Millonario","Apodo"],["Argentina","País"]]'::jsonb),
+  (1, 'Boca', 'Boca Juniors · Titular', 'Camiseta Boca titular', 'Titular · Consultá talles', 'adidas', 'Camiseta titular', '#1446a8', '#0a2560', '#f2b705', '#0a2560', 'https://eln1c0m4x.github.io/Nya_Futbol/img/hero/boca.webp', 'https://eln1c0m4x.github.io/Nya_Futbol/img/hero/wm-boca.webp', 'crest', '[["1905","Fundación"],["Xeneize","Apodo"],["Argentina","País"]]'::jsonb),
+  (2, 'Argentina', 'Selección Argentina', 'Camiseta Argentina titular', 'Tres estrellas · Consultá talles', 'adidas', 'Camiseta titular', '#6cb2e6', '#2f7fbf', '#6cb2e6', '#0b1d33', 'https://eln1c0m4x.github.io/Nya_Futbol/img/hero/argentina.webp', 'https://eln1c0m4x.github.io/Nya_Futbol/img/hero/wm-argentina.webp', 'map', '[["3","Copas del Mundo"],["La Albiceleste","Apodo"],["1893","AFA fundada"]]'::jsonb),
+  (3, 'Madrid', 'Real Madrid · Titular', 'Camiseta Real Madrid titular', 'Titular · Consultá talles', 'adidas', 'Camiseta titular', '#2a2f5c', '#0e1130', '#d4a64a', '#1a1408', 'https://eln1c0m4x.github.io/Nya_Futbol/img/hero/madrid.webp', 'https://eln1c0m4x.github.io/Nya_Futbol/img/hero/wm-spain.webp', 'map', '[["1902","Fundación"],["Los Blancos","Apodo"],["España","País"]]'::jsonb)
+) v
+where not exists (select 1 from public.inicio);
