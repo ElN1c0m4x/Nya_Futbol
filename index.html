@@ -56,12 +56,47 @@
   .top .btn{min-height:40px;padding:.45em 1em;font-size:.9rem}
 
   /* Hero */
-  .hero{padding:44px 0 56px;border-top:0;position:relative;overflow:hidden}
-  .hero::after{content:"NYA";position:absolute;right:-.08em;bottom:-.2em;font-family:var(--display);font-size:clamp(9rem,45vw,22rem);color:#fff;opacity:.035;line-height:1;pointer-events:none}
-  .hero h1{font-size:clamp(3rem,14vw,6.2rem);margin:.15em 0 .3em}
-  .hero h1 em{font-style:normal;color:var(--gold)}
-  .hero h1{margin-bottom:.05em}
-  .hero .sub{font-family:var(--display);font-size:clamp(1.4rem,6vw,2.2rem);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:.8em}
+  .hero{padding:36px 0 56px;border-top:0}
+
+  /* Carrusel de inicio */
+  .show{position:relative;height:clamp(520px,calc(100svh - 136px),780px);overflow:hidden;background:#111113;padding:0;border:0;touch-action:pan-y;isolation:isolate;container-type:size}
+  .slides{position:absolute;inset:0}
+  .slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s .8s}
+  .slide.on{opacity:1;visibility:visible;transition:opacity .8s ease}
+  .slide::before{content:"";position:absolute;inset:0;background:var(--c1);clip-path:polygon(0 0,64% 0,40% 100%,0 100%)}
+  .slide::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0,transparent 26%,transparent 62%,rgba(0,0,0,.78) 100%);pointer-events:none}
+  .big{position:absolute;left:50%;top:50%;font-family:var(--display);font-size:clamp(7rem,36vw,24rem);line-height:.8;color:#fff;white-space:nowrap;text-transform:uppercase;transform:translate(-44%,-50%);transition:transform 1.4s cubic-bezier(.2,.7,.2,1);pointer-events:none;user-select:none}
+  .slide.on .big{transform:translate(-50%,-50%)}
+  .shirt{position:absolute;left:50%;top:50%;width:min(62vw,390px,calc((100cqh - 320px) * .8));aspect-ratio:4/5;margin:0;border-radius:18px;overflow:hidden;z-index:1;box-shadow:0 40px 80px -20px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.08);transform:translate(-40%,-50%) rotate(2deg);opacity:0;transition:transform 1s cubic-bezier(.2,.7,.2,1),opacity .8s ease}
+  .slide.on .shirt{transform:translate(-50%,-50%) rotate(-4deg);opacity:1}
+  .shirt img{width:100%;height:100%;object-fit:cover}
+  .vlabel{position:absolute;left:14px;top:50%;transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;font-size:.72rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.85);z-index:1}
+  .peek{position:absolute;right:0;top:50%;width:46px;height:min(58vw,340px);transform:translateY(-50%);overflow:hidden;border-radius:12px 0 0 12px;z-index:1;opacity:.75}
+  .peek img{width:300%;max-width:none;height:100%;object-fit:cover}
+  .peek span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;font-size:.66rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;background:rgba(0,0,0,.45)}
+  .show-brand{position:absolute;left:0;right:0;top:22px;z-index:2;pointer-events:none}
+  .show-brand h1{font-size:clamp(2.6rem,11vw,5rem);margin:.1em 0 0;text-shadow:0 2px 24px rgba(0,0,0,.4)}
+  .show-brand h1 em{font-style:normal;color:var(--gold)}
+  .show-brand .sub{font-family:var(--display);font-size:clamp(1rem,4.4vw,1.6rem);text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.8)}
+  .show-brand .kicker{text-shadow:0 1px 8px rgba(0,0,0,.6)}
+  .show-ui{position:absolute;left:0;right:0;bottom:26px;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+  .show-count{font-size:.8rem;color:rgba(255,255,255,.7);letter-spacing:.1em}
+  .show-count b{color:#fff;font-size:1rem}
+  .show-name{font-family:var(--display);font-size:clamp(1.5rem,6.4vw,2.4rem);text-transform:uppercase;line-height:1;margin:.2em 0 .5em;max-width:14ch}
+  .show-info .btn{min-height:44px;padding:.55em 1.1em;font-size:.9rem}
+  .show-ctrl{display:flex;gap:8px}
+  .ctrl{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px)}
+  .ctrl:hover{border-color:#fff}
+  .ctrl .i-play{display:none}
+  .show.paused .ctrl .i-play{display:block}
+  .show.paused .ctrl .i-pause{display:none}
+  .show-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.12);z-index:2}
+  .show-bar span{display:block;height:100%;width:0;background:var(--gold)}
+  .show-bar span.run{animation:fill var(--dur,5s) linear forwards}
+  .show.paused .show-bar span{animation-play-state:paused}
+  @keyframes fill{to{width:100%}}
+  @media (max-width:520px){.show-ctrl #s-prev,.show-ctrl #s-next{display:none}}
+  @media (min-width:960px){.show{height:clamp(600px,calc(100svh - 60px),860px)}.peek{width:120px}.peek img{width:200%}.vlabel{left:28px}.shirt{left:52%}}
   .hero .lead{font-size:1.08rem;color:#cfcac1}
   .hero-ctas{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 30px}
   .facts{display:grid;grid-template-columns:1fr;gap:10px;list-style:none}
@@ -157,7 +192,7 @@
     section{padding:88px 0}
     .hero{padding:80px 0 88px}
   }
-  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.slide,.big,.shirt{transition:none !important}}
 </style>
 </head>
 <body>
@@ -187,11 +222,30 @@
 </header>
 
 <main id="inicio">
-  <section class="hero">
-    <div class="wrap">
+  <section class="show" aria-roledescription="carrusel" aria-label="Camisetas destacadas">
+    <div class="slides" id="slides"></div>
+    <div class="show-brand wrap">
       <p class="kicker">San Pedro, Buenos Aires · +1000 en stock</p>
       <h1>NYA <em>Fútbol</em></h1>
       <p class="sub">Jerseys &amp; Más</p>
+    </div>
+    <div class="show-ui wrap">
+      <div class="show-info" aria-live="polite">
+        <p class="show-count"><b id="s-num">01</b> / <span id="s-total">06</span></p>
+        <p class="show-name" id="s-name"></p>
+        <a class="btn btn-wa" id="s-wa" href="#" target="_blank" rel="noopener"><svg class="ico"><use href="#i-wa"/></svg>Consultar esta</a>
+      </div>
+      <div class="show-ctrl">
+        <button type="button" class="ctrl" id="s-prev" aria-label="Camiseta anterior"><svg viewBox="0 0 24 24" class="ico"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="ctrl" id="s-play" aria-label="Pausar carrusel"><svg viewBox="0 0 24 24" class="ico"><path class="i-pause" d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path class="i-play" d="M7 5l12 7-12 7z" fill="currentColor"/></svg></button>
+        <button type="button" class="ctrl" id="s-next" aria-label="Camiseta siguiente"><svg viewBox="0 0 24 24" class="ico"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+    </div>
+    <div class="show-bar"><span id="s-bar"></span></div>
+  </section>
+
+  <section class="hero">
+    <div class="wrap">
       <p class="lead">Camisetas de fútbol de clubes y selecciones, retro, conjuntos y línea de niños. Vení al local o pedila por WhatsApp: enviamos a todo el país.</p>
       <div class="hero-ctas">
         <a class="btn btn-wa js-wa" data-msg="Hola, vi la web y quería consultar por una camiseta" href="#"><svg class="ico"><use href="#i-wa"/></svg>Consultar por WhatsApp</a>
@@ -385,6 +439,76 @@
         <a class="ig" href="https://www.instagram.com/nya_futbol/p/${p.post}/" target="_blank" rel="noopener">Ver en Instagram</a>
       </div>
     </article>`).join("");
+
+  // Carrusel de inicio
+  const slides = [
+    { big: "River", label: "River Plate · 2026/27", c1: "#c8102e", post: "DfA5YXdm5OU" },
+    { big: "Boca", label: "Boca Juniors · 2026/27", c1: "#0b3d91", post: "DfPZn9PmyIz" },
+    { big: "Argentina", label: "Selección Argentina", c1: "#5fa8dc", post: "DfUwFOTmzaG" },
+    { big: "Chelsea", label: "Chelsea · Retro", c1: "#034694", post: "DfF9sF_myYU" },
+    { big: "Milan", label: "AC Milan · Dorada", c1: "#9c1b22", post: "DfKUB8gG4p8" },
+    { big: "España", label: "España · Final 2010", c1: "#14285a", post: "DfXNHG8G5bO" },
+  ].map((s) => ({ ...s, nombre: productos.find((p) => p.post === s.post).nombre }));
+
+  const show = document.querySelector(".show");
+  const track = document.getElementById("slides");
+  track.innerHTML = slides.map((s, i) => {
+    const n = slides[(i + 1) % slides.length];
+    return `
+    <div class="slide${i === 0 ? " on" : ""}" style="--c1:${s.c1}" role="group" aria-roledescription="diapositiva" aria-label="${i + 1} de ${slides.length}: ${esc(s.nombre)}" ${i ? 'aria-hidden="true"' : ""}>
+      <span class="big" aria-hidden="true">${esc(s.big)}</span>
+      <span class="vlabel" aria-hidden="true">${esc(s.label)}</span>
+      <figure class="shirt"><img src="img/${s.post}.jpg" alt="${esc(s.nombre)}" width="1080" height="1350" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"></figure>
+      <div class="peek" aria-hidden="true"><img src="img/${n.post}.jpg" alt="" loading="lazy" decoding="async"><span>${esc(n.big)}</span></div>
+    </div>`;
+  }).join("");
+
+  const els = [...track.children];
+  const $ = (id) => document.getElementById(id);
+  const DUR = 5000;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let cur = 0, timer = null, paused = reduce, hover = false;
+  $("s-total").textContent = String(slides.length).padStart(2, "0");
+  show.style.setProperty("--dur", DUR + "ms");
+
+  function render() {
+    const s = slides[cur];
+    els.forEach((el, i) => { el.classList.toggle("on", i === cur); el.toggleAttribute("aria-hidden", i !== cur); });
+    $("s-num").textContent = String(cur + 1).padStart(2, "0");
+    $("s-name").textContent = s.nombre;
+    $("s-wa").href = waLink("Hola, vi la web y quería consultar por " + s.nombre);
+    const bar = $("s-bar");
+    bar.classList.remove("run"); void bar.offsetWidth;
+    if (!paused) bar.classList.add("run");
+  }
+  function go(i) { cur = (i + slides.length) % slides.length; render(); schedule(); }
+  function schedule() {
+    clearTimeout(timer);
+    if (!paused && !hover && !document.hidden) timer = setTimeout(() => go(cur + 1), DUR);
+  }
+  function setPaused(p) {
+    paused = p;
+    show.classList.toggle("paused", p);
+    $("s-play").setAttribute("aria-label", p ? "Reproducir carrusel" : "Pausar carrusel");
+    render(); schedule();
+  }
+
+  $("s-next").addEventListener("click", () => go(cur + 1));
+  $("s-prev").addEventListener("click", () => go(cur - 1));
+  $("s-play").addEventListener("click", () => setPaused(!paused));
+  show.addEventListener("pointerenter", (e) => { if (e.pointerType !== "mouse") return; hover = true; show.classList.add("paused"); clearTimeout(timer); });
+  show.addEventListener("pointerleave", (e) => { if (e.pointerType !== "mouse") return; hover = false; show.classList.toggle("paused", paused); schedule(); });
+  document.addEventListener("visibilitychange", schedule);
+
+  let x0 = null;
+  show.addEventListener("pointerdown", (e) => { if (!e.target.closest("a,button")) x0 = e.clientX; });
+  show.addEventListener("pointerup", (e) => {
+    if (x0 === null) return;
+    const dx = e.clientX - x0; x0 = null;
+    if (Math.abs(dx) > 40) go(cur + (dx < 0 ? 1 : -1));
+  });
+
+  setPaused(paused);
 
   const chips = document.getElementById("filtros");
   chips.innerHTML = filtros.map(([id, txt], i) =>
