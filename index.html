@@ -413,8 +413,11 @@
 
   /* Clientes: carrusel largo */
   #clientes{overflow:hidden}
-  .cl-track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;margin-top:26px;padding:4px max(var(--pad),calc((100vw - 1080px) / 2 + var(--pad)));scroll-padding-inline:max(var(--pad),calc((100vw - 1080px) / 2 + var(--pad)))}
+  .cl-track{display:flex;gap:14px;overflow-x:auto;scroll-behavior:smooth;cursor:grab;scrollbar-width:none;margin-top:26px;padding:4px max(var(--pad),calc((100vw - 1080px) / 2 + var(--pad)));scroll-padding-inline:max(var(--pad),calc((100vw - 1080px) / 2 + var(--pad)))}
   .cl-track::-webkit-scrollbar{display:none}
+  .cl-track.arrastrando{cursor:grabbing;scroll-behavior:auto;user-select:none}
+  .cl-track.arrastrando .cl{transform:none}
+  .cl img{-webkit-user-drag:none;user-select:none}
   .cl{flex:none;height:clamp(300px,52vw,420px);scroll-snap-align:start;border-radius:var(--radius);overflow:hidden;position:relative;cursor:pointer;background:var(--surface);border:1px solid var(--line)}
   .cl.foto-cl{aspect-ratio:4/5}
   .cl.historia{aspect-ratio:9/16}
@@ -678,7 +681,7 @@
     <div class="wrap">
       <p class="kicker">Lo que dicen</p>
       <h2>Clientes NYA</h2>
-      <p class="lead">Fotos e historias de clientes con sus camisetas. Tocá una para pasar a la siguiente.</p>
+      <p class="lead">Fotos e historias de clientes con sus camisetas. Arrastrá para recorrerlas o tocá una para pasar a la siguiente.</p>
     </div>
     <div class="cl-track" id="cl-track" aria-roledescription="carrusel" aria-label="Fotos e historias de clientes"></div>
   </section>
@@ -1350,7 +1353,43 @@
     clearTimeout(clT);
     if (clVisible && !clHover && !document.hidden) clT = setTimeout(() => { clNext(); clPlay(); }, 3000);
   }
-  tr.addEventListener("click", () => { clNext(); clPlay(); });
+  // Arrastrar con el mouse y soltar con inercia (en el celular el deslizamiento ya es nativo)
+  let drag = null, movido = false, vel = 0, inercia = 0;
+  tr.addEventListener("dragstart", (e) => e.preventDefault());
+  tr.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    cancelAnimationFrame(inercia);
+    drag = { x: e.clientX, left: tr.scrollLeft, t: performance.now(), lx: e.clientX };
+    movido = false; vel = 0;
+    tr.classList.add("arrastrando");
+    try { tr.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  tr.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    if (Math.abs(dx) > 5) movido = true;
+    tr.scrollLeft = drag.left - dx;
+    const now = performance.now(), dt = Math.max(1, now - drag.t);
+    vel = 0.8 * ((drag.lx - e.clientX) / dt) + 0.2 * vel;
+    drag.t = now; drag.lx = e.clientX;
+  });
+  function soltar() {
+    if (!drag) return;
+    const quieto = performance.now() - drag.t > 80;
+    drag = null;
+    let v = quieto ? 0 : vel * 16;
+    const paso = () => {
+      if (Math.abs(v) < 0.3) { tr.classList.remove("arrastrando"); return; }
+      const antes = tr.scrollLeft;
+      tr.scrollLeft += v;
+      v = tr.scrollLeft === antes ? 0 : v * 0.95;
+      inercia = requestAnimationFrame(paso);
+    };
+    paso();
+  }
+  tr.addEventListener("pointerup", soltar);
+  tr.addEventListener("pointercancel", soltar);
+  tr.addEventListener("click", () => { if (movido) { movido = false; return; } clNext(); clPlay(); });
   tr.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { clHover = true; clearTimeout(clT); } });
   tr.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { clHover = false; clPlay(); } });
   tr.addEventListener("touchstart", () => { clearTimeout(clT); clT = setTimeout(clPlay, 5000); }, { passive: true });
