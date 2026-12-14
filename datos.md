@@ -97,3 +97,5 @@ Confirmar con el dueño que tiene estos modelos en stock y si prefiere fotos pro
 - Fotos e historias de clientes para el carrusel "Clientes NYA" (`img/clientes/`, se cargan en el array `clientes` de `index.html`).
 - Tabla de medidas por talle (la guía de talles está en la ficha de cada camiseta).
 - Talles de niños: se ofrecen 8, 10, 12, 14 y 16 (confirmar).
+
+- Datos para transferencia (alias, CBU/CVU, titular, banco): cargarlos desde el panel → "Datos de pago". Hasta entonces el carrito muestra "A confirmar".
