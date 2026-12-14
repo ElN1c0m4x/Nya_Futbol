@@ -23,6 +23,7 @@
   a{color:inherit}
   img{max-width:100%;display:block}
   .wrap{max-width:1080px;margin:0 auto;padding:0 var(--pad)}
+  .wrap-wide{max-width:1520px;padding:0 clamp(20px,3vw,48px)}
   h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:.01em;line-height:1.02;text-transform:uppercase}
   h2{font-size:clamp(2rem,7vw,3rem);margin-bottom:.4em}
   .kicker{font-size:.78rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:.6em}
@@ -202,6 +203,12 @@
   .f-close{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--text);font-size:1.5rem;line-height:1;cursor:pointer}
   .f-block{padding:18px 0;border-bottom:1px solid var(--line)}
   .f-title{display:block;font-family:var(--display);font-size:1.15rem;text-transform:uppercase;letter-spacing:.03em;margin-bottom:12px;padding-left:12px;position:relative}
+  .f-tog{width:100%;border:0;background:none;color:var(--text);text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between}
+  .f-tog::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translateY(-3px);transition:transform .25s;margin-right:4px}
+  .f-tog:hover::after{border-color:var(--text)}
+  .f-block.min .f-tog{margin-bottom:0}
+  .f-block.min .f-tog::after{transform:rotate(-45deg)}
+  .f-block.min > :not(.f-tog){display:none}
   .f-title::before{content:"";position:absolute;left:0;top:.18em;bottom:.18em;width:3px;border-radius:2px;background:var(--red)}
   .f-search{position:relative}
   .f-search input{width:100%;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:500 .95rem var(--body);padding:0 44px 0 14px}
@@ -238,12 +245,22 @@
   @keyframes flash{0%,60%{box-shadow:0 0 0 3px var(--gold)}100%{box-shadow:0 0 0 0 transparent}}
   body.no-scroll{overflow:hidden}
   @media (min-width:960px){
-    .shop{display:grid;grid-template-columns:260px 1fr;gap:32px;align-items:start}
+    .shop{display:grid;grid-template-columns:250px 1fr;gap:28px;align-items:start}
+    .shop.collapsed{grid-template-columns:1fr}
+    .shop.collapsed .filters{display:none}
     .filters{position:sticky;top:80px;z-index:1;max-height:calc(100vh - 100px);transform:none;visibility:visible;transition:none;background:transparent;border:0;border-radius:0;padding:0 6px 0 0;scrollbar-width:none}
-    .f-backdrop,.f-head,.f-open,#f-apply{display:none !important}
+    .f-backdrop,.f-head,#f-apply{display:none !important}
     .f-block:first-of-type{padding-top:0}
     .f-foot{position:static;padding:14px 0 0;background:none}
-    .shop .grid{grid-template-columns:repeat(3,1fr)}
+    .shop .grid{grid-template-columns:repeat(3,1fr);gap:16px}
+    .shop.collapsed .grid{grid-template-columns:repeat(4,1fr)}
+  }
+  @media (min-width:1200px){
+    .shop .grid{grid-template-columns:repeat(4,1fr)}
+    .shop.collapsed .grid{grid-template-columns:repeat(5,1fr)}
+  }
+  @media (min-width:1480px){
+    .shop .grid{grid-template-columns:repeat(5,1fr)}
   }
   .map{border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);aspect-ratio:4/3;background:var(--surface)}
   .map iframe{width:100%;height:100%;border:0;display:block;filter:grayscale(.2) contrast(1.05)}
@@ -333,7 +350,7 @@
   </section>
 
   <section id="destacados">
-    <div class="wrap">
+    <div class="wrap wrap-wide">
       <p class="kicker">Últimos ingresos · Stock limitado</p>
       <h2>Catálogo</h2>
       <p class="lead">Filtrá por club, marca o talle. Tocá “Consultar” y te respondemos por WhatsApp con precio y talles disponibles.</p>
@@ -345,15 +362,15 @@
             <label class="f-title" for="f-q">Buscar</label>
             <div class="f-search"><input type="search" id="f-q" placeholder="River, Boca, retro…" autocomplete="off"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
           </div>
-          <div class="f-block"><p class="f-title">Categorías</p><ul class="f-list" id="f-cat"></ul></div>
-          <div class="f-block"><p class="f-title">Marca</p><ul class="f-list" id="f-marca"></ul></div>
+          <div class="f-block"><button type="button" class="f-title f-tog" aria-expanded="true">Categorías</button><ul class="f-list" id="f-cat"></ul></div>
+          <div class="f-block"><button type="button" class="f-title f-tog" aria-expanded="true">Marca</button><ul class="f-list" id="f-marca"></ul></div>
           <div class="f-block">
-            <p class="f-title">Talle</p>
+            <button type="button" class="f-title f-tog" aria-expanded="true">Talle</button>
             <div class="f-talles" id="f-talle" role="group" aria-label="Talle"></div>
             <p class="f-note">Adultos hasta XL (calce amplio) · Niños del 8 al 16. El stock por talle se confirma por WhatsApp.</p>
           </div>
-          <div class="f-block"><p class="f-title">Precio</p><div id="f-precio"></div></div>
-          <div class="f-block"><p class="f-title">Más gustados en Instagram</p><ol class="f-top" id="f-top"></ol></div>
+          <div class="f-block"><button type="button" class="f-title f-tog" aria-expanded="true">Precio</button><div id="f-precio"></div></div>
+          <div class="f-block"><button type="button" class="f-title f-tog" aria-expanded="true">Más gustados en Instagram</button><ol class="f-top" id="f-top"></ol></div>
           <div class="f-foot">
             <button type="button" class="btn btn-ghost" id="f-clear">Limpiar</button>
             <button type="button" class="btn btn-light" id="f-apply">Ver <span id="f-n2">24</span></button>
@@ -363,7 +380,7 @@
           <div class="toolbar">
             <p class="f-count"><b id="f-n">24</b> <span>camisetas</span></p>
             <div class="tb-r">
-              <button type="button" class="btn btn-ghost f-open" id="f-open" aria-controls="filters" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Filtrar<span class="f-badge" id="f-badge" hidden></span></button>
+              <button type="button" class="btn btn-ghost f-open" id="f-open" aria-controls="filters" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="f-open-t">Filtrar</span><span class="f-badge" id="f-badge" hidden></span></button>
               <label class="sr" for="f-sort">Ordenar</label>
               <select id="f-sort" class="f-sort">
                 <option value="dest">Destacados</option>
@@ -728,7 +745,24 @@
     openBtn.setAttribute("aria-expanded", open);
     if (open) document.getElementById("f-close").focus(); else openBtn.focus();
   }
-  openBtn.addEventListener("click", () => panel(true));
+  const desk = matchMedia("(min-width:960px)"), shop = document.querySelector(".shop");
+  function syncBtn() {
+    const t = document.getElementById("f-open-t");
+    if (desk.matches) { const c = shop.classList.contains("collapsed"); t.textContent = c ? "Mostrar filtros" : "Ocultar filtros"; openBtn.setAttribute("aria-expanded", !c); }
+    else { t.textContent = "Filtrar"; openBtn.setAttribute("aria-expanded", side.classList.contains("open")); }
+  }
+  openBtn.addEventListener("click", () => {
+    if (desk.matches) { shop.classList.toggle("collapsed"); syncBtn(); } else panel(true);
+  });
+  desk.addEventListener("change", () => { if (desk.matches && side.classList.contains("open")) panel(false); syncBtn(); });
+  syncBtn();
+  // Minimizar cada bloque del filtro
+  side.addEventListener("click", (e) => {
+    const t = e.target.closest(".f-tog");
+    if (!t) return;
+    const min = t.parentElement.classList.toggle("min");
+    t.setAttribute("aria-expanded", !min);
+  });
   document.getElementById("f-close").addEventListener("click", () => panel(false));
   document.getElementById("f-apply").addEventListener("click", () => { panel(false); document.getElementById("destacados").scrollIntoView(); });
   backdrop.addEventListener("click", () => panel(false));
