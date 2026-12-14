@@ -364,6 +364,10 @@
   .cart-total{display:flex;justify-content:space-between;align-items:center}
   .cart-foot .note{font-size:.78rem;margin:0}
   #contacto .facts{margin-top:22px}
+  .galeria-local{display:grid;gap:10px;margin-top:28px;grid-template-columns:1fr 1fr;grid-auto-rows:160px}
+  .galeria-local img{width:100%;height:100%;object-fit:cover;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+  .galeria-local .g1{grid-row:span 2}
+  @media (min-width:760px){.galeria-local{grid-template-columns:1.3fr 1fr 1fr;grid-auto-rows:230px}}
   .pay{display:flex;flex-direction:column;gap:8px}
   .pay-opts{display:flex;gap:8px}
   .pay-opts label{position:relative;flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 .6em;border:1px solid var(--line);border-radius:10px;font-size:.85rem;font-weight:700;cursor:pointer;text-align:center}
@@ -566,6 +570,13 @@
             <a class="btn btn-gold js-wa" data-msg="Hola, vi la web y quería consultar si tienen stock antes de ir al local" href="#">Consultar stock</a>
           </div>
         </div>
+      </div>
+      <div class="galeria-local" role="group" aria-label="Fotos del local">
+        <img class="g1" src="img/local/local-1.webp" alt="Percheros llenos de camisetas en el local" width="800" height="1200" loading="lazy" decoding="async">
+        <img src="img/local/local-2.webp" alt="Mostrador y percheros del local" width="700" height="700" loading="lazy" decoding="async">
+        <img src="img/local/local-4.webp" alt="Logo de NYA en la pared del local" width="500" height="700" loading="lazy" decoding="async">
+        <img src="img/local/local-3.webp" alt="Camisetas de clubes y selecciones colgadas en el local" width="700" height="700" loading="lazy" decoding="async">
+        <img src="img/local/local-5.webp" alt="Bolsa de NYA en el local" width="700" height="700" loading="lazy" decoding="async">
       </div>
     </div>
   </section>
