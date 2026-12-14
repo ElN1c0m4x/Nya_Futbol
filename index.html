@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NYA Fútbol | Camisetas de fútbol en San Pedro</title>
+<meta name="description" content="Camisetas de fútbol, conjuntos y retro en San Pedro, Buenos Aires. Local en Bottaro 895. Envíos a todo el país. Consultá por WhatsApp.">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0b0c; --surface:#141416; --surface-2:#1c1c1f; --line:#2a2a2e;
+    --text:#f4f1ea; --muted:#a19d95; --gold:#d4a64a; --red:#d6322f; --wa:#25d366; --wa-dark:#1da851;
+    --radius:14px; --pad:20px;
+    --display:"Anton", Impact, "Arial Narrow", sans-serif;
+    --body:"Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font:16px/1.55 var(--body);padding-bottom:84px;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  img{max-width:100%;display:block}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 var(--pad)}
+  h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:.01em;line-height:1.02;text-transform:uppercase}
+  h2{font-size:clamp(2rem,7vw,3rem);margin-bottom:.4em}
+  .kicker{font-size:.78rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:.6em}
+  .lead{color:var(--muted);max-width:56ch}
+  section{padding:64px 0;border-top:1px solid var(--line);scroll-margin-top:60px}
+  :focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+
+  /* Marca de dato pendiente (para la demo) */
+  .falta{display:inline-flex;align-items:center;gap:.35em;border:1px dashed var(--gold);color:var(--gold);border-radius:999px;padding:.12em .6em;font-size:.78rem;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+  .falta::before{content:"";width:.45em;height:.45em;border-radius:50%;background:var(--gold)}
+
+  /* Botones */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:48px;padding:.7em 1.3em;border-radius:999px;font-weight:700;text-decoration:none;border:0;cursor:pointer;transition:transform .15s ease, background-color .15s ease}
+  .btn:active{transform:scale(.97)}
+  .btn-wa{background:var(--wa);color:#04210f}
+  .btn-wa:hover{background:var(--wa-dark)}
+  .btn-ghost{border:1px solid var(--line);color:var(--text);background:transparent}
+  .btn-ghost:hover{border-color:var(--muted)}
+  .ico{width:1.2em;height:1.2em;flex:none}
+
+  /* Header */
+  header.top{position:sticky;top:0;z-index:20;background:rgba(11,11,12,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .logo{font-family:var(--display);font-size:1.7rem;text-decoration:none;letter-spacing:.04em}
+  .logo span{color:var(--gold);font-size:.95rem;margin-left:.35em;letter-spacing:.12em}
+  .top nav{display:none;gap:22px;font-size:.92rem}
+  .top nav a{text-decoration:none;color:var(--muted)}
+  .top nav a:hover{color:var(--text)}
+  .top .btn{min-height:40px;padding:.45em 1em;font-size:.9rem}
+
+  /* Hero */
+  .hero{padding:44px 0 56px;border-top:0;position:relative;overflow:hidden}
+  .hero::after{content:"NYA";position:absolute;right:-.08em;bottom:-.2em;font-family:var(--display);font-size:clamp(9rem,45vw,22rem);color:#fff;opacity:.035;line-height:1;pointer-events:none}
+  .hero h1{font-size:clamp(3rem,14vw,6.2rem);margin:.15em 0 .3em}
+  .hero h1 em{font-style:normal;color:var(--gold)}
+  .hero .lead{font-size:1.08rem;color:#cfcac1}
+  .hero-ctas{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 30px}
+  .facts{display:grid;grid-template-columns:1fr;gap:10px;list-style:none}
+  .facts li{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;font-size:.95rem}
+  .facts b{display:block;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .facts .ico{color:var(--gold);margin-top:2px}
+
+  /* Productos */
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:18px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
+  .ph{aspect-ratio:4/5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:12px;color:var(--muted);font-size:.74rem;
+      background:repeating-linear-gradient(135deg,#17171a 0 12px,#1d1d21 12px 24px);border-bottom:1px dashed var(--gold)}
+  .ph svg{width:34px;height:34px;color:var(--gold);opacity:.8}
+  .ph strong{color:var(--gold);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}
+  .card[hidden]{display:none}
+  .foto{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;background:var(--surface-2)}
+  .chips{display:flex;gap:8px;overflow-x:auto;margin:24px calc(var(--pad) * -1) 0;padding:2px var(--pad) 6px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;min-height:40px;padding:.45em 1.05em;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:600 .88rem var(--body);cursor:pointer}
+  .chip[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
+  .card-body{padding:12px 12px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .card h3{font-family:var(--body);text-transform:none;font-weight:700;font-size:.95rem;line-height:1.25;letter-spacing:0}
+  .meta{font-size:.78rem;color:var(--muted)}
+  .price{font-size:.85rem}
+  .card .btn{margin-top:auto;min-height:42px;font-size:.84rem;padding:.55em .8em}
+  .card .ig{font-size:.75rem;color:var(--muted);text-align:center}
+  .tag{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--red);}
+  .more{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+
+  /* Pasos */
+  .steps{list-style:none;display:grid;gap:14px;margin-top:28px;counter-reset:s}
+  .steps li{counter-increment:s;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 20px 20px 78px;position:relative}
+  .steps li::before{content:counter(s);position:absolute;left:20px;top:16px;font-family:var(--display);font-size:2.6rem;line-height:1;color:var(--gold)}
+  .steps h3{font-size:1.35rem;margin-bottom:.25em}
+  .steps p{color:var(--muted);font-size:.95rem}
+
+  /* Envíos y pagos */
+  .two{display:grid;gap:14px;margin-top:28px}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .panel h3{font-size:1.5rem;margin-bottom:.5em}
+  .panel ul{list-style:none;display:grid;gap:10px}
+  .panel li{display:flex;gap:10px;align-items:flex-start;font-size:.95rem}
+  .panel li .ico{color:var(--gold);margin-top:3px}
+
+  /* Talles */
+  table{width:100%;border-collapse:collapse;margin-top:22px;font-size:.95rem}
+  th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .note{margin-top:16px;font-size:.9rem;color:var(--muted)}
+
+  /* Opiniones */
+  .quotes{display:grid;gap:14px;margin-top:28px}
+  blockquote{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:var(--radius);padding:20px}
+  blockquote p{font-size:1.15rem;font-weight:500}
+  blockquote footer{margin-top:10px;font-size:.82rem;color:var(--muted)}
+
+  /* FAQ */
+  .faq{margin-top:24px;display:grid;gap:10px}
+  details{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+  summary{cursor:pointer;list-style:none;padding:18px 48px 18px 18px;font-weight:700;position:relative}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:1.4rem;color:var(--gold);transition:transform .2s}
+  details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+  details p{padding:0 18px 18px;color:#cfcac1}
+
+  /* Local */
+  .local{display:grid;gap:14px;margin-top:28px}
+  .local .ph{aspect-ratio:16/10;border-radius:var(--radius);border:1px dashed var(--gold)}
+
+  footer.site{border-top:1px solid var(--line);padding:36px 0 30px;color:var(--muted);font-size:.85rem}
+  footer.site .logo{color:var(--text);display:inline-block;margin-bottom:8px}
+
+  /* Barra fija WhatsApp (celular) */
+  .wa-bar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(11,11,12,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;align-items:center;gap:12px}
+  .wa-bar .txt{flex:1;font-size:.8rem;line-height:1.25;color:var(--muted)}
+  .wa-bar .txt b{display:block;color:var(--text);font-size:.92rem}
+  .wa-bar .btn{min-height:46px;padding:.6em 1.1em}
+
+  @media (min-width:700px){
+    .grid{grid-template-columns:repeat(3,1fr);gap:18px}
+    .facts{grid-template-columns:repeat(3,1fr)}
+    .steps{grid-template-columns:repeat(3,1fr)}
+    .two,.quotes{grid-template-columns:repeat(2,1fr)}
+    .quotes{grid-template-columns:repeat(3,1fr)}
+    .local{grid-template-columns:1.2fr 1fr;align-items:center}
+  }
+  @media (min-width:960px){
+    body{padding-bottom:0}
+    .wa-bar{display:none}
+    .top nav{display:flex}
+    .grid{grid-template-columns:repeat(4,1fr)}
+    section{padding:88px 0}
+    .hero{padding:80px 0 88px}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a9.9 9.9 0 0 0-8.5 15l-1.4 5 5.1-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-3-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.7 11.7 0 0 0 4.5 4c1.7.7 2.3.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.6-.3Z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 6h11v10H3zM14 9h4l3 3v4h-7z"/><circle cx="7" cy="17.5" r="1.8" fill="var(--bg)" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="17.5" r="1.8" fill="var(--bg)" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-shirt" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3a4 4 0 0 1-8 0Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#inicio" aria-label="NYA Fútbol, inicio">NYA<span>FÚTBOL</span></a>
+    <nav aria-label="Secciones">
+      <a href="#destacados">Camisetas</a>
+      <a href="#como-comprar">Cómo comprar</a>
+      <a href="#envios">Envíos y pagos</a>
+      <a href="#talles">Talles</a>
+      <a href="#preguntas">Preguntas</a>
+    </nav>
+    <a class="btn btn-wa js-wa" data-msg="Hola, vi la web y quería hacer una consulta" href="#"><svg class="ico"><use href="#i-wa"/></svg>WhatsApp</a>
+  </div>
+</header>
+
+<main id="inicio">
+  <section class="hero">
+    <div class="wrap">
+      <p class="kicker">San Pedro, Buenos Aires · +1000 en stock</p>
+      <h1>Elegí tu camiseta.<br><em>Elegí NYA.</em></h1>
+      <p class="lead">Camisetas de fútbol de clubes y selecciones, retro, conjuntos y línea de niños. Vení al local o pedila por WhatsApp: enviamos a todo el país.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-wa js-wa" data-msg="Hola, vi la web y quería consultar por una camiseta" href="#"><svg class="ico"><use href="#i-wa"/></svg>Consultar por WhatsApp</a>
+        <a class="btn btn-ghost" href="#destacados">Ver camisetas</a>
+      </div>
+      <ul class="facts">
+        <li><svg class="ico"><use href="#i-pin"/></svg><div><b>Local</b>Bottaro 895, San Pedro</div></li>
+        <li><svg class="ico"><use href="#i-clock"/></svg><div><b>Horarios</b>Lun a sáb · 9 a 13 y 17 a 20:30 hs</div></li>
+        <li><svg class="ico"><use href="#i-truck"/></svg><div><b>Envíos</b>A todo el país</div></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="destacados">
+    <div class="wrap">
+      <p class="kicker">Últimos ingresos · Stock limitado</p>
+      <h2>Destacados</h2>
+      <p class="lead">Tocá el botón de la camiseta que te guste y te respondemos por WhatsApp con precio y talles disponibles.</p>
+      <div class="chips" id="filtros" role="group" aria-label="Filtrar camisetas"></div>
+      <div class="grid" id="productos"></div>
+      <div class="more">
+        <a class="btn btn-ghost" href="https://www.instagram.com/nya_futbol/" target="_blank" rel="noopener">Ver todo en Instagram</a>
+        <a class="btn btn-ghost" href="https://wa.me/c/5493329392107" target="_blank" rel="noopener">Ver catálogo de WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="como-comprar">
+    <div class="wrap">
+      <p class="kicker">Simple y rápido</p>
+      <h2>Cómo comprar</h2>
+      <ol class="steps">
+        <li><h3>Elegí tu camiseta</h3><p>Mirá los destacados o el catálogo. ¿Buscás otro club? Preguntá, tenemos más de 1000 en stock.</p></li>
+        <li><h3>Escribinos</h3><p>Mandanos un WhatsApp con la camiseta y tu talle. Te confirmamos precio y disponibilidad.</p></li>
+        <li><h3>Recibila</h3><p>Retirala en el local de Bottaro 895 o te la enviamos a cualquier punto del país.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="envios">
+    <div class="wrap">
+      <p class="kicker">Para que no te quede ninguna duda</p>
+      <h2>Envíos y pagos</h2>
+      <div class="two">
+        <div class="panel">
+          <h3>Envíos</h3>
+          <ul>
+            <li><svg class="ico"><use href="#i-check"/></svg><span>Enviamos a todo el país.</span></li>
+            <li><svg class="ico"><use href="#i-check"/></svg><span>Retiro en el local: Bottaro 895, San Pedro.</span></li>
+            <li><svg class="ico"><use href="#i-truck"/></svg><span>Correo, costo y demora: <span class="falta">A confirmar</span></span></li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Formas de pago</h3>
+          <ul>
+            <li><svg class="ico"><use href="#i-card"/></svg><span>Medios de pago aceptados: <span class="falta">A confirmar</span></span></li>
+            <li><svg class="ico"><use href="#i-card"/></svg><span>Cuotas o descuento por transferencia/efectivo: <span class="falta">A confirmar</span></span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="talles">
+    <div class="wrap">
+      <p class="kicker">Antes de pedir</p>
+      <h2>Guía de talles</h2>
+      <p class="lead">Si dudás entre dos talles, escribinos y te ayudamos a elegir.</p>
+      <table>
+        <thead><tr><th scope="col">Línea</th><th scope="col">Talles</th><th scope="col">Medidas</th></tr></thead>
+        <tbody>
+          <tr><td>Adultos</td><td>Hasta XL (calce amplio)</td><td><span class="falta">Tabla a confirmar</span></td></tr>
+          <tr><td>Niños</td><td>Del 8 al 16</td><td><span class="falta">Tabla a confirmar</span></td></tr>
+        </tbody>
+      </table>
+      <p class="note">Los talles disponibles cambian según el modelo. Consultá el de la camiseta que te interesa.</p>
+    </div>
+  </section>
+
+  <section id="opiniones">
+    <div class="wrap">
+      <p class="kicker">Lo que dicen</p>
+      <h2>Clientes NYA</h2>
+      <div class="quotes">
+        <blockquote><p>“Un lujo amigo”</p><footer>@ezequielgomez.23 · historia en Instagram</footer></blockquote>
+        <blockquote><p>“Gracias como siempre amigo”</p><footer>@gabiromerol10 · historia en Instagram</footer></blockquote>
+        <blockquote><p>“Que bestialidad esa de River 😍🔥”</p><footer>@ezfon1980 · comentario en Instagram</footer></blockquote>
+      </div>
+      <p class="note">Reseñas de Google: <span class="falta">Todavía no hay ficha</span></p>
+    </div>
+  </section>
+
+  <section id="preguntas">
+    <div class="wrap">
+      <p class="kicker">Lo que más nos preguntan</p>
+      <h2>Preguntas frecuentes</h2>
+      <div class="faq">
+        <details><summary>¿Cuánto sale?</summary><p>El precio depende del modelo. Tocá “Consultar” en la camiseta que te guste y te pasamos el precio por WhatsApp al instante. <span class="falta">Precios a confirmar</span></p></details>
+        <details><summary>¿Qué talles tienen?</summary><p>En adultos trabajamos hasta XL, con calce amplio. En niños, del 8 al 16. Los talles disponibles varían según el modelo, así que consultá el que te interesa.</p></details>
+        <details><summary>¿Hacen envíos? ¿Al interior también?</summary><p>Sí, enviamos a todo el país. Si sos de San Pedro, también podés retirar en el local.</p></details>
+        <details><summary>¿Cómo la consigo?</summary><p>Escribinos por WhatsApp con la camiseta y tu talle. Te confirmamos disponibilidad y coordinamos el pago y la entrega o el envío.</p></details>
+        <details><summary>¿Tienen de otro club?</summary><p>Tenemos más de 1000 camisetas en stock. Si no ves la que buscás, preguntanos por WhatsApp.</p></details>
+        <details><summary>¿Dónde están y en qué horario?</summary><p>En Bottaro 895, San Pedro, Buenos Aires. De lunes a sábado de 9 a 13 hs y de 17 a 20:30 hs.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="local">
+    <div class="wrap">
+      <div class="local">
+        <div class="ph" role="img" aria-label="Espacio para foto del local">
+          <svg><use href="#i-pin"/></svg><strong>Foto del local</strong><span>Pendiente: usar foto de la destacada “LOCAL”</span>
+        </div>
+        <div>
+          <p class="kicker">Vení a verlas</p>
+          <h2>Nuestro local</h2>
+          <p class="lead">Bottaro 895, San Pedro, Buenos Aires.<br>Lunes a sábado de 9 a 13 hs y de 17 a 20:30 hs.</p>
+          <div class="hero-ctas">
+            <a class="btn btn-ghost" href="https://www.google.com/maps/search/?api=1&amp;query=Bottaro+895+San+Pedro+Buenos+Aires" target="_blank" rel="noopener"><svg class="ico"><use href="#i-pin"/></svg>Cómo llegar</a>
+            <a class="btn btn-wa js-wa" data-msg="Hola, vi la web y quería consultar si tienen stock antes de ir al local" href="#"><svg class="ico"><use href="#i-wa"/></svg>Consultar stock</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <span class="logo">NYA<span>FÚTBOL</span></span>
+    <p>Jerseys &amp; Más · Bottaro 895, San Pedro, Buenos Aires · <a href="https://www.instagram.com/nya_futbol/" target="_blank" rel="noopener">@nya_futbol</a></p>
+  </div>
+</footer>
+
+<div class="wa-bar">
+  <div class="txt"><b>¿Buscás una camiseta?</b>Te respondemos por WhatsApp</div>
+  <a class="btn btn-wa js-wa" data-msg="Hola, vi la web y quería hacer una consulta" href="#"><svg class="ico"><use href="#i-wa"/></svg>Escribinos</a>
+</div>
+
+<script>
+  const WA = "5493329392107";
+  const waLink = (msg) => "https://wa.me/" + WA + "?text=" + encodeURIComponent(msg);
+
+  // Productos: solo lo publicado en Instagram (ver datos.md). Precio sin publicar = null.
+  // cat: arg | sel | eur | sud | otros   ·   retro: true si la publicación dice "Retro"
+  const productos = [
+    { nombre: "Conjunto River negro", detalle: "Remera + short", talles: "Consultar talles", tag: "Más pedido", cat: "arg", post: "Dg0IejHm3Ra" },
+    { nombre: "Camiseta Boca 2026/27", detalle: "Termosellados · Calidad nacional", talles: null, cat: "arg", post: "DfPZn9PmyIz" },
+    { nombre: "Camiseta River 2026/27 roja", detalle: "Lo nuevo 2026/27", talles: null, tag: "Nuevo", cat: "arg", post: "DfA5YXdm5OU" },
+    { nombre: "Camiseta Argentina", detalle: "Detalles bordados", talles: null, cat: "sel", post: "DfUwFOTmzaG" },
+    { nombre: "Camiseta Boca azul premium", detalle: "Termosellados", talles: null, cat: "arg", post: "DfcPee9G23J" },
+    { nombre: "Camiseta Boca blanca", detalle: "Termosellados y bordados", talles: null, cat: "arg", post: "Df7YCdYG3_2" },
+    { nombre: "Camiseta River retro blanca", detalle: "Retro", talles: null, cat: "arg", retro: true, post: "DgIKB2tm-WZ" },
+    { nombre: "Camiseta Chelsea retro", detalle: "Retro", talles: null, cat: "eur", retro: true, post: "DfF9sF_myYU" },
+    { nombre: "Camiseta Alemania retro", detalle: "Retro", talles: null, cat: "sel", retro: true, post: "DfSLvgLm5mV" },
+    { nombre: "Camiseta España final 2010", detalle: "Retro", talles: null, cat: "sel", retro: true, post: "DfXNHG8G5bO" },
+    { nombre: "Camiseta Bayern final 2013", detalle: "Retro", talles: null, cat: "eur", retro: true, post: "DfQZ021GyyZ" },
+    { nombre: "Camiseta Juventus retro", detalle: "Retro", talles: null, cat: "eur", retro: true, post: "DfvLocVG0X7" },
+    { nombre: "Camiseta Real Madrid blanca", detalle: "Clásica", talles: null, cat: "eur", post: "DfHvJpwGwaD" },
+    { nombre: "Camiseta Milan dorada", detalle: "Ingreso nuevo", talles: null, cat: "eur", post: "DfKUB8gG4p8" },
+    { nombre: "Camiseta Portugal negra", detalle: "Termosellados", talles: null, cat: "sel", post: "DfpLM3_G9u2" },
+    { nombre: "Camiseta Botafogo negra", detalle: "Termosellados", talles: "Hasta XL (amplio)", cat: "sud", post: "DgxXMpuGwIz" },
+    { nombre: "Camiseta Flamengo negra y dorada", detalle: "Ingreso nuevo", talles: null, cat: "sud", post: "Dgut2eum7gL" },
+    { nombre: "Camiseta Santos 2026/27", detalle: "Termosellados", talles: null, cat: "sud", post: "DfhoKH2mwBw" },
+    { nombre: "Camiseta Torino blanca", detalle: "Detalles bordados", talles: null, cat: "eur", post: "DfZzkdgmztH" },
+    { nombre: "Camiseta Atalanta", detalle: "Ingreso nuevo", talles: null, cat: "eur", post: "Dgpu1S9m11o" },
+    { nombre: "Camiseta Brighton verde agua", detalle: "Ingreso nuevo", talles: null, cat: "eur", post: "DgkZ9YyG_R0" },
+    { nombre: "Camiseta Wolves naranja", detalle: "Ingreso nuevo", talles: null, cat: "eur", post: "Dgh0_Rym_qE" },
+    { nombre: "Short Jordan negro", detalle: "Diamond Import", talles: null, cat: "otros", post: "Df-nEarm-qJ" },
+    { nombre: "Conjuntos de niño", detalle: "Escudos y marca bordados", talles: "Del 8 al 16", tag: "Niños", cat: "otros", post: "Dfrr43-m1ON" },
+  ];
+
+  const filtros = [
+    ["todos", "Todos"], ["arg", "River y Boca"], ["sel", "Selecciones"], ["eur", "Europa"],
+    ["sud", "Brasil"], ["retro", "Retro"], ["otros", "Niños y más"],
+  ];
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  document.getElementById("productos").innerHTML = productos.map((p, i) => `
+    <article class="card" data-cat="${p.cat}${p.retro ? " retro" : ""}">
+      <img class="foto" src="img/${p.post}.jpg" alt="${esc(p.nombre)}" width="1080" height="1350" ${i < 4 ? "" : 'loading="lazy"'} decoding="async">
+      <div class="card-body">
+        ${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ""}
+        <h3>${esc(p.nombre)}</h3>
+        <p class="meta">${esc(p.detalle)} · ${p.talles ? esc(p.talles) : '<span class="falta">Talles</span>'}</p>
+        <p class="price">${p.precio ? esc(p.precio) : '<span class="falta">Precio a confirmar</span>'}</p>
+        <a class="btn btn-wa" href="${waLink("Hola, vi la web y quería consultar por " + p.nombre)}" target="_blank" rel="noopener"><svg class="ico"><use href="#i-wa"/></svg>Consultar</a>
+        <a class="ig" href="https://www.instagram.com/nya_futbol/p/${p.post}/" target="_blank" rel="noopener">Ver en Instagram</a>
+      </div>
+    </article>`).join("");
+
+  const chips = document.getElementById("filtros");
+  chips.innerHTML = filtros.map(([id, txt], i) =>
+    `<button type="button" class="chip" data-f="${id}" aria-pressed="${i === 0}">${txt}</button>`).join("");
+  chips.addEventListener("click", (e) => {
+    const b = e.target.closest(".chip");
+    if (!b) return;
+    chips.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c === b));
+    const f = b.dataset.f;
+    document.querySelectorAll("#productos .card").forEach((c) => {
+      c.hidden = f !== "todos" && !c.dataset.cat.split(" ").includes(f);
+    });
+  });
+
+  document.querySelectorAll(".js-wa").forEach((a) => {
+    a.href = waLink(a.dataset.msg);
+    a.target = "_blank";
+    a.rel = "noopener";
+  });
+</script>
+</body>
+</html>
