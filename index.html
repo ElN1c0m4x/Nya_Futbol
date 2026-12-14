@@ -19,7 +19,7 @@
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
-  body{background:var(--bg);color:var(--text);font:16px/1.55 var(--body);padding-bottom:84px;-webkit-font-smoothing:antialiased}
+  body{background:var(--bg);color:var(--text);font:16px/1.55 var(--body);-webkit-font-smoothing:antialiased}
   a{color:inherit}
   img{max-width:100%;display:block}
   .wrap{max-width:1080px;margin:0 auto;padding:0 var(--pad)}
@@ -38,6 +38,8 @@
   /* Botones */
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:48px;padding:.7em 1.3em;border-radius:999px;font-weight:700;text-decoration:none;border:0;cursor:pointer;transition:transform .15s ease, background-color .15s ease}
   .btn:active{transform:scale(.97)}
+  .btn-gold{background:var(--gold);color:#1a1408}
+  .btn-gold:hover{background:#e2b75c}
   .btn-wa{background:var(--wa);color:#04210f}
   .btn-wa:hover{background:var(--wa-dark)}
   .btn-light{background:var(--text);color:var(--bg)}
@@ -289,6 +291,102 @@
     section{padding:88px 0}
     .hero{padding:80px 0 88px}
   }
+
+  /* Tarjeta: abrir ficha */
+  .card-open{position:relative;display:block;padding:0;border:0;background:none;cursor:pointer;color:inherit}
+  .card-open .ver{position:absolute;left:10px;bottom:10px;padding:.35em .8em;border-radius:999px;background:rgba(11,11,12,.78);backdrop-filter:blur(6px);font:700 .72rem var(--body);letter-spacing:.04em;opacity:0;transform:translateY(4px);transition:.2s}
+  .card-open:hover .ver,.card-open:focus-visible .ver{opacity:1;transform:none}
+  .card-acts{margin-top:auto;display:flex;gap:8px}
+  .card-acts .btn{margin:0}
+  .card-acts .btn-gold{flex:1}
+  .card-acts .add{flex:none;width:42px;padding:0}
+
+  /* Ficha de producto + guía de talles */
+  dialog{color:var(--text)}
+  dialog::backdrop{background:rgba(0,0,0,.7)}
+  .x{position:absolute;top:10px;right:10px;z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(20,20,22,.85);color:var(--text);font-size:1.5rem;line-height:1;cursor:pointer}
+  .pm{width:min(920px,100%);max-width:100%;max-height:100%;margin:auto auto 0;border:0;border-radius:20px 20px 0 0;background:var(--surface);padding:0;overflow:auto}
+  .pm-grid{display:grid}
+  .pm-img{width:100%;height:auto;max-height:46svh;object-fit:cover;aspect-ratio:4/5;background:var(--surface-2)}
+  .pm-body{padding:18px 20px 24px;display:flex;flex-direction:column;gap:10px}
+  .pm h3{font-size:1.6rem;line-height:1.05}
+  .pm .marca{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .pm .meta{color:var(--muted);font-size:.9rem}
+  .pm-lbl{font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .pm-talles{display:flex;flex-wrap:wrap;gap:8px}
+  .pm-talles button{min-width:52px;min-height:46px;padding:0 .8em;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:700 .95rem var(--body);cursor:pointer}
+  .pm-talles button[aria-checked="true"]{background:var(--gold);border-color:var(--gold);color:#1a1408}
+  .pm-err{color:#ff8a80;font-size:.85rem}
+  .pm-qty{display:flex;align-items:center;justify-content:space-between}
+  .qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px}
+  .qty button{width:40px;height:40px;border:0;background:none;color:var(--text);font-size:1.2rem;cursor:pointer}
+  .qty output{min-width:26px;text-align:center;font-weight:700}
+  .pm-actions{display:flex;gap:10px;margin-top:4px}
+  .pm-actions .btn-gold{flex:1}
+  .guia{margin-top:8px;border-top:1px solid var(--line);padding-top:12px}
+  .guia summary{cursor:pointer;font-family:var(--display);font-size:1.15rem;text-transform:uppercase;letter-spacing:.03em}
+  .guia table{margin-top:10px;font-size:.88rem}
+  .guia .note{margin-top:8px;font-size:.8rem}
+  @media (min-width:760px){
+    .pm{margin:auto;border-radius:20px;max-height:92vh}
+    .pm-grid{grid-template-columns:1fr 1fr}
+    .pm-img{max-height:none;height:100%}
+    .pm-body{padding:28px}
+  }
+
+  /* Carrito */
+  .top-r{display:flex;align-items:center;gap:10px}
+  .cart-btn{position:relative;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--text);display:grid;place-items:center;cursor:pointer}
+  .cart-btn .ico{width:20px;height:20px}
+  .cart-n{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--gold);color:#1a1408;font:700 .72rem/20px var(--body);text-align:center}
+  .cart-n[hidden],.cart-empty[hidden],.cart-foot[hidden],.cart-list[hidden]{display:none}
+  .cart{position:fixed;inset:0 0 0 auto;margin:0;width:min(420px,100%);height:100%;max-height:100%;max-width:100%;border:0;border-left:1px solid var(--line);background:var(--surface);padding:0;display:none;flex-direction:column}
+  .cart[open]{display:flex}
+  .cart-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
+  .cart-head h3{font-size:1.5rem}
+  .cart-head .x{position:static}
+  .cart-list{list-style:none;flex:1;overflow:auto;padding:8px 20px}
+  .cart-list li{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+  .cart-list img{width:64px;height:80px;object-fit:cover;border-radius:8px}
+  .cart-list b{display:block;font-size:.92rem;line-height:1.25}
+  .cart-list small{color:var(--muted);font-size:.8rem}
+  .cart-list .qty button{width:32px;height:32px;font-size:1rem}
+  .cart-list .rm{display:block;margin-top:4px;font-size:.75rem;color:var(--muted);background:none;border:0;text-decoration:underline;cursor:pointer;padding:0}
+  .cart-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--muted);padding:20px}
+  .cart-foot{padding:16px 20px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+  .cart-total{display:flex;justify-content:space-between;align-items:center}
+  .cart-foot .note{font-size:.78rem;margin:0}
+  .toast{position:fixed;left:50%;bottom:24px;z-index:80;transform:translate(-50%,20px);opacity:0;pointer-events:none;padding:.7em 1.2em;border-radius:999px;background:var(--text);color:var(--bg);font-weight:700;font-size:.9rem;transition:.25s}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  /* Burbujas de contacto */
+  .fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+  .fab-wa{width:58px;height:58px;border-radius:50%;background:var(--wa);color:#fff;display:grid;place-items:center;box-shadow:0 8px 22px rgba(0,0,0,.4);transition:transform .2s}
+  .fab-wa:hover{transform:scale(1.06)}
+  .fab-wa .ico{width:30px;height:30px}
+  .fab-more{width:44px;height:44px;margin-right:7px;border-radius:50%;border:1px solid var(--line);background:var(--surface-2);color:var(--gold);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.35);transition:transform .2s}
+  .fab-more[aria-expanded="true"]{transform:rotate(45deg)}
+  .fab-menu{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+  .fab-menu[hidden]{display:none}
+  .fab-opt{display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--text);text-decoration:none;font-weight:600;font-size:.88rem;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+  .fab-opt.off{color:var(--muted)}
+  .fab-ic{width:34px;height:34px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;color:var(--gold)}
+
+  /* Clientes: carrusel largo */
+  #clientes{overflow:hidden}
+  .cl-track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;margin-top:26px;padding:4px max(var(--pad),calc((100vw - 1080px) / 2 + var(--pad)));scroll-padding-inline:max(var(--pad),calc((100vw - 1080px) / 2 + var(--pad)))}
+  .cl-track::-webkit-scrollbar{display:none}
+  .cl{flex:none;height:clamp(300px,52vw,420px);scroll-snap-align:start;border-radius:var(--radius);overflow:hidden;position:relative;cursor:pointer;background:var(--surface);border:1px solid var(--line)}
+  .cl.foto-cl{aspect-ratio:4/5}
+  .cl.historia{aspect-ratio:9/16}
+  .cl.texto{width:clamp(240px,64vw,320px);display:flex;flex-direction:column;justify-content:space-between;padding:22px}
+  .cl img{width:100%;height:100%;object-fit:cover}
+  .cl .q{font-family:var(--display);font-size:clamp(1.6rem,6vw,2.2rem);line-height:1.05;text-transform:uppercase;color:var(--gold)}
+  .cl .who{font-size:.85rem;color:var(--muted)}
+  .cl .who b{display:block;color:var(--text)}
+  .cl .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border:2px dashed #3a3a3f;border-radius:var(--radius);color:var(--muted);font-size:.85rem;text-align:center;padding:14px}
+  .cl .ph .ico{width:30px;height:30px}
+  .cl .badge{position:absolute;left:10px;top:10px;padding:.25em .7em;border-radius:999px;background:rgba(11,11,12,.75);font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
   @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.slide,.big,.shirt,.wm{transition:none !important}}
 </style>
 </head>
@@ -302,6 +400,10 @@
   <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18" stroke="currentColor" stroke-width="2"/></symbol>
   <symbol id="i-shirt" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3a4 4 0 0 1-8 0Z"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6.2M9.5 20h.01M17 20h.01"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3 6h18v12H3zM3 7l9 6 9-6"/></symbol>
+  <symbol id="i-ig" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
 </svg>
 
 <header class="top">
@@ -309,12 +411,14 @@
     <a class="logo" href="#inicio" aria-label="NYA Fútbol, inicio">NYA<span>FÚTBOL</span></a>
     <nav aria-label="Secciones">
       <a href="#destacados">Camisetas</a>
-      <a href="#como-comprar">Cómo comprar</a>
       <a href="#envios">Envíos y pagos</a>
-      <a href="#talles">Talles</a>
-      <a href="#preguntas">Preguntas</a>
+      <a href="#clientes">Clientes</a>
+      <a href="#local">Local</a>
     </nav>
-    <a class="btn btn-wa js-wa" data-msg="Hola, vi la web y quería hacer una consulta" href="#"><svg class="ico"><use href="#i-wa"/></svg>WhatsApp</a>
+    <div class="top-r">
+      <button type="button" class="cart-btn" id="cart-open" aria-label="Abrir carrito"><svg class="ico"><use href="#i-cart"/></svg><span class="cart-n" id="cart-n" hidden>0</span></button>
+      <a class="btn btn-gold js-wa" data-msg="Hola, vi la web y quería hacer una consulta" href="#">Consultar</a>
+    </div>
   </div>
 </header>
 
@@ -338,7 +442,7 @@
     <div class="wrap">
       <p class="lead">Camisetas de fútbol de clubes y selecciones, retro, conjuntos y línea de niños. Vení al local o pedila por WhatsApp: enviamos a todo el país.</p>
       <div class="hero-ctas">
-        <a class="btn btn-wa js-wa" data-msg="Hola, vi la web y quería consultar por una camiseta" href="#"><svg class="ico"><use href="#i-wa"/></svg>Consultar por WhatsApp</a>
+        <a class="btn btn-gold js-wa" data-msg="Hola, vi la web y quería consultar por una camiseta" href="#">Consultar</a>
         <a class="btn btn-ghost" href="#destacados">Ver camisetas</a>
       </div>
       <ul class="facts">
@@ -405,18 +509,6 @@
     </div>
   </section>
 
-  <section id="como-comprar">
-    <div class="wrap">
-      <p class="kicker">Simple y rápido</p>
-      <h2>Cómo comprar</h2>
-      <ol class="steps">
-        <li><h3>Elegí tu camiseta</h3><p>Mirá los destacados o el catálogo. ¿Buscás otro club? Preguntá, tenemos más de 1000 en stock.</p></li>
-        <li><h3>Escribinos</h3><p>Mandanos un WhatsApp con la camiseta y tu talle. Te confirmamos precio y disponibilidad.</p></li>
-        <li><h3>Recibila</h3><p>Retirala en el local de Bottaro 895 o te la enviamos a cualquier punto del país.</p></li>
-      </ol>
-    </div>
-  </section>
-
   <section id="envios">
     <div class="wrap">
       <p class="kicker">Para que no te quede ninguna duda</p>
@@ -441,48 +533,13 @@
     </div>
   </section>
 
-  <section id="talles">
-    <div class="wrap">
-      <p class="kicker">Antes de pedir</p>
-      <h2>Guía de talles</h2>
-      <p class="lead">Si dudás entre dos talles, escribinos y te ayudamos a elegir.</p>
-      <table>
-        <thead><tr><th scope="col">Línea</th><th scope="col">Talles</th><th scope="col">Medidas</th></tr></thead>
-        <tbody>
-          <tr><td>Adultos</td><td>Hasta XL (calce amplio)</td><td><span class="falta">Tabla a confirmar</span></td></tr>
-          <tr><td>Niños</td><td>Del 8 al 16</td><td><span class="falta">Tabla a confirmar</span></td></tr>
-        </tbody>
-      </table>
-      <p class="note">Los talles disponibles cambian según el modelo. Consultá el de la camiseta que te interesa.</p>
-    </div>
-  </section>
-
-  <section id="opiniones">
+  <section id="clientes">
     <div class="wrap">
       <p class="kicker">Lo que dicen</p>
       <h2>Clientes NYA</h2>
-      <div class="quotes">
-        <blockquote><p>“Un lujo amigo”</p><footer>@ezequielgomez.23 · historia en Instagram</footer></blockquote>
-        <blockquote><p>“Gracias como siempre amigo”</p><footer>@gabiromerol10 · historia en Instagram</footer></blockquote>
-        <blockquote><p>“Que bestialidad esa de River 😍🔥”</p><footer>@ezfon1980 · comentario en Instagram</footer></blockquote>
-      </div>
-      <p class="note">Reseñas de Google: <span class="falta">Todavía no hay ficha</span></p>
+      <p class="lead">Fotos e historias de clientes con sus camisetas. Tocá una para pasar a la siguiente.</p>
     </div>
-  </section>
-
-  <section id="preguntas">
-    <div class="wrap">
-      <p class="kicker">Lo que más nos preguntan</p>
-      <h2>Preguntas frecuentes</h2>
-      <div class="faq">
-        <details><summary>¿Cuánto sale?</summary><p>El precio depende del modelo. Tocá “Consultar” en la camiseta que te guste y te pasamos el precio por WhatsApp al instante. <span class="falta">Precios a confirmar</span></p></details>
-        <details><summary>¿Qué talles tienen?</summary><p>En adultos trabajamos hasta XL, con calce amplio. En niños, del 8 al 16. Los talles disponibles varían según el modelo, así que consultá el que te interesa.</p></details>
-        <details><summary>¿Hacen envíos? ¿Al interior también?</summary><p>Sí, enviamos a todo el país. Si sos de San Pedro, también podés retirar en el local.</p></details>
-        <details><summary>¿Cómo la consigo?</summary><p>Escribinos por WhatsApp con la camiseta y tu talle. Te confirmamos disponibilidad y coordinamos el pago y la entrega o el envío.</p></details>
-        <details><summary>¿Tienen de otro club?</summary><p>Tenemos más de 1000 camisetas en stock. Si no ves la que buscás, preguntanos por WhatsApp.</p></details>
-        <details><summary>¿Dónde están y en qué horario?</summary><p>En Bottaro 895, San Pedro, Buenos Aires. De lunes a sábado de 9 a 13 hs y de 17 a 20:30 hs.</p></details>
-      </div>
-    </div>
+    <div class="cl-track" id="cl-track" aria-roledescription="carrusel" aria-label="Fotos e historias de clientes"></div>
   </section>
 
   <section id="local">
@@ -499,7 +556,7 @@
           <p class="lead">Bottaro 895, San Pedro, Buenos Aires.<br>Lunes a sábado de 9 a 13 hs y de 17 a 20:30 hs.</p>
           <div class="hero-ctas">
             <a class="btn btn-light" href="https://www.google.com/maps/search/?api=1&amp;query=Bottaro+895+San+Pedro+Buenos+Aires" target="_blank" rel="noopener"><svg class="ico"><use href="#i-pin"/></svg>Abrir en Google Maps</a>
-            <a class="btn btn-wa js-wa" data-msg="Hola, vi la web y quería consultar si tienen stock antes de ir al local" href="#"><svg class="ico"><use href="#i-wa"/></svg>Consultar stock</a>
+            <a class="btn btn-gold js-wa" data-msg="Hola, vi la web y quería consultar si tienen stock antes de ir al local" href="#">Consultar stock</a>
           </div>
         </div>
       </div>
@@ -514,9 +571,60 @@
   </div>
 </footer>
 
-<div class="wa-bar">
-  <div class="txt"><b>¿Buscás una camiseta?</b>Te respondemos por WhatsApp</div>
-  <a class="btn btn-wa js-wa" data-msg="Hola, vi la web y quería hacer una consulta" href="#"><svg class="ico"><use href="#i-wa"/></svg>Escribinos</a>
+<dialog class="pm" id="pm" aria-labelledby="pm-name">
+  <button type="button" class="x" data-close aria-label="Cerrar">&times;</button>
+  <div class="pm-grid">
+    <img class="pm-img" id="pm-img" src="" alt="" width="1080" height="1350">
+    <div class="pm-body">
+      <span class="marca" id="pm-marca"></span>
+      <h3 id="pm-name"></h3>
+      <p class="meta" id="pm-meta"></p>
+      <p class="price" id="pm-price"></p>
+      <p class="pm-lbl">Elegí tu talle</p>
+      <div class="pm-talles" id="pm-talles" role="radiogroup" aria-label="Talle"></div>
+      <p class="pm-err" id="pm-err" hidden>Elegí un talle para agregarla al carrito.</p>
+      <div class="pm-qty"><span class="pm-lbl">Cantidad</span><div class="qty"><button type="button" id="pm-menos" aria-label="Restar">−</button><output id="pm-q">1</output><button type="button" id="pm-mas" aria-label="Sumar">+</button></div></div>
+      <div class="pm-actions">
+        <button type="button" class="btn btn-gold" id="pm-add"><svg class="ico"><use href="#i-cart"/></svg>Agregar al carrito</button>
+        <a class="btn btn-ghost" id="pm-wa" href="#" target="_blank" rel="noopener">Consultar</a>
+      </div>
+      <details class="guia" open>
+        <summary>Guía de talles</summary>
+        <table>
+          <thead><tr><th scope="col">Línea</th><th scope="col">Talles</th><th scope="col">Medidas</th></tr></thead>
+          <tbody>
+            <tr><td>Adultos</td><td>Hasta XL (calce amplio)</td><td><span class="falta">Tabla a confirmar</span></td></tr>
+            <tr><td>Niños</td><td>Del 8 al 16</td><td><span class="falta">Tabla a confirmar</span></td></tr>
+          </tbody>
+        </table>
+        <p class="note">Si dudás entre dos talles, escribinos y te ayudamos a elegir. El stock por talle se confirma por WhatsApp.</p>
+      </details>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="cart" id="cart" aria-labelledby="cart-t">
+  <div class="cart-head"><h3 id="cart-t">Tu carrito</h3><button type="button" class="x" data-close aria-label="Cerrar">&times;</button></div>
+  <ul class="cart-list" id="cart-list"></ul>
+  <div class="cart-empty" id="cart-empty"><p>Todavía no agregaste camisetas.</p><button type="button" class="btn btn-ghost" data-close>Ver catálogo</button></div>
+  <div class="cart-foot" id="cart-foot">
+    <p class="cart-total"><span>Total</span><b id="cart-total"></b></p>
+    <a class="btn btn-gold" id="cart-send" href="#" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a>
+    <button type="button" class="linkbtn" id="cart-clear">Vaciar carrito</button>
+    <p class="note">Te respondemos con el precio final, el stock por talle y las formas de pago y envío.</p>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="fab" id="fab">
+  <div class="fab-menu" id="fab-menu" hidden>
+    <a class="fab-opt" href="https://www.instagram.com/nya_futbol/" target="_blank" rel="noopener"><span class="fab-ic"><svg class="ico"><use href="#i-ig"/></svg></span>Instagram</a>
+    <span class="fab-opt off"><span class="fab-ic"><svg class="ico"><use href="#i-mail"/></svg></span>Correo <span class="falta">A confirmar</span></span>
+    <a class="fab-opt" href="https://www.google.com/maps/search/?api=1&amp;query=Bottaro%20895%2C%20San%20Pedro%2C%20Buenos%20Aires" target="_blank" rel="noopener"><span class="fab-ic"><svg class="ico"><use href="#i-pin"/></svg></span>Cómo llegar</a>
+  </div>
+  <button type="button" class="fab-more" id="fab-more" aria-expanded="false" aria-controls="fab-menu" aria-label="Más formas de contacto"><svg class="ico"><use href="#i-more"/></svg></button>
+  <a class="fab-wa js-wa" data-msg="Hola, vi la web y quería hacer una consulta" href="#" aria-label="Escribinos por WhatsApp"><svg class="ico"><use href="#i-wa"/></svg></a>
 </div>
 
 <script>
@@ -634,14 +742,14 @@
   productos.forEach((p, i) => { p.i = i; });
   grid.innerHTML = productos.map((p, i) => `
     <article class="card" id="p-${p.post}" data-i="${i}">
-      <img class="foto" src="img/${p.post}.jpg" alt="${esc(p.nombre)}" width="1080" height="1350" ${i < 4 ? "" : 'loading="lazy"'} decoding="async">
+      <button type="button" class="card-open" data-open="${i}" aria-label="Ver ${esc(p.nombre)} y elegir talle"><img class="foto" src="img/${p.post}.jpg" alt="" width="1080" height="1350" ${i < 4 ? "" : 'loading="lazy"'} decoding="async"><span class="ver">Ver talles</span></button>
       <div class="card-body">
         ${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ""}
         <span class="marca">${esc(p.marca || "Varias marcas")}</span>
         <h3>${esc(p.nombre)}</h3>
         <p class="meta">${esc(p.detalle)} · ${p.talles ? esc(p.talles) : '<span class="falta">Talles</span>'}</p>
         <p class="price">${typeof p.precio === "number" ? fmtPrecio(p.precio) : '<span class="falta">Precio a confirmar</span>'}</p>
-        <a class="btn btn-wa" href="${waLink("Hola, vi la web y quería consultar por " + p.nombre)}" target="_blank" rel="noopener"><svg class="ico"><use href="#i-wa"/></svg>Consultar</a>
+        <div class="card-acts"><a class="btn btn-gold" href="${waLink("Hola, vi la web y quería consultar por " + p.nombre)}" target="_blank" rel="noopener">Consultar</a><button type="button" class="btn btn-ghost add" data-open="${i}" aria-label="Agregar ${esc(p.nombre)} al carrito"><svg class="ico"><use href="#i-cart"/></svg></button></div>
         <a class="ig" href="https://www.instagram.com/nya_futbol/p/${p.post}/" target="_blank" rel="noopener">Ver en Instagram</a>
       </div>
     </article>`).join("");
@@ -782,6 +890,168 @@
   });
 
   update();
+
+  // ---- Ficha de producto con guía de talles ----
+  const TALLES_AD = ["S", "M", "L", "XL"], TALLES_NI = ["8", "10", "12", "14", "16"];
+  const pm = $("pm");
+  let pmP = null, pmT = null, pmQ = 1;
+  function fichaWa() {
+    $("pm-wa").href = waLink("Hola, vi la web y quería consultar por " + pmP.nombre + (pmT ? " talle " + pmT : ""));
+  }
+  function abrirFicha(i) {
+    const p = productos[i];
+    pmP = p; pmT = null; pmQ = 1;
+    $("pm-img").src = "img/" + p.post + ".jpg";
+    $("pm-img").alt = p.nombre;
+    $("pm-marca").textContent = p.marca || "Varias marcas";
+    $("pm-name").textContent = p.nombre;
+    $("pm-meta").textContent = p.detalle;
+    $("pm-price").innerHTML = typeof p.precio === "number" ? fmtPrecio(p.precio) : '<span class="falta">Precio a confirmar</span>';
+    $("pm-talles").innerHTML = (p.linea === "nino" ? TALLES_NI : TALLES_AD)
+      .map((t) => `<button type="button" role="radio" aria-checked="false" data-t="${t}">${t}</button>`).join("");
+    $("pm-q").textContent = 1;
+    $("pm-err").hidden = true;
+    fichaWa();
+    pm.showModal();
+  }
+  grid.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-open]");
+    if (b) abrirFicha(+b.dataset.open);
+  });
+  $("pm-talles").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-t]");
+    if (!b) return;
+    pmT = b.dataset.t;
+    $("pm-talles").querySelectorAll("button").forEach((x) => x.setAttribute("aria-checked", x === b));
+    $("pm-err").hidden = true;
+    fichaWa();
+  });
+  $("pm-menos").addEventListener("click", () => { pmQ = Math.max(1, pmQ - 1); $("pm-q").textContent = pmQ; });
+  $("pm-mas").addEventListener("click", () => { pmQ = Math.min(20, pmQ + 1); $("pm-q").textContent = pmQ; });
+  $("pm-add").addEventListener("click", () => {
+    if (!pmT) { $("pm-err").hidden = false; return; }
+    addCart(pmP.post, pmT, pmQ);
+    pm.close();
+    toast("Agregada al carrito");
+  });
+
+  // Cerrar diálogos: botón ✕ o tocando afuera
+  document.addEventListener("click", (e) => {
+    const c = e.target.closest("[data-close]");
+    if (c) c.closest("dialog").close();
+    else if (e.target.tagName === "DIALOG") e.target.close();
+  });
+
+  // ---- Carrito (se guarda en el navegador y el pedido se manda por WhatsApp) ----
+  const KEY = "nya-carrito";
+  const byPost = (id) => productos.find((p) => p.post === id);
+  let cart = [];
+  try { cart = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { cart = []; }
+  cart = cart.filter((x) => byPost(x.post));
+  function saveCart() {
+    try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {}
+    drawCart();
+  }
+  function addCart(post, talle, q) {
+    const it = cart.find((x) => x.post === post && x.talle === talle);
+    if (it) it.q += q; else cart.push({ post, talle, q });
+    saveCart();
+  }
+  function drawCart() {
+    const n = cart.reduce((a, x) => a + x.q, 0);
+    $("cart-n").hidden = !n;
+    $("cart-n").textContent = n;
+    $("cart-list").innerHTML = cart.map((x, k) => {
+      const p = byPost(x.post);
+      return `<li><img src="img/${p.post}.jpg" alt="" loading="lazy"><div><b>${esc(p.nombre)}</b><small>Talle ${esc(x.talle)} · ${typeof p.precio === "number" ? fmtPrecio(p.precio) : "Precio a confirmar"}</small><button type="button" class="rm" data-rm="${k}">Quitar</button></div><div class="qty"><button type="button" data-d="${k}" data-v="-1" aria-label="Restar">−</button><output>${x.q}</output><button type="button" data-d="${k}" data-v="1" aria-label="Sumar">+</button></div></li>`;
+    }).join("");
+    $("cart-list").hidden = !cart.length;
+    $("cart-foot").hidden = !cart.length;
+    $("cart-empty").hidden = !!cart.length;
+    const conTodo = cart.length && cart.every((x) => typeof byPost(x.post).precio === "number");
+    $("cart-total").innerHTML = conTodo ? fmtPrecio(cart.reduce((a, x) => a + byPost(x.post).precio * x.q, 0)) : '<span class="falta">A confirmar</span>';
+    $("cart-send").href = waLink("Hola, vi la web y quiero hacer este pedido:\n" +
+      cart.map((x) => `• ${byPost(x.post).nombre} · Talle ${x.talle} · x${x.q}`).join("\n") +
+      "\n¿Me pasás el precio final y las formas de pago y envío?");
+  }
+  $("cart-list").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.rm) cart.splice(+b.dataset.rm, 1);
+    else if (b.dataset.d) { const it = cart[+b.dataset.d]; it.q += +b.dataset.v; if (it.q < 1) cart.splice(+b.dataset.d, 1); }
+    saveCart();
+  });
+  $("cart-clear").addEventListener("click", () => { cart = []; saveCart(); });
+  $("cart-open").addEventListener("click", () => { drawCart(); $("cart").showModal(); });
+  drawCart();
+
+  let toastT = null;
+  function toast(t) {
+    const el = $("toast");
+    el.textContent = t;
+    el.classList.add("on");
+    clearTimeout(toastT);
+    toastT = setTimeout(() => el.classList.remove("on"), 1800);
+  }
+
+  // ---- Burbujas de contacto ----
+  $("fab-more").addEventListener("click", (e) => {
+    const open = $("fab-menu").hidden;
+    $("fab-menu").hidden = !open;
+    e.currentTarget.setAttribute("aria-expanded", open);
+  });
+
+  // ---- Clientes: carrusel largo automático ----
+  // tipo: "foto" (4:5), "historia" (9:16) o "texto". img: ruta de la foto (ej. "img/clientes/juan.jpg"); null = espacio marcado.
+  const clientes = [
+    { tipo: "texto", texto: "Un lujo amigo", autor: "@ezequielgomez.23", fuente: "Historia en Instagram" },
+    { tipo: "foto", img: null },
+    { tipo: "historia", img: null },
+    { tipo: "foto", img: null },
+    { tipo: "texto", texto: "Gracias como siempre amigo", autor: "@gabiromerol10", fuente: "Historia en Instagram" },
+    { tipo: "historia", img: null },
+    { tipo: "foto", img: null },
+    { tipo: "historia", img: null },
+    { tipo: "texto", texto: "Que bestialidad esa de River 😍🔥", autor: "@ezfon1980", fuente: "Comentario en Instagram" },
+    { tipo: "foto", img: null },
+    { tipo: "historia", img: null },
+    { tipo: "foto", img: null },
+  ];
+  const tr = $("cl-track");
+  tr.innerHTML = clientes.map((c) => c.tipo === "texto"
+    ? `<figure class="cl texto"><blockquote class="q">“${esc(c.texto)}”</blockquote><figcaption class="who"><b>${esc(c.autor)}</b>${esc(c.fuente)}</figcaption></figure>`
+    : `<figure class="cl ${c.tipo === "historia" ? "historia" : "foto-cl"}">${c.img
+        ? `<img src="${esc(c.img)}" alt="${esc(c.alt || "Cliente de NYA con su camiseta")}" loading="lazy" decoding="async">`
+        : `<div class="ph"><svg class="ico"><use href="#i-shirt"/></svg>${c.tipo === "historia" ? "Historia de cliente" : "Foto de cliente"}<span class="falta">A confirmar</span></div>`}<span class="badge">${c.tipo === "historia" ? "Historia" : "Cliente"}</span></figure>`).join("");
+  const cls = [...tr.children];
+  let ck = 0, clT = null, clHover = false, clVisible = false;
+  const alFinal = () => tr.scrollLeft >= tr.scrollWidth - tr.clientWidth - 4;
+  function clGo(k) {
+    ck = (k + cls.length) % cls.length;
+    const pad = parseFloat(getComputedStyle(tr).scrollPaddingLeft) || 0;
+    tr.scrollTo({ left: tr.scrollLeft + cls[ck].getBoundingClientRect().left - tr.getBoundingClientRect().left - pad });
+  }
+  const clNext = () => (alFinal() ? clGo(0) : clGo(ck + 1));
+  function clPlay() {
+    clearTimeout(clT);
+    if (clVisible && !clHover && !document.hidden) clT = setTimeout(() => { clNext(); clPlay(); }, 3000);
+  }
+  tr.addEventListener("click", () => { clNext(); clPlay(); });
+  tr.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { clHover = true; clearTimeout(clT); } });
+  tr.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { clHover = false; clPlay(); } });
+  tr.addEventListener("touchstart", () => { clearTimeout(clT); clT = setTimeout(clPlay, 5000); }, { passive: true });
+  let scT = null;
+  tr.addEventListener("scroll", () => {
+    clearTimeout(scT);
+    scT = setTimeout(() => {
+      const x0 = tr.getBoundingClientRect().left + (parseFloat(getComputedStyle(tr).scrollPaddingLeft) || 0);
+      let best = 0, d = Infinity;
+      cls.forEach((c, k) => { const dd = Math.abs(c.getBoundingClientRect().left - x0); if (dd < d) { d = dd; best = k; } });
+      ck = best;
+    }, 120);
+  }, { passive: true });
+  new IntersectionObserver(([e]) => { clVisible = e.isIntersecting; clPlay(); }).observe(tr);
+  document.addEventListener("visibilitychange", clPlay);
 
   document.querySelectorAll(".js-wa").forEach((a) => {
     a.href = waLink(a.dataset.msg);

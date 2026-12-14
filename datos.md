@@ -91,3 +91,9 @@ Confirmar con el dueño que tiene estos modelos en stock y si prefiere fotos pro
 
 ## Fotos del inicio (actualizado)
 - El carrusel usa 4 camisetas completas con fondo transparente que pasó el usuario: River titular, Boca titular, Argentina y Real Madrid (`img/hero/`). Confirmar con el dueño que tiene esos modelos.
+
+## Pendientes del dueño (cambios de diciembre)
+- Correo de contacto: falta (aparece "A confirmar" en la burbuja de contacto).
+- Fotos e historias de clientes para el carrusel "Clientes NYA" (`img/clientes/`, se cargan en el array `clientes` de `index.html`).
+- Tabla de medidas por talle (la guía de talles está en la ficha de cada camiseta).
+- Talles de niños: se ofrecen 8, 10, 12, 14 y 16 (confirmar).
