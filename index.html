@@ -949,7 +949,7 @@
 
   // Carrusel de inicio: camisetas completas (fotos de producto recortadas, en img/hero)
   // wm: escudo (crest) o silueta del país (map) de fondo · k/kt: color del botón y de su texto
-  const slides = [
+  let slides = [
     { big: "River", label: "River Plate · Titular", nombre: "Camiseta River titular", meta: "Titular · Consultá talles", marca: "adidas", kit: "Camiseta titular", c1: "#d4152b", c2: "#8e0b1b", k: "#d4152b", kt: "#fff", img: "river", wm: "river", wmTipo: "crest",
       facts: [["1901", "Fundación"], ["El Millonario", "Apodo"], ["Argentina", "País"]] },
     { big: "Boca", label: "Boca Juniors · Titular", nombre: "Camiseta Boca titular", meta: "Titular · Consultá talles", marca: "adidas", kit: "Camiseta titular", c1: "#1446a8", c2: "#0a2560", k: "#f2b705", kt: "#0a2560", img: "boca", wm: "boca", wmTipo: "crest",
@@ -962,22 +962,28 @@
 
   const show = document.querySelector(".show");
   const track = document.getElementById("slides");
+  // Camiseta y fondo: archivo local (img/hero) o URL cargada desde el panel
+  const heroImg = (s) => s.imgUrl || "img/hero/" + s.img + ".webp";
+  const heroWm = (s) => s.wmUrl !== undefined ? s.wmUrl : "img/hero/wm-" + s.wm + ".webp";
+  let els = [];
+  function armarSlides() {
   track.innerHTML = slides.map((s, i) => {
     const n = slides[(i + 1) % slides.length];
     return `
     <div class="slide${i === 0 ? " on" : ""}" style="--c1:${s.c1};--c2:${s.c2}" role="group" aria-roledescription="diapositiva" aria-label="${i + 1} de ${slides.length}: ${esc(s.nombre)}" ${i ? 'aria-hidden="true"' : ""}>
       <div class="slab"></div>
-      <img class="wm ${s.wmTipo}" src="img/hero/wm-${s.wm}.webp" alt="" aria-hidden="true" ${i ? 'loading="lazy"' : ""} decoding="async">
+      ${heroWm(s) ? `<img class="wm ${s.wmTipo === "map" ? "map" : "crest"}" src="${esc(heroWm(s))}" alt="" aria-hidden="true" ${i ? 'loading="lazy"' : ""} decoding="async">` : ""}
       <span class="big" aria-hidden="true">${esc(s.big)}</span>
-      <dl class="kfacts" aria-hidden="true">${s.facts.map(([v, t]) => `<div><dt class="sr">${esc(t)}</dt><dd><b>${esc(v)}</b><small>${esc(t)}</small></dd></div>`).join("")}</dl>
+      <dl class="kfacts" aria-hidden="true">${(s.facts || []).map(([v, t]) => `<div><dt class="sr">${esc(t)}</dt><dd><b>${esc(v)}</b><small>${esc(t)}</small></dd></div>`).join("")}</dl>
       <div class="kit" aria-hidden="true"><b>${esc(s.marca)}</b><span>${esc(s.kit)}</span></div>
       <span class="vlabel" aria-hidden="true">${esc(s.label)}</span>
-      <img class="shirt" src="img/hero/${s.img}.webp" alt="${esc(s.nombre)}" width="900" height="1150" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async">
-      <div class="peek" aria-hidden="true"><img src="img/hero/${n.img}.webp" alt="" loading="lazy" decoding="async"><span>${esc(n.big)}</span></div>
+      <img class="shirt" src="${esc(heroImg(s))}" alt="${esc(s.nombre)}" width="900" height="1150" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async">
+      <div class="peek" aria-hidden="true"><img src="${esc(heroImg(n))}" alt="" loading="lazy" decoding="async"><span>${esc(n.big)}</span></div>
     </div>`;
   }).join("");
-
-  const els = [...track.children];
+  els = [...track.children];
+  }
+  armarSlides();
   const $ = (id) => document.getElementById(id);
   const DUR = 4500;
   let cur = 0, timer = null, hover = false;
@@ -1009,6 +1015,32 @@
   });
 
   render(); schedule();
+
+  // Inicio editable desde el panel (tabla "inicio"). Si no hay datos, queda el carrusel local.
+  const col = (c, d) => /^#[0-9a-f]{3,8}$/i.test(c || "") ? c : d;
+  async function cargarInicio() {
+    const cfg = window.NYA_CONFIG || {};
+    if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) return null;
+    try {
+      const r = await fetch(cfg.supabaseUrl + "/rest/v1/inicio?select=*&activo=eq.true&order=orden.asc,creado.desc", { headers: { apikey: cfg.supabaseAnonKey } });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const rows = await r.json();
+      if (!rows.length) return null;
+      return rows.map((x) => ({
+        big: x.big, label: x.etiqueta || "", nombre: x.nombre, meta: x.detalle || "", marca: x.marca || "", kit: x.tipo || "",
+        c1: col(x.color1, "#1446a8"), c2: col(x.color2, "#0a2560"), k: col(x.boton, "#d4a64a"), kt: col(x.boton_texto, "#1a1408"), imgUrl: x.camiseta_url, wmUrl: x.fondo_url || "", wmTipo: x.fondo_tipo,
+        facts: Array.isArray(x.datos) ? x.datos.filter((d) => d && d[0]).slice(0, 3) : [],
+      }));
+    } catch (e) { return null; }
+  }
+  const firma = (l) => JSON.stringify(l.map((s) => [s.big, s.label, s.nombre, s.meta, s.marca, s.kit, s.c1, s.c2, s.k, s.kt,
+    new URL(heroImg(s), location.href).href, heroWm(s) ? new URL(heroWm(s), location.href).href : "", s.wmTipo, s.facts]));
+  cargarInicio().then((lista) => {
+    if (!lista || firma(lista) === firma(slides)) return;
+    slides = lista;
+    armarSlides();
+    cur = 0; render(); schedule();
+  });
 
   function initCatalogo() {
   // ---- Catálogo con filtros ----
