@@ -934,7 +934,7 @@
     { nombre: "Short Jordan negro", detalle: "Diamond Import", talles: null, cat: "otros", marca: "Jordan", likes: 5215, linea: "adulto", post: "Df-nEarm-qJ" },
     { nombre: "Conjuntos de niño", detalle: "Escudos y marca bordados", talles: "Del 8 al 16", tag: "Niños", cat: "nino", marca: null, likes: 1833, linea: "nino", post: "Dfrr43-m1ON" },
   ];
-  productosLocal.forEach((p) => { p.foto = "img/" + p.post + ".jpg"; p.fotos = [p.foto]; p.ig = p.post; });
+  productosLocal.forEach((p) => { p.foto = "img/" + p.post + ".webp"; p.fotos = [p.foto]; p.ig = p.post; });
   let productos = productosLocal;
   let ajustes = {};
 
@@ -1568,12 +1568,31 @@
     if (entre(8, 18, 21)) return "primavera";
     return "";
   }
-  function aplicarTema(aj) {
+  // Se aplica apenas carga la página (con lo guardado de la visita anterior o según la fecha) para que
+  // el cartel no empuje la página cuando llegan los ajustes; si el panel dice otra cosa, se corrige.
+  let temaActual = null;
+  function quitarTema() {
+    const root = document.documentElement;
+    [...root.classList].filter((c) => c.startsWith("t-")).forEach((c) => root.classList.remove(c));
+    ["--tb", "--tc", "--tl1", "--tl2", "--tl3", "--tacc"].forEach((v) => root.style.removeProperty(v));
+    document.querySelectorAll(".tema-fx, .deco-capa").forEach((e) => e.remove());
+    document.querySelectorAll(".con-deco").forEach((e) => e.classList.remove("con-deco"));
+    $("tema-bar").hidden = true;
+  }
+  function aplicarTema(aj, delServidor) {
     const hoy = new Date(), anio = hoy.getMonth() === 11 ? hoy.getFullYear() + 1 : hoy.getFullYear();
+    if (delServidor) try {
+      const guardar = {}; for (const k in aj) if (k === "tema" || k.startsWith("msg_")) guardar[k] = aj[k];
+      localStorage.setItem("nya_tema", JSON.stringify(guardar));
+    } catch (e) {}
     const prueba = new URLSearchParams(location.search).get("tema");
     let t = prueba || aj.tema || "auto";
     if (t === "auto") t = temaSegunFecha(hoy);
     const T = TEMAS_INFO[t];
+    const texto = T ? (aj["msg_" + t] || T.msg).replace("{año}", anio) : "";
+    if (temaActual === t + "|" + texto) return;
+    if (temaActual !== null) quitarTema();
+    temaActual = t + "|" + texto;
     if (!T) return;
     const root = document.documentElement;
     root.classList.add("t-" + t);
@@ -1581,7 +1600,7 @@
     if (T.linea) T.linea.forEach((c, i) => root.style.setProperty("--tl" + (i + 1), c));
     if (T.acc && T.acc !== "escarapela") root.style.setProperty("--tacc", JSON.stringify(T.acc));
     const bar = $("tema-bar");
-    bar.textContent = (aj["msg_" + t] || T.msg).replace("{año}", anio);
+    bar.textContent = texto;
     bar.hidden = false;
     decorar(t);
     if (T.fx && !matchMedia("(prefers-reduced-motion: reduce)").matches) particulas(T.fx, T.col);
@@ -1685,7 +1704,7 @@
     let corre = true;
     document.addEventListener("visibilitychange", () => { const antes = corre; corre = !document.hidden; if (corre && !antes) requestAnimationFrame(cuadro); });
     function cuadro() {
-      if (!corre) return;
+      if (!corre || !c.isConnected) return;
       ctx.clearRect(0, 0, W, H);
       ps.forEach((p, i) => {
         p.y += p.vy; p.x += p.vx + Math.sin(p.a) * 0.3; p.a += p.va;
@@ -1699,6 +1718,8 @@
     }
     cuadro();
   }
+
+  try { aplicarTema(JSON.parse(localStorage.getItem("nya_tema") || "{}")); } catch (e) { aplicarTema({}); }
 
   // ---- Fotos del local en grande ----
   function galeriaLocal() {
@@ -1797,7 +1818,7 @@
     els.forEach((el) => rv.observe(el));
   }
 
-  Promise.all([cargarProductos(), cargarAjustes()]).then(([lista, aj]) => { if (lista) productos = lista; ajustes = aj; initCatalogo(); galeriaLocal(); microInteracciones(); aplicarTema(aj); });
+  Promise.all([cargarProductos(), cargarAjustes()]).then(([lista, aj]) => { if (lista) productos = lista; ajustes = aj; initCatalogo(); galeriaLocal(); microInteracciones(); aplicarTema(aj, true); });
 
   document.querySelectorAll(".js-wa").forEach((a) => {
     a.href = waLink(a.dataset.msg);
