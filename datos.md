@@ -88,3 +88,6 @@ Confirmar con el dueño que tiene estos modelos en stock y si prefiere fotos pro
 - Talles: filtro general según lo publicado (adultos hasta XL, niños 8 al 16). Falta stock por talle de cada modelo.
 - Precio: el filtro y el orden por precio se activan solos cuando se cargan los precios (campo `precio` en número, en `index.html`).
 - "Más gustados": me gusta de cada publicación al 14/12/2026.
+
+## Fotos del inicio (actualizado)
+- El carrusel usa 4 camisetas completas con fondo transparente que pasó el usuario: River titular, Boca titular, Argentina y Real Madrid (`img/hero/`). Confirmar con el dueño que tiene esos modelos.
