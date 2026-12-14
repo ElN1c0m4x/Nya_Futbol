@@ -564,6 +564,11 @@
   @keyframes brilloLinea{from{background-position:-60% 0}to{background-position:160% 0}}
   html.t-pascua header.top::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:8px;pointer-events:none;
     background:radial-gradient(ellipse 3px 4px,#f7b6c8 96%,transparent) 0 50%/48px 8px repeat-x,radial-gradient(ellipse 3px 4px,#c9b8f0 96%,transparent) 16px 50%/48px 8px repeat-x,radial-gradient(ellipse 3px 4px,#b8e0d2 96%,transparent) 32px 50%/48px 8px repeat-x}
+  html.t-gen .tema-bar{background:var(--tb);color:var(--tc)}
+  html.t-gen .top .logo::before{content:var(--tacc,"");left:-14px;top:-16px;width:auto;height:auto;font-size:17px;line-height:1;background:none;transform:rotate(-15deg)}
+  html.t-patria .top .logo::before{content:"";left:-10px;top:-12px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle,#74acdf 0 22%,#fff 24% 48%,#74acdf 50% 70%,#fff 72%);box-shadow:0 1px 3px rgba(0,0,0,.4);transform:none}
+  html.t-gen header.top::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:8px;pointer-events:none;
+    background:radial-gradient(circle,var(--tl1) 0 2.6px,transparent 3.2px) 0 50%/48px 8px repeat-x,radial-gradient(circle,var(--tl2) 0 2.6px,transparent 3.2px) 16px 50%/48px 8px repeat-x,radial-gradient(circle,var(--tl3) 0 2.6px,transparent 3.2px) 32px 50%/48px 8px repeat-x}
   html.t-navidad .card{position:relative}
   html.t-navidad .card::before{content:"";position:absolute;left:-2px;right:-2px;top:-1px;height:13px;z-index:2;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath d='M0 0h120v6c-8 0-10 6-18 6s-8-7-16-7-10 6-20 6-10-7-20-7-12 9-22 9S12 6 0 7z' fill='%23fff'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
   html.t-navidad .fab-wa{position:relative}
@@ -614,7 +619,6 @@
     </nav>
     <div class="top-r">
       <button type="button" class="cart-btn" id="cart-open" aria-label="Abrir carrito"><svg class="ico"><use href="#i-cart"/></svg><span class="cart-n" id="cart-n" hidden>0</span></button>
-      <a class="btn btn-gold js-wa" data-msg="Hola, vi la web y quería hacer una consulta" href="#">Consultar</a>
     </div>
   </div>
 </header>
@@ -1503,37 +1507,66 @@
   }
   // ---- Fechas especiales: Navidad, Año Nuevo y Pascua ----
   // ajustes.tema: "auto" (según la fecha), "ninguno", "navidad", "anio" o "pascua". Para probar: ?tema=navidad
+  // Fechas comunes en Argentina. auto: [desde, hasta] relativo a la fecha base (días).
+  const TEMAS_INFO = {
+    navidad: { fx: "nieve", msg: "🎄 Felices fiestas · Regalá la camiseta de su equipo" },
+    anio: { fx: "confeti", msg: "🥂 ¡Feliz {año}! Arrancá el año con la camiseta nueva" },
+    pascua: { fx: "huevos", msg: "🐣 Felices Pascuas de parte de NYA" },
+    sanvalentin: { fx: "corazones", col: ["#e63950", "#ff7a93", "#ffd1da"], bar: ["linear-gradient(90deg,#9e1030,#e63950,#9e1030)", "#fff"], linea: ["#ff7a93", "#fff", "#e63950"], acc: "❤️", msg: "❤️ Feliz San Valentín · Regalá la camiseta de su equipo" },
+    carnaval: { fx: "confeti", col: ["#ff3d7f", "#ffd34d", "#3ecf8e", "#6cb2e6", "#b36cf0", "#ff8a3d"], bar: ["linear-gradient(90deg,#ff3d7f,#ffd34d,#3ecf8e,#6cb2e6,#b36cf0)", "#1a1408"], linea: ["#ff3d7f", "#ffd34d", "#6cb2e6"], acc: "🎭", msg: "🎉 Feliz Carnaval de parte de NYA" },
+    patria: { fx: "confeti", col: ["#74acdf", "#ffffff", "#74acdf", "#f6b40e"], bar: ["linear-gradient(90deg,#74acdf,#fff,#74acdf)", "#0a2560"], linea: ["#74acdf", "#fff", "#74acdf"], acc: "escarapela", msg: "🇦🇷 ¡Viva la Patria! Camisetas de la Selección en NYA" },
+    padre: { fx: "pelotas", col: ["#ffffff"], bar: ["linear-gradient(90deg,#0a2560,#1446a8,#0a2560)", "#fff"], linea: ["#d4a64a", "#fff", "#1446a8"], acc: "⚽", msg: "⚽ Feliz Día del Padre · La camiseta que quiere está en NYA" },
+    amigo: { fx: "confeti", col: ["#d4a64a", "#6cb2e6", "#3ecf8e", "#ff8a3d"], bar: ["linear-gradient(90deg,#1b6b4a,#2f9e6e,#1b6b4a)", "#fff"], linea: ["#3ecf8e", "#d4a64a", "#6cb2e6"], acc: "🤝", msg: "🤝 Feliz Día del Amigo de parte de NYA" },
+    nino: { fx: "globos", col: ["#ff4d4d", "#ffd34d", "#3ecf8e", "#6cb2e6", "#b36cf0"], bar: ["linear-gradient(90deg,#ff4d4d,#ffd34d,#3ecf8e,#6cb2e6)", "#1a1408"], linea: ["#ff4d4d", "#ffd34d", "#6cb2e6"], acc: "🎈", msg: "🎈 Feliz Día de las Infancias · Regalale la camiseta de su equipo" },
+    primavera: { fx: "flores", col: ["#ffd34d", "#ff9fc4", "#ffffff", "#c9b8f0"], bar: ["linear-gradient(90deg,#f7d14a,#9fdc7a,#f7d14a)", "#1a2a08"], linea: ["#ffd34d", "#9fdc7a", "#ff9fc4"], acc: "🌼", msg: "🌼 Feliz primavera y feliz Día del Estudiante" },
+    madre: { fx: "corazones", col: ["#ff9fc4", "#ffd1e3", "#ffffff"], bar: ["linear-gradient(90deg,#c2417a,#ef7fae,#c2417a)", "#fff"], linea: ["#ff9fc4", "#fff", "#c2417a"], acc: "💐", msg: "💐 Feliz Día de la Madre · Regalale la camiseta de su equipo" },
+    hotsale: { fx: "", bar: ["linear-gradient(90deg,#c21a00,#ff5a1f,#c21a00)", "#fff"], linea: ["#ff5a1f", "#ffd34d", "#ff5a1f"], acc: "🔥", msg: "🔥 Hot Sale en NYA · Consultanos por WhatsApp" },
+    blackfriday: { fx: "", bar: ["#000", "#fff"], linea: ["#fff", "#d4a64a", "#fff"], acc: "🏷️", msg: "🖤 Black Friday en NYA · Consultanos por WhatsApp" },
+  };
   function fechaPascua(y) {
     const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
       g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4,
       l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
     return new Date(y, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1);
   }
+  // Tercer domingo del mes (Día del Padre: junio, de las Infancias: agosto, de la Madre: octubre)
+  const tercerDomingo = (y, mes) => { const d = new Date(y, mes, 1); return new Date(y, mes, 1 + ((7 - d.getDay()) % 7) + 14); };
   function temaSegunFecha(d = new Date()) {
-    const mes = d.getMonth(), dia = d.getDate();
+    const y = d.getFullYear(), mes = d.getMonth(), dia = d.getDate(), hoy = new Date(y, mes, dia);
+    const cerca = (base, desde, hasta) => { const x = Math.round((hoy - base) / 864e5); return x >= desde && x <= hasta; };
+    const entre = (m, d1, d2) => mes === m && dia >= d1 && dia <= d2;
     if (mes === 11 && dia <= 26) return "navidad";
     if ((mes === 11 && dia >= 27) || (mes === 0 && dia <= 6)) return "anio";
-    const dif = (new Date(d.getFullYear(), mes, dia) - fechaPascua(d.getFullYear())) / 864e5;
-    return dif >= -7 && dif <= 1 ? "pascua" : "";
+    const pascua = fechaPascua(y);
+    if (cerca(pascua, -7, 1)) return "pascua";
+    if (cerca(pascua, -52, -47)) return "carnaval";
+    if (entre(1, 10, 14)) return "sanvalentin";
+    if (cerca(tercerDomingo(y, 5), -7, 0)) return "padre";
+    if (cerca(tercerDomingo(y, 7), -7, 0)) return "nino";
+    if (cerca(tercerDomingo(y, 9), -7, 0)) return "madre";
+    if (entre(4, 22, 25) || entre(5, 17, 20) || entre(6, 6, 9)) return "patria";
+    if (entre(6, 15, 20)) return "amigo";
+    if (entre(8, 18, 21)) return "primavera";
+    return "";
   }
   function aplicarTema(aj) {
     const hoy = new Date(), anio = hoy.getMonth() === 11 ? hoy.getFullYear() + 1 : hoy.getFullYear();
-    const TEMAS = {
-      navidad: { fx: "nieve", msg: "🎄 Felices fiestas · Regalá la camiseta de su equipo" },
-      anio: { fx: "confeti", msg: `🥂 ¡Feliz ${anio}! Arrancá el año con la camiseta nueva` },
-      pascua: { fx: "huevos", msg: "🐣 Felices Pascuas de parte de NYA" },
-    };
     const prueba = new URLSearchParams(location.search).get("tema");
     let t = prueba || aj.tema || "auto";
     if (t === "auto") t = temaSegunFecha(hoy);
-    if (!TEMAS[t]) return;
-    document.documentElement.classList.add("t-" + t);
+    const T = TEMAS_INFO[t];
+    if (!T) return;
+    const root = document.documentElement;
+    root.classList.add("t-" + t);
+    if (T.bar) { root.classList.add("t-gen"); root.style.setProperty("--tb", T.bar[0]); root.style.setProperty("--tc", T.bar[1]); }
+    if (T.linea) T.linea.forEach((c, i) => root.style.setProperty("--tl" + (i + 1), c));
+    if (T.acc && T.acc !== "escarapela") root.style.setProperty("--tacc", JSON.stringify(T.acc));
     const bar = $("tema-bar");
-    bar.textContent = (aj["msg_" + t] || TEMAS[t].msg).replace("{año}", anio);
+    bar.textContent = (aj["msg_" + t] || T.msg).replace("{año}", anio);
     bar.hidden = false;
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) particulas(TEMAS[t].fx);
+    if (T.fx && !matchMedia("(prefers-reduced-motion: reduce)").matches) particulas(T.fx, T.col);
   }
-  function particulas(tipo) {
+  function particulas(tipo, colores) {
     const c = document.createElement("canvas");
     c.className = "tema-fx"; c.setAttribute("aria-hidden", "true");
     document.body.appendChild(c);
@@ -1541,15 +1574,26 @@
     let W = 0, H = 0;
     const medir = () => { W = innerWidth; H = innerHeight; c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
     medir(); addEventListener("resize", medir);
-    const COL = { nieve: ["#ffffff"], confeti: ["#d4a64a", "#f4f1ea", "#ffd34d", "#e2b75c", "#ff6b6b", "#6cb2e6"], huevos: ["#f7b6c8", "#b8e0d2", "#fde2a7", "#c9b8f0", "#a8d8f0"] }[tipo];
+    const COL = colores || { nieve: ["#ffffff"], confeti: ["#d4a64a", "#f4f1ea", "#ffd34d", "#e2b75c", "#ff6b6b", "#6cb2e6"], huevos: ["#f7b6c8", "#b8e0d2", "#fde2a7", "#c9b8f0", "#a8d8f0"] }[tipo];
+    const sube = tipo === "globos";
+    const R = { nieve: [1.2, 2.6], huevos: [5, 4], corazones: [5, 4], pelotas: [5, 3], flores: [5, 3], globos: [9, 5] }[tipo] || [4, 4];
+    const V = { nieve: [0.4, 0.9], huevos: [0.6, 0.7], corazones: [0.6, 0.7], pelotas: [0.7, 0.8], flores: [0.5, 0.7], globos: [0.5, 0.6] }[tipo] || [1, 1.4];
     const nueva = (ini) => ({
-      x: Math.random() * W, y: ini ? Math.random() * H : -20,
-      r: tipo === "nieve" ? 1.2 + Math.random() * 2.6 : tipo === "huevos" ? 5 + Math.random() * 4 : 4 + Math.random() * 4,
-      vy: tipo === "nieve" ? 0.4 + Math.random() * 0.9 : tipo === "huevos" ? 0.6 + Math.random() * 0.7 : 1 + Math.random() * 1.4,
-      vx: (Math.random() - 0.5) * 0.6, a: Math.random() * 6.28, va: (Math.random() - 0.5) * 0.08,
+      x: Math.random() * W, y: ini ? Math.random() * H : sube ? H + 30 : -20,
+      r: R[0] + Math.random() * R[1], vy: (V[0] + Math.random() * V[1]) * (sube ? -1 : 1),
+      vx: (Math.random() - 0.5) * 0.6, a: Math.random() * 6.28, va: (Math.random() - 0.5) * (sube ? 0.02 : 0.08),
       col: COL[Math.floor(Math.random() * COL.length)], o: tipo === "nieve" ? 0.35 + Math.random() * 0.5 : 0.85,
     });
-    const ps = Array.from({ length: innerWidth < 700 ? 26 : 50 }, () => nueva(true));
+    const ps = Array.from({ length: innerWidth < 700 ? (sube ? 12 : 26) : (sube ? 20 : 50) }, () => nueva(true));
+    const forma = {
+      nieve: (p) => { ctx.beginPath(); ctx.arc(0, 0, p.r, 0, 6.28); ctx.fill(); },
+      huevos: (p) => { ctx.beginPath(); ctx.ellipse(0, 0, p.r * 0.78, p.r, 0, 0, 6.28); ctx.fill(); ctx.fillStyle = "rgba(255,255,255,.65)"; ctx.fillRect(-p.r * 0.7, -1, p.r * 1.4, 2); },
+      corazones: (p) => { const r = p.r; ctx.beginPath(); ctx.moveTo(0, r * 0.35); ctx.bezierCurveTo(-r * 1.2, -r * 0.5, -r * 0.4, -r * 1.3, 0, -r * 0.5); ctx.bezierCurveTo(r * 0.4, -r * 1.3, r * 1.2, -r * 0.5, 0, r * 0.35); ctx.fill(); },
+      pelotas: (p) => { ctx.beginPath(); ctx.arc(0, 0, p.r, 0, 6.28); ctx.fill(); ctx.fillStyle = "#1a1a1a"; ctx.beginPath(); for (let k = 0; k < 5; k++) { const an = k * 1.2566 - 1.5708; ctx.lineTo(Math.cos(an) * p.r * 0.42, Math.sin(an) * p.r * 0.42); } ctx.fill(); },
+      flores: (p) => { for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.ellipse(Math.cos(k * 1.2566) * p.r * 0.55, Math.sin(k * 1.2566) * p.r * 0.55, p.r * 0.45, p.r * 0.3, k * 1.2566, 0, 6.28); ctx.fill(); } ctx.fillStyle = "#f6b40e"; ctx.beginPath(); ctx.arc(0, 0, p.r * 0.3, 0, 6.28); ctx.fill(); },
+      globos: (p) => { ctx.rotate(-p.a + Math.sin(p.a) * 0.15); ctx.beginPath(); ctx.ellipse(0, 0, p.r * 0.8, p.r, 0, 0, 6.28); ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, p.r); ctx.quadraticCurveTo(p.r * 0.4, p.r * 2, 0, p.r * 3); ctx.stroke(); },
+      confeti: (p) => ctx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2),
+    }[tipo] || ((p) => ctx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2));
     let corre = true;
     document.addEventListener("visibilitychange", () => { const antes = corre; corre = !document.hidden; if (corre && !antes) requestAnimationFrame(cuadro); });
     function cuadro() {
@@ -1557,12 +1601,10 @@
       ctx.clearRect(0, 0, W, H);
       ps.forEach((p, i) => {
         p.y += p.vy; p.x += p.vx + Math.sin(p.a) * 0.3; p.a += p.va;
-        if (p.y > H + 20) { ps[i] = nueva(false); return; }
+        if (sube ? p.y < -60 : p.y > H + 20) { ps[i] = nueva(false); return; }
         ctx.globalAlpha = p.o; ctx.fillStyle = p.col;
         ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
-        if (tipo === "nieve") { ctx.beginPath(); ctx.arc(0, 0, p.r, 0, 6.28); ctx.fill(); }
-        else if (tipo === "huevos") { ctx.beginPath(); ctx.ellipse(0, 0, p.r * 0.78, p.r, 0, 0, 6.28); ctx.fill(); ctx.fillStyle = "rgba(255,255,255,.65)"; ctx.fillRect(-p.r * 0.7, -1, p.r * 1.4, 2); }
-        else ctx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2);
+        forma(p);
         ctx.restore();
       });
       requestAnimationFrame(cuadro);

@@ -165,22 +165,17 @@
 
     <div id="tab-fechas" role="tabpanel" hidden>
       <div class="bar"><h2>Fechas especiales</h2></div>
-      <p class="hint" style="margin-bottom:14px">Decora la web para la fecha: cartel arriba, logo con gorro, luces y nieve en Navidad, papel picado en Año Nuevo y huevitos en Pascua.</p>
+      <p class="hint" style="margin-bottom:14px">Decora la web para la fecha: cartel arriba, detalle en el logo, guirnalda bajo el menú y animación (nieve, papel picado, corazones, globos…).</p>
       <form class="card" id="form-tema">
         <div class="field">
           <label>Decoración</label>
           <div class="list" id="t-opciones" style="gap:8px">
-            <label class="check"><input type="radio" name="tema" value="auto"> Automática según la fecha <small style="color:var(--muted)">(Navidad del 1 al 26/12 · Año Nuevo del 27/12 al 6/1 · Pascua en Semana Santa)</small></label>
+            <label class="check"><input type="radio" name="tema" value="auto"> Automática según la fecha <small style="color:var(--muted)">(usa las fechas de abajo)</small></label>
             <label class="check"><input type="radio" name="tema" value="ninguno"> Apagada</label>
-            <label class="check"><input type="radio" name="tema" value="navidad"> Navidad <a href="./?tema=navidad" target="_blank" rel="noopener">ver cómo queda</a></label>
-            <label class="check"><input type="radio" name="tema" value="anio"> Año Nuevo <a href="./?tema=anio" target="_blank" rel="noopener">ver cómo queda</a></label>
-            <label class="check"><input type="radio" name="tema" value="pascua"> Pascua <a href="./?tema=pascua" target="_blank" rel="noopener">ver cómo queda</a></label>
           </div>
         </div>
-        <p class="hint" style="margin:0 0 10px">Texto del cartel de arriba. Si lo dejás vacío se usa el de ejemplo. En Año Nuevo podés escribir {año} y se reemplaza solo.</p>
-        <div class="field"><label for="t-msg-navidad">Cartel de Navidad</label><input id="t-msg-navidad" data-clave="msg_navidad" maxlength="90" placeholder="🎄 Felices fiestas · Regalá la camiseta de su equipo"></div>
-        <div class="field"><label for="t-msg-anio">Cartel de Año Nuevo</label><input id="t-msg-anio" data-clave="msg_anio" maxlength="90" placeholder="🥂 ¡Feliz {año}! Arrancá el año con la camiseta nueva"></div>
-        <div class="field"><label for="t-msg-pascua">Cartel de Pascua</label><input id="t-msg-pascua" data-clave="msg_pascua" maxlength="90" placeholder="🐣 Felices Pascuas de parte de NYA"></div>
+        <p class="hint" style="margin:0 0 10px">Texto del cartel de arriba. Si lo dejás vacío se usa el de ejemplo. Podés escribir {año} y se reemplaza solo.</p>
+        <div id="t-mensajes"></div>
         <button class="btn btn-gold" id="tema-guardar">Guardar</button>
         <p class="msg" id="tema-msg"></p>
       </form>
@@ -880,6 +875,25 @@
   });
 
   // ---- Fechas especiales ----
+  const FECHAS = [
+    ["navidad", "Navidad", "1 al 26 de diciembre", "🎄 Felices fiestas · Regalá la camiseta de su equipo"],
+    ["anio", "Año Nuevo", "27 de diciembre al 6 de enero", "🥂 ¡Feliz {año}! Arrancá el año con la camiseta nueva"],
+    ["sanvalentin", "San Valentín", "10 al 14 de febrero", "❤️ Feliz San Valentín · Regalá la camiseta de su equipo"],
+    ["carnaval", "Carnaval", "los días antes del feriado de Carnaval", "🎉 Feliz Carnaval de parte de NYA"],
+    ["pascua", "Pascua", "Semana Santa", "🐣 Felices Pascuas de parte de NYA"],
+    ["patria", "Fechas patrias", "22 al 25 de mayo, 17 al 20 de junio y 6 al 9 de julio", "🇦🇷 ¡Viva la Patria! Camisetas de la Selección en NYA"],
+    ["padre", "Día del Padre", "la semana antes del 3er domingo de junio", "⚽ Feliz Día del Padre · La camiseta que quiere está en NYA"],
+    ["amigo", "Día del Amigo", "15 al 20 de julio", "🤝 Feliz Día del Amigo de parte de NYA"],
+    ["nino", "Día de las Infancias", "la semana antes del 3er domingo de agosto", "🎈 Feliz Día de las Infancias · Regalale la camiseta de su equipo"],
+    ["primavera", "Primavera / Día del Estudiante", "18 al 21 de septiembre", "🌼 Feliz primavera y feliz Día del Estudiante"],
+    ["madre", "Día de la Madre", "la semana antes del 3er domingo de octubre", "💐 Feliz Día de la Madre · Regalale la camiseta de su equipo"],
+    ["hotsale", "Hot Sale", "solo si lo elegís (cambia cada año)", "🔥 Hot Sale en NYA · Consultanos por WhatsApp"],
+    ["blackfriday", "Black Friday / Cyber Monday", "solo si lo elegís (cambia cada año)", "🖤 Black Friday en NYA · Consultanos por WhatsApp"],
+  ];
+  $("t-opciones").insertAdjacentHTML("beforeend", FECHAS.map(([k, n, cuando]) =>
+    `<label class="check"><input type="radio" name="tema" value="${k}"> ${n} <small style="color:var(--muted)">(${cuando})</small> <a href="./?tema=${k}" target="_blank" rel="noopener">ver cómo queda</a></label>`).join(""));
+  $("t-mensajes").innerHTML = FECHAS.map(([k, n, , ej]) =>
+    `<div class="field"><label for="t-msg-${k}">Cartel de ${n}</label><input id="t-msg-${k}" data-clave="msg_${k}" maxlength="90" placeholder="${esc(ej)}"></div>`).join("");
   async function cargarTema() {
     msg("tema-msg", "Cargando…");
     const { data, error } = await sb.from("ajustes").select("clave,valor");
