@@ -83,8 +83,8 @@
   .wm{position:absolute;right:3%;bottom:92px;height:36cqh;width:auto;max-width:none;opacity:0;transform:translateX(30px);transition:opacity 1.2s ease,transform 1.6s cubic-bezier(.2,.7,.2,1);pointer-events:none;user-select:none}
   .wm.crest{filter:grayscale(1) contrast(1.15)}
   .slide.on .wm{opacity:.13;transform:none}
-  .wm.map{z-index:1}
-  .slide.on .wm.map{opacity:.16}
+  .wm.mapa{z-index:1}
+  .slide.on .wm.mapa{opacity:.12}
   .kfacts,.kit{display:none}
   .show-ui{position:absolute;left:0;right:0;bottom:18px;z-index:3}
   .show-info{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:12px;border-top:1px solid rgba(0,0,0,.14)}
@@ -997,7 +997,7 @@
     return `
     <div class="slide${i === 0 ? " on" : ""}" style="--c1:${s.c1};--c2:${s.c2}" role="group" aria-roledescription="diapositiva" aria-label="${i + 1} de ${slides.length}: ${esc(s.nombre)}" ${i ? 'aria-hidden="true"' : ""}>
       <div class="slab"></div>
-      ${heroWm(s) ? `<img class="wm ${s.wmTipo === "map" ? "map" : "crest"}" src="${esc(heroWm(s))}" alt="" aria-hidden="true" ${i ? 'loading="lazy"' : ""} decoding="async">` : ""}
+      ${heroWm(s) ? `<img class="wm ${s.wmTipo === "map" ? "mapa" : "crest"}" src="${esc(heroWm(s))}" alt="" aria-hidden="true" ${i ? 'loading="lazy"' : ""} decoding="async">` : ""}
       <span class="big" aria-hidden="true">${esc(s.big)}</span>
       <dl class="kfacts" aria-hidden="true">${(s.facts || []).map(([v, t]) => `<div><dt class="sr">${esc(t)}</dt><dd><b>${esc(v)}</b><small>${esc(t)}</small></dd></div>`).join("")}</dl>
       <div class="kit" aria-hidden="true"><b>${esc(s.marca)}</b><span>${esc(s.kit)}</span></div>
