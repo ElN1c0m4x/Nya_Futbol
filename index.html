@@ -83,7 +83,8 @@
   .wm{position:absolute;right:3%;bottom:92px;height:36cqh;width:auto;max-width:none;opacity:0;transform:translateX(30px);transition:opacity 1.2s ease,transform 1.6s cubic-bezier(.2,.7,.2,1);pointer-events:none;user-select:none}
   .wm.crest{filter:grayscale(1) contrast(1.15)}
   .slide.on .wm{opacity:.13;transform:none}
-  .slide.on .wm.map{opacity:.08}
+  .wm.map{z-index:1}
+  .slide.on .wm.map{opacity:.16}
   .kfacts,.kit{display:none}
   .show-ui{position:absolute;left:0;right:0;bottom:18px;z-index:3}
   .show-info{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:12px;border-top:1px solid rgba(0,0,0,.14)}
@@ -570,6 +571,18 @@
   html.t-gen header.top::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:8px;pointer-events:none;
     background:radial-gradient(circle,var(--tl1) 0 2.6px,transparent 3.2px) 0 50%/48px 8px repeat-x,radial-gradient(circle,var(--tl2) 0 2.6px,transparent 3.2px) 16px 50%/48px 8px repeat-x,radial-gradient(circle,var(--tl3) 0 2.6px,transparent 3.2px) 32px 50%/48px 8px repeat-x}
   html.t-navidad .card{position:relative}
+  .con-deco{position:relative}
+  .con-deco > :not(.deco-capa){position:relative;z-index:1}
+  .deco-capa{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+  .deco{position:absolute;width:var(--tam);height:var(--tam);color:var(--c);opacity:0;transform:translateY(50px) rotate(calc(var(--r) - 20deg)) scale(.6);transition:opacity .8s var(--dl), transform 1.4s cubic-bezier(.2,.7,.2,1) var(--dl)}
+  .deco svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+  .deco svg *{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.4s ease calc(var(--dl) + .2s)}
+  .deco.in{opacity:.26;transform:rotate(var(--r))}
+  .deco.in svg *{stroke-dashoffset:0}
+  .deco.in svg{animation:decoFlota 7s ease-in-out calc(var(--dl) + 2.6s) infinite alternate}
+  @keyframes decoFlota{from{transform:translateY(0) rotate(0)}to{transform:translateY(-12px) rotate(4deg)}}
+  @media (max-width:700px){.deco{width:calc(var(--tam) * .7);height:calc(var(--tam) * .7)}.deco:nth-child(n+3){display:none}}
+  @media (prefers-reduced-motion:reduce){.deco{transition:none;opacity:.2;transform:rotate(var(--r))}.deco svg *{stroke-dashoffset:0;transition:none}.deco svg{animation:none !important}}
   html.t-navidad .card::before{content:"";position:absolute;left:-2px;right:-2px;top:-1px;height:13px;z-index:2;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath d='M0 0h120v6c-8 0-10 6-18 6s-8-7-16-7-10 6-20 6-10-7-20-7-12 9-22 9S12 6 0 7z' fill='%23fff'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
   html.t-navidad .fab-wa{position:relative}
   html.t-navidad .fab-wa::after{content:"";position:absolute;right:-6px;top:-12px;width:30px;height:26px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 34'%3E%3Cpath d='M5 26C10 10 22 1 34 7c-4 5-6 11-4 19z' fill='%23d6322f'/%3E%3Crect x='2' y='23' width='33' height='9' rx='4.5' fill='%23fff'/%3E%3Ccircle cx='35' cy='7' r='4.5' fill='%23fff'/%3E%3C/svg%3E") no-repeat center/contain;transform:rotate(18deg) scaleX(-1)}
@@ -619,6 +632,7 @@
     </nav>
     <div class="top-r">
       <button type="button" class="cart-btn" id="cart-open" aria-label="Abrir carrito"><svg class="ico"><use href="#i-cart"/></svg><span class="cart-n" id="cart-n" hidden>0</span></button>
+      <a class="btn btn-gold js-wa" data-msg="Hola, vi la web y quería hacer una consulta" href="#">Consultar</a>
     </div>
   </div>
 </header>
@@ -881,11 +895,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div class="fab" id="fab">
-  <div class="fab-menu" id="fab-menu" hidden>
-    <a class="fab-opt" href="https://www.instagram.com/nya_futbol/" target="_blank" rel="noopener"><span class="fab-ic"><svg class="ico"><use href="#i-ig"/></svg></span>Instagram</a>
-    <a class="fab-opt" href="https://www.google.com/maps/search/?api=1&amp;query=Bottaro%20895%2C%20San%20Pedro%2C%20Buenos%20Aires" target="_blank" rel="noopener"><span class="fab-ic"><svg class="ico"><use href="#i-pin"/></svg></span>Cómo llegar</a>
-  </div>
-  <button type="button" class="fab-more" id="fab-more" aria-expanded="false" aria-controls="fab-menu" aria-label="Más formas de contacto"><svg class="ico"><use href="#i-more"/></svg></button>
   <a class="fab-wa js-wa" data-msg="Hola, vi la web y quería hacer una consulta" href="#" aria-label="Escribinos por WhatsApp"><svg class="ico"><use href="#i-wa"/></svg></a>
 </div>
 
@@ -1385,12 +1394,6 @@
     toastT = setTimeout(() => el.classList.remove("on"), 1800);
   }
 
-  // ---- Burbujas de contacto ----
-  $("fab-more").addEventListener("click", (e) => {
-    const open = $("fab-menu").hidden;
-    $("fab-menu").hidden = !open;
-    e.currentTarget.setAttribute("aria-expanded", open);
-  });
 
   // ---- Clientes: carrusel largo automático ----
   // tipo: "foto" (4:5), "historia" (9:16) o "texto". img: ruta de la foto (ej. "img/clientes/juan.jpg"); null = espacio marcado.
@@ -1578,8 +1581,77 @@
     const bar = $("tema-bar");
     bar.textContent = (aj["msg_" + t] || T.msg).replace("{año}", anio);
     bar.hidden = false;
+    decorar(t);
     if (T.fx && !matchMedia("(prefers-reduced-motion: reduce)").matches) particulas(T.fx, T.col);
   }
+  // ---- Dibujos de fondo según la fecha: aparecen (se dibujan) a medida que bajás ----
+  const DIBUJOS = {
+    arbol: '<path d="M50 8 72 40H60l20 26H62l24 24H14l24-24H20l20-26H28Z"/><path d="M44 90v8h12v-8"/>',
+    estrella: '<path d="M50 6 61 38h34L67 58l11 34-28-21-28 21 11-34L5 38h34Z"/>',
+    regalo: '<rect x="14" y="38" width="72" height="54" rx="3"/><rect x="8" y="26" width="84" height="14" rx="3"/><path d="M50 26v66M50 26C40 6 22 12 32 24M50 26C60 6 78 12 68 24"/>',
+    campana: '<path d="M50 10c-18 0-26 16-26 34v20L14 76h72L76 64V44c0-18-8-34-26-34Z"/><path d="M42 82a8 8 0 0 0 16 0"/>',
+    copo: '<path d="M50 6v88M12 28l76 44M12 72l76-44M42 14l8 8 8-8M42 86l8-8 8 8M14 40l11-3-3-11M86 60l-11 3 3 11M14 60l11 3-3 11M86 40l-11-3 3-11"/>',
+    copas: '<path d="M22 12h22l-2 24c-1 8-6 12-9 12s-8-4-9-12ZM33 48v34M23 84h20M56 12h22l-2 24c-1 8-6 12-9 12s-8-4-9-12ZM67 48v34M57 84h20"/>',
+    fuegos: '<path d="M50 42V8M58 46l22-24M60 54h32M58 62l22 22M50 66v28M42 62 20 84M40 54H8M42 46 20 22"/><circle cx="50" cy="54" r="5"/>',
+    reloj: '<circle cx="50" cy="50" r="40"/><path d="M50 50V18M50 50l18 10M50 14v6M86 50h-6M50 86v-6M14 50h6"/>',
+    huevo: '<path d="M50 6C30 6 18 40 18 60a32 32 0 0 0 64 0C82 40 70 6 50 6Z"/><path d="M19 50l10-8 10 8 11-8 11 8 10-8 10 8"/>',
+    conejo: '<ellipse cx="50" cy="66" rx="22" ry="24"/><path d="M42 44C34 28 34 6 41 6s8 22 6 38M58 44c8-16 8-38 1-38s-8 22-6 38"/><circle cx="43" cy="62" r="2"/><circle cx="57" cy="62" r="2"/><path d="M47 72h6l-3 3Z"/>',
+    corazon: '<path d="M50 88C20 66 8 50 8 32a20 20 0 0 1 42-6 20 20 0 0 1 42 6c0 18-12 34-42 56Z"/>',
+    flor: '<circle cx="50" cy="34" r="8"/><ellipse cx="50" cy="14" rx="8" ry="12"/><ellipse cx="50" cy="54" rx="8" ry="12"/><ellipse cx="30" cy="34" rx="12" ry="8"/><ellipse cx="70" cy="34" rx="12" ry="8"/><path d="M50 66v30M50 84c-10-10-20-8-22-2M50 78c10-10 20-8 22-2"/>',
+    mariposa: '<path d="M50 30v44M50 38C38 12 12 18 18 40c4 12 22 10 32 4M50 38c12-26 38-20 32 2-4 12-22 10-32 4M50 52c-10 4-26 10-22 26 4 10 18 4 22-10M50 52c10 4 26 10 22 26-4 10-18 4-22-10M50 30l-6-12M50 30l6-12"/>',
+    escarapela: '<circle cx="50" cy="40" r="32"/><circle cx="50" cy="40" r="21"/><circle cx="50" cy="40" r="10"/><path d="M38 70 28 96l12-6 8 8 2-26M62 70l10 26-12-6-8 8"/>',
+    sol: '<circle cx="50" cy="50" r="16"/><path d="M50 6v18M50 76v18M6 50h18M76 50h18M19 19l13 13M68 68l13 13M81 19 68 32M32 68 19 81"/>',
+    pelota: '<circle cx="50" cy="50" r="40"/><path d="m50 32 17 12-6 20H39l-6-20ZM50 32V10M67 44l20-8M61 64l12 18M39 64 27 82M33 44l-20-8"/>',
+    trofeo: '<path d="M30 10h40v24a20 20 0 0 1-40 0ZM30 18H14c0 14 8 20 16 20M70 18h16c0 14-8 20-16 20M50 54v18M34 90h32l-4-18H38Z"/>',
+    camiseta: '<path d="M34 10 10 24l8 20 10-4v52h44V40l10 4 8-20-24-14c-2 8-8 12-16 12s-14-4-16-12Z"/>',
+    globo: '<path d="M50 8c-18 0-28 14-28 30 0 20 18 34 28 36 10-2 28-16 28-36 0-16-10-30-28-30Z"/><path d="M46 74h8l-4 6ZM50 80c-6 8 6 10 0 18"/>',
+    barrilete: '<path d="M50 6 80 40 50 74 20 40ZM50 6v68M20 40h60M50 74c-6 8 6 10 0 18"/>',
+    antifaz: '<path d="M8 40c14-10 28-10 42 0 14-10 28-10 42 0-2 18-14 28-26 24-8-3-10-10-16-10s-8 7-16 10C22 68 10 58 8 40Z"/><ellipse cx="30" cy="46" rx="8" ry="5"/><ellipse cx="70" cy="46" rx="8" ry="5"/>',
+    mate: '<path d="M30 40h40c0 30-6 52-20 52S30 70 30 40ZM26 40h48M60 40 74 6"/>',
+    llama: '<path d="M50 94c-20 0-30-14-30-30 0-20 18-26 16-50 14 8 30 26 30 44 4-4 6-10 6-16 8 8 8 18 8 22 0 16-10 30-30 30Z"/>',
+    etiqueta: '<path d="M10 50 44 16h40v40L50 90Z"/><circle cx="70" cy="30" r="6"/>',
+  };
+  const DECO_TEMA = {
+    navidad: [["arbol", "estrella", "regalo", "campana", "copo"], ["#ff5a5a", "#3ecf8e", "#ffd34d", "#ffffff"]],
+    anio: [["copas", "fuegos", "reloj", "estrella"], ["#d4a64a", "#f4f1ea", "#ffd34d"]],
+    pascua: [["huevo", "conejo", "flor"], ["#f7b6c8", "#b8e0d2", "#c9b8f0", "#fde2a7"]],
+    sanvalentin: [["corazon", "flor"], ["#ff7a93", "#e63950"]],
+    carnaval: [["antifaz", "estrella", "fuegos", "globo"], ["#ff3d7f", "#ffd34d", "#6cb2e6", "#b36cf0"]],
+    patria: [["escarapela", "sol", "camiseta"], ["#74acdf", "#ffffff", "#f6b40e"]],
+    padre: [["pelota", "trofeo", "camiseta"], ["#ffffff", "#d4a64a", "#6cb2e6"]],
+    amigo: [["mate", "pelota", "corazon"], ["#3ecf8e", "#d4a64a", "#6cb2e6"]],
+    nino: [["globo", "barrilete", "pelota", "estrella"], ["#ff4d4d", "#ffd34d", "#3ecf8e", "#6cb2e6"]],
+    primavera: [["flor", "sol", "mariposa"], ["#ffd34d", "#ff9fc4", "#9fdc7a"]],
+    madre: [["flor", "corazon", "mariposa"], ["#ff9fc4", "#ffd1e3", "#c9b8f0"]],
+    hotsale: [["llama", "etiqueta"], ["#ff5a1f", "#ffd34d"]],
+    blackfriday: [["etiqueta", "estrella"], ["#ffffff", "#d4a64a"]],
+  };
+  function decorar(t) {
+    const d = DECO_TEMA[t];
+    if (!d) return;
+    const [formas, cols] = d;
+    const LUGARES = [["left:2%;top:6%", -12], ["right:3%;top:42%", 10], ["left:8%;bottom:6%", 6], ["right:12%;top:4%", -6]];
+    let n = 0;
+    const capas = [...document.querySelectorAll("main > section:not(.show), footer.site")];
+    capas.forEach((sec, si) => {
+      const capa = document.createElement("div");
+      capa.className = "deco-capa"; capa.setAttribute("aria-hidden", "true");
+      const cuantos = sec.offsetHeight > 900 ? 4 : 3;
+      for (let k = 0; k < cuantos; k++) {
+        const [pos, r] = LUGARES[(k + si) % LUGARES.length];
+        const forma = formas[n % formas.length], col = cols[(n * 3 + si) % cols.length];
+        const tam = 70 + ((n * 37) % 80);
+        capa.insertAdjacentHTML("beforeend", `<span class="deco" style="${pos};--tam:${tam}px;--r:${r}deg;--c:${col};--dl:${k * 0.25}s"><svg viewBox="0 0 100 100">${DIBUJOS[forma]}</svg></span>`);
+        n++;
+      }
+      capa.querySelectorAll("path,circle,rect,ellipse").forEach((el) => el.setAttribute("pathLength", "1"));
+      sec.classList.add("con-deco");
+      sec.prepend(capa);
+    });
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -10% 0px" });
+    document.querySelectorAll(".deco").forEach((el) => io.observe(el));
+  }
+
   function particulas(tipo, colores) {
     const c = document.createElement("canvas");
     c.className = "tema-fx"; c.setAttribute("aria-hidden", "true");
