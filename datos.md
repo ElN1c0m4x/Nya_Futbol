@@ -74,3 +74,11 @@ Fotos: portada de cada publicación descargada en `img/<código de la publicaci�
 - Mencionado en la bio: @nachitoperalta7 (rol: falta)
 - Historia vieja en "LOCAL": "Nos estamos mudando a un local para más comodidad. Por eso no público o tengo msj sin responder!"
 - Los pies de foto repiten "MÁS INFORMACIÓN EN EL LINK DEL PERFIL" y "STOCK LIMITADO"
+
+## Fotos del inicio (carrusel)
+Camisetas completas sacadas de las fotos de producto de adidas.com.ar, con el fondo quitado (`img/hero/`). Son modelos que NYA muestra en sus publicaciones:
+- River titular 26/27 (carrusel de https://www.instagram.com/nya_futbol/p/DfA5YXdm5OU/)
+- Boca titular 26/27 (https://www.instagram.com/nya_futbol/p/DfPZn9PmyIz/)
+- River 125 aniversario (carrusel de https://www.instagram.com/nya_futbol/p/DfA5YXdm5OU/)
+- Argentina 2026 (la publicación https://www.instagram.com/nya_futbol/p/DfUwFOTmzaG/ dice "W18-W26"; confirmar que tenga la 2026)
+Confirmar con el dueño que tiene estos modelos en stock y si prefiere fotos propias.

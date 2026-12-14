@@ -58,45 +58,43 @@
   /* Hero */
   .hero{padding:36px 0 56px;border-top:0}
 
-  /* Carrusel de inicio */
-  .show{position:relative;height:clamp(520px,calc(100svh - 136px),780px);overflow:hidden;background:#111113;padding:0;border:0;touch-action:pan-y;isolation:isolate;container-type:size}
+  /* Carrusel de inicio (estilo referencia: panel diagonal + nombre gigante + camiseta flotando) */
+  .show{position:relative;height:clamp(560px,calc(100svh - 136px),780px);overflow:hidden;background:#e8eaee;color:#111;padding:0;border:0;touch-action:pan-y;isolation:isolate;container-type:size}
   .slides{position:absolute;inset:0}
-  .slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s .8s}
-  .slide.on{opacity:1;visibility:visible;transition:opacity .8s ease}
-  .slide::before{content:"";position:absolute;inset:0;background:var(--c1);clip-path:polygon(0 0,64% 0,40% 100%,0 100%)}
-  .slide::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0,transparent 26%,transparent 62%,rgba(0,0,0,.78) 100%);pointer-events:none}
-  .big{position:absolute;left:50%;top:50%;font-family:var(--display);font-size:clamp(7rem,36vw,24rem);line-height:.8;color:#fff;white-space:nowrap;text-transform:uppercase;transform:translate(-44%,-50%);transition:transform 1.4s cubic-bezier(.2,.7,.2,1);pointer-events:none;user-select:none}
+  .slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s .9s}
+  .slide.on{opacity:1;visibility:visible;transition:opacity .9s ease}
+  .slab{position:absolute;inset:0;background:linear-gradient(160deg,var(--c1) 30%,var(--c2) 100%);clip-path:polygon(0 0,100% 0,100% 44%,0 64%)}
+  .big{position:absolute;left:50%;top:50%;font-family:var(--display);font-size:clamp(6rem,32vw,26rem);line-height:.8;color:#fff;white-space:nowrap;text-transform:uppercase;transform:translate(-44%,-50%);transition:transform 1.6s cubic-bezier(.2,.7,.2,1);pointer-events:none;user-select:none}
   .slide.on .big{transform:translate(-50%,-50%)}
-  .shirt{position:absolute;left:50%;top:50%;width:min(62vw,390px,calc((100cqh - 320px) * .8));aspect-ratio:4/5;margin:0;border-radius:18px;overflow:hidden;z-index:1;box-shadow:0 40px 80px -20px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.08);transform:translate(-40%,-50%) rotate(2deg);opacity:0;transition:transform 1s cubic-bezier(.2,.7,.2,1),opacity .8s ease}
-  .slide.on .shirt{transform:translate(-50%,-50%) rotate(-4deg);opacity:1}
-  .shirt img{width:100%;height:100%;object-fit:cover}
-  .vlabel{position:absolute;left:14px;top:50%;transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;font-size:.72rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.85);z-index:1}
-  .peek{position:absolute;right:0;top:50%;width:46px;height:min(58vw,340px);transform:translateY(-50%);overflow:hidden;border-radius:12px 0 0 12px;z-index:1;opacity:.75}
-  .peek img{width:300%;max-width:none;height:100%;object-fit:cover}
-  .peek span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;font-size:.66rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;background:rgba(0,0,0,.45)}
-  .show-brand{position:absolute;left:0;right:0;top:22px;z-index:2;pointer-events:none}
-  .show-brand h1{font-size:clamp(2.6rem,11vw,5rem);margin:.1em 0 0;text-shadow:0 2px 24px rgba(0,0,0,.4)}
+  .shirt{position:absolute;left:50%;top:51%;width:min(76vw,500px,calc((100cqh - 290px) * .84));height:auto;z-index:1;transform:translate(-42%,-50%) rotate(5deg);opacity:0;transition:transform 1.1s cubic-bezier(.2,.7,.2,1),opacity .9s ease;filter:drop-shadow(0 34px 28px rgba(0,0,0,.32)) drop-shadow(0 6px 8px rgba(0,0,0,.18))}
+  .slide.on .shirt{transform:translate(-50%,-50%) rotate(-3deg);opacity:1}
+  .vlabel{position:absolute;left:16px;top:max(176px,32%);transform:rotate(180deg);writing-mode:vertical-rl;font-size:.7rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#fff;z-index:2}
+  .peek{position:absolute;right:0;top:50%;width:13vw;height:46cqh;transform:translateY(-50%);overflow:hidden;z-index:1}
+  .peek img{position:absolute;left:0;top:50%;width:min(76vw,500px);max-width:none;height:auto;transform:translateY(-50%) rotate(-3deg);filter:drop-shadow(0 20px 18px rgba(0,0,0,.25))}
+  .peek span{position:absolute;right:6px;top:50%;transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;font-size:.62rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5);z-index:1}
+  .show-brand{position:absolute;left:0;right:0;top:20px;z-index:3;pointer-events:none;color:#fff}
+  .show-brand .kicker{color:rgba(255,255,255,.85)}
+  .show-brand h1{font-size:clamp(2.4rem,10.5vw,4.6rem);margin:.08em 0 0}
   .show-brand h1 em{font-style:normal;color:var(--gold)}
-  .show-brand .sub{font-family:var(--display);font-size:clamp(1rem,4.4vw,1.6rem);text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.8)}
-  .show-brand .kicker{text-shadow:0 1px 8px rgba(0,0,0,.6)}
-  .show-ui{position:absolute;left:0;right:0;bottom:26px;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
-  .show-count{font-size:.8rem;color:rgba(255,255,255,.7);letter-spacing:.1em}
-  .show-count b{color:#fff;font-size:1rem}
-  .show-name{font-family:var(--display);font-size:clamp(1.5rem,6.4vw,2.4rem);text-transform:uppercase;line-height:1;margin:.2em 0 .5em;max-width:14ch}
-  .show-info .btn{min-height:44px;padding:.55em 1.1em;font-size:.9rem}
-  .show-ctrl{display:flex;gap:8px}
-  .ctrl{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px)}
-  .ctrl:hover{border-color:#fff}
-  .ctrl .i-play{display:none}
-  .show.paused .ctrl .i-play{display:block}
-  .show.paused .ctrl .i-pause{display:none}
-  .show-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.12);z-index:2}
-  .show-bar span{display:block;height:100%;width:0;background:var(--gold)}
-  .show-bar span.run{animation:fill var(--dur,5s) linear forwards}
-  .show.paused .show-bar span{animation-play-state:paused}
-  @keyframes fill{to{width:100%}}
-  @media (max-width:520px){.show-ctrl #s-prev,.show-ctrl #s-next{display:none}}
-  @media (min-width:960px){.show{height:clamp(600px,calc(100svh - 60px),860px)}.peek{width:120px}.peek img{width:200%}.vlabel{left:28px}.shirt{left:52%}}
+  .show-brand .sub{font-family:var(--display);font-size:clamp(1rem,4.2vw,1.5rem);text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.85)}
+  .show-ui{position:absolute;left:0;right:0;bottom:22px;z-index:3}
+  .show-count{font-size:.78rem;letter-spacing:.14em;color:#6b6b70}
+  .show-count b{color:#111;font-size:.95rem}
+  .show-name{font-family:var(--display);font-size:clamp(1.5rem,6.2vw,2.3rem);text-transform:uppercase;line-height:1;margin:.15em 0 .15em;color:#111}
+  .show-meta{font-size:.86rem;color:#55555a;margin-bottom:.8em}
+  .show-info .btn{min-height:44px;padding:.55em 1.15em;font-size:.9rem}
+  @media (min-width:960px){
+    .show{height:clamp(620px,calc(100svh - 60px),880px)}
+    .slab{clip-path:polygon(0 0,58% 0,40% 100%,0 100%)}
+    .shirt{left:34%;top:54%;width:min(470px,calc((100cqh - 190px) * .84))}
+    .big{top:52%}
+    .vlabel{left:32px;top:auto;bottom:40px}
+    .peek{width:150px;height:60cqh}
+    .peek img{width:min(470px,calc((100cqh - 190px) * .84))}
+    .peek span{font-size:.72rem;color:#111;text-shadow:none;right:14px}
+    .show-ui{left:auto;right:max(24px,calc((100vw - 1080px) / 2 + 20px));bottom:auto;top:50%;transform:translateY(-50%);width:280px;padding:0;margin-right:170px}
+    .show-name{font-size:2.6rem}
+  }
   .hero .lead{font-size:1.08rem;color:#cfcac1}
   .hero-ctas{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 30px}
   .facts{display:grid;grid-template-columns:1fr;gap:10px;list-style:none}
@@ -231,17 +229,12 @@
     </div>
     <div class="show-ui wrap">
       <div class="show-info" aria-live="polite">
-        <p class="show-count"><b id="s-num">01</b> / <span id="s-total">06</span></p>
+        <p class="show-count"><b id="s-num">01</b> / <span id="s-total">04</span></p>
         <p class="show-name" id="s-name"></p>
+        <p class="show-meta" id="s-meta"></p>
         <a class="btn btn-wa" id="s-wa" href="#" target="_blank" rel="noopener"><svg class="ico"><use href="#i-wa"/></svg>Consultar esta</a>
       </div>
-      <div class="show-ctrl">
-        <button type="button" class="ctrl" id="s-prev" aria-label="Camiseta anterior"><svg viewBox="0 0 24 24" class="ico"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <button type="button" class="ctrl" id="s-play" aria-label="Pausar carrusel"><svg viewBox="0 0 24 24" class="ico"><path class="i-pause" d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path class="i-play" d="M7 5l12 7-12 7z" fill="currentColor"/></svg></button>
-        <button type="button" class="ctrl" id="s-next" aria-label="Camiseta siguiente"><svg viewBox="0 0 24 24" class="ico"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      </div>
     </div>
-    <div class="show-bar"><span id="s-bar"></span></div>
   </section>
 
   <section class="hero">
@@ -440,64 +433,50 @@
       </div>
     </article>`).join("");
 
-  // Carrusel de inicio
+  // Carrusel de inicio: camisetas completas (fotos de producto recortadas, en img/hero)
   const slides = [
-    { big: "River", label: "River Plate · 2026/27", c1: "#c8102e", post: "DfA5YXdm5OU" },
-    { big: "Boca", label: "Boca Juniors · 2026/27", c1: "#0b3d91", post: "DfPZn9PmyIz" },
-    { big: "Argentina", label: "Selección Argentina", c1: "#5fa8dc", post: "DfUwFOTmzaG" },
-    { big: "Chelsea", label: "Chelsea · Retro", c1: "#034694", post: "DfF9sF_myYU" },
-    { big: "Milan", label: "AC Milan · Dorada", c1: "#9c1b22", post: "DfKUB8gG4p8" },
-    { big: "España", label: "España · Final 2010", c1: "#14285a", post: "DfXNHG8G5bO" },
-  ].map((s) => ({ ...s, nombre: productos.find((p) => p.post === s.post).nombre }));
+    { big: "River", label: "River Plate · 26/27", nombre: "Camiseta River titular 26/27", meta: "Temporada 26/27 · Consultá talles", c1: "#d4152b", c2: "#8e0b1b", img: "river-titular" },
+    { big: "Boca", label: "Boca Juniors · 26/27", nombre: "Camiseta Boca titular 26/27", meta: "Temporada 26/27 · Consultá talles", c1: "#1446a8", c2: "#0a2560", img: "boca-titular" },
+    { big: "Argentina", label: "Selección Argentina · 2026", nombre: "Camiseta Argentina 2026", meta: "Titular 2026 · Consultá talles", c1: "#6cb2e6", c2: "#2f7fbf", img: "argentina" },
+    { big: "125", label: "River Plate · 125 años", nombre: "Camiseta River 125 aniversario", meta: "Edición aniversario · Consultá talles", c1: "#1c1c1f", c2: "#000000", img: "river-125" },
+  ];
 
   const show = document.querySelector(".show");
   const track = document.getElementById("slides");
   track.innerHTML = slides.map((s, i) => {
     const n = slides[(i + 1) % slides.length];
     return `
-    <div class="slide${i === 0 ? " on" : ""}" style="--c1:${s.c1}" role="group" aria-roledescription="diapositiva" aria-label="${i + 1} de ${slides.length}: ${esc(s.nombre)}" ${i ? 'aria-hidden="true"' : ""}>
+    <div class="slide${i === 0 ? " on" : ""}" style="--c1:${s.c1};--c2:${s.c2}" role="group" aria-roledescription="diapositiva" aria-label="${i + 1} de ${slides.length}: ${esc(s.nombre)}" ${i ? 'aria-hidden="true"' : ""}>
+      <div class="slab"></div>
       <span class="big" aria-hidden="true">${esc(s.big)}</span>
       <span class="vlabel" aria-hidden="true">${esc(s.label)}</span>
-      <figure class="shirt"><img src="img/${s.post}.jpg" alt="${esc(s.nombre)}" width="1080" height="1350" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"></figure>
-      <div class="peek" aria-hidden="true"><img src="img/${n.post}.jpg" alt="" loading="lazy" decoding="async"><span>${esc(n.big)}</span></div>
+      <img class="shirt" src="img/hero/${s.img}.webp" alt="${esc(s.nombre)}" width="900" height="1150" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async">
+      <div class="peek" aria-hidden="true"><img src="img/hero/${n.img}.webp" alt="" loading="lazy" decoding="async"><span>${esc(n.big)}</span></div>
     </div>`;
   }).join("");
 
   const els = [...track.children];
   const $ = (id) => document.getElementById(id);
-  const DUR = 5000;
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let cur = 0, timer = null, paused = reduce, hover = false;
+  const DUR = 4500;
+  let cur = 0, timer = null, hover = false;
   $("s-total").textContent = String(slides.length).padStart(2, "0");
-  show.style.setProperty("--dur", DUR + "ms");
 
   function render() {
     const s = slides[cur];
     els.forEach((el, i) => { el.classList.toggle("on", i === cur); el.toggleAttribute("aria-hidden", i !== cur); });
     $("s-num").textContent = String(cur + 1).padStart(2, "0");
     $("s-name").textContent = s.nombre;
+    $("s-meta").textContent = s.meta;
     $("s-wa").href = waLink("Hola, vi la web y quería consultar por " + s.nombre);
-    const bar = $("s-bar");
-    bar.classList.remove("run"); void bar.offsetWidth;
-    if (!paused) bar.classList.add("run");
   }
   function go(i) { cur = (i + slides.length) % slides.length; render(); schedule(); }
   function schedule() {
     clearTimeout(timer);
-    if (!paused && !hover && !document.hidden) timer = setTimeout(() => go(cur + 1), DUR);
-  }
-  function setPaused(p) {
-    paused = p;
-    show.classList.toggle("paused", p);
-    $("s-play").setAttribute("aria-label", p ? "Reproducir carrusel" : "Pausar carrusel");
-    render(); schedule();
+    if (!hover && !document.hidden) timer = setTimeout(() => go(cur + 1), DUR);
   }
 
-  $("s-next").addEventListener("click", () => go(cur + 1));
-  $("s-prev").addEventListener("click", () => go(cur - 1));
-  $("s-play").addEventListener("click", () => setPaused(!paused));
-  show.addEventListener("pointerenter", (e) => { if (e.pointerType !== "mouse") return; hover = true; show.classList.add("paused"); clearTimeout(timer); });
-  show.addEventListener("pointerleave", (e) => { if (e.pointerType !== "mouse") return; hover = false; show.classList.toggle("paused", paused); schedule(); });
+  show.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { hover = true; clearTimeout(timer); } });
+  show.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { hover = false; schedule(); } });
   document.addEventListener("visibilitychange", schedule);
 
   let x0 = null;
@@ -508,7 +487,7 @@
     if (Math.abs(dx) > 40) go(cur + (dx < 0 ? 1 : -1));
   });
 
-  setPaused(paused);
+  render(); schedule();
 
   const chips = document.getElementById("filtros");
   chips.innerHTML = filtros.map(([id, txt], i) =>
