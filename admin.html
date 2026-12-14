@@ -13,9 +13,9 @@
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:var(--bg);color:var(--text);font:16px/1.5 var(--body);min-height:100vh}
   h1,h2{font-family:var(--display);text-transform:uppercase;letter-spacing:.02em;line-height:1}
-  .wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 18px 40px}
   header{position:sticky;top:0;z-index:5;background:rgba(11,11,12,.95);border-bottom:1px solid var(--line)}
-  header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:10px}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:10px;padding-bottom:0}
   .logo{font-family:var(--display);font-size:1.4rem}.logo span{color:var(--gold);font-size:.8rem;margin-left:4px}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:44px;padding:.55em 1.1em;border-radius:999px;border:0;font:700 .92rem var(--body);cursor:pointer;text-decoration:none}
   .btn-gold{background:var(--gold);color:#1a1408}
@@ -39,14 +39,19 @@
   .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:22px 0 14px}
   .bar h2{font-size:1.8rem}
   .bar input{max-width:260px}
+  .bar .acts{display:flex;gap:8px;flex-wrap:wrap}
   .list{display:grid;gap:10px}
-  .item{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px}
+  .item{display:grid;grid-template-columns:auto 64px 1fr auto;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px}
   .item img{width:64px;height:80px;object-fit:cover;border-radius:8px;background:var(--surface-2)}
   .item b{display:block;line-height:1.25}
   .item small{color:var(--muted);font-size:.8rem}
   .item.off{opacity:.5}
   .item .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
   .item .btn{min-height:38px;padding:.4em .9em;font-size:.82rem}
+  .pos{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:84px}
+  .pos span{grid-column:1/-1;text-align:center;font:700 .8rem var(--body);color:var(--muted)}
+  .pos button{min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:.95rem;cursor:pointer}
+  .pos button:disabled{opacity:.25;cursor:default}
   .pill{display:inline-block;margin-left:6px;padding:.05em .5em;border-radius:999px;border:1px dashed var(--gold);color:var(--gold);font-size:.7rem}
   dialog{margin:auto;width:min(720px,100%);max-height:100%;border:0;border-radius:18px;background:var(--surface);color:var(--text);padding:0}
   dialog::backdrop{background:rgba(0,0,0,.75)}
@@ -56,15 +61,26 @@
   .dlg-foot{position:sticky;bottom:0;display:flex;gap:10px;padding:14px 20px;background:var(--surface);border-top:1px solid var(--line)}
   .dlg-foot .btn-gold{flex:1}
   .x{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--text);font-size:1.4rem;cursor:pointer}
-  .foto-box{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center}
-  .foto-box img{width:120px;height:150px;object-fit:cover;border-radius:10px;background:var(--surface-2);border:1px dashed var(--line)}
+  .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-bottom:10px}
+  .ft{position:relative;border-radius:10px;overflow:hidden;background:var(--surface-2);border:1px solid var(--line)}
+  .ft img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+  .ft.main{border-color:var(--gold)}
+  .ft .badge{position:absolute;top:6px;left:6px;background:var(--gold);color:#1a1408;font:700 .65rem var(--body);padding:.15em .55em;border-radius:999px;text-transform:uppercase}
+  .ft .ctr{display:flex}
+  .ft .ctr button{flex:1;min-height:38px;border:0;border-top:1px solid var(--line);background:var(--surface);color:var(--text);font-size:1rem;cursor:pointer}
+  .ft .ctr button+button{border-left:1px solid var(--line)}
+  .ft .ctr button:disabled{opacity:.25;cursor:default}
+  .ft .ctr .rm{color:#ff8a80}
+  .add-foto{display:inline-flex;text-transform:none;letter-spacing:0;color:var(--text);font-size:.92rem;margin:0}
+  .sr{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
   .stock{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px}
   .stock label{text-align:center;margin:0 0 4px}
   .stock input{text-align:center}
+  .otra{margin-top:8px}
   .hint{font-size:.8rem;color:var(--muted);margin-top:6px}
   .empty{color:var(--muted);padding:30px;text-align:center;border:1px dashed var(--line);border-radius:12px}
   [hidden]{display:none !important}
-  @media (max-width:560px){.row{grid-template-columns:1fr}.item{grid-template-columns:56px 1fr}.item .acts{grid-column:1/-1;justify-content:flex-start}.item img{width:56px;height:70px}}
+  @media (max-width:560px){.row{grid-template-columns:1fr}.item{grid-template-columns:auto 56px 1fr}.item .acts{grid-column:1/-1;justify-content:flex-start}.item img{width:56px;height:70px}.pos{width:70px}}
 </style>
 </head>
 <body>
@@ -86,8 +102,12 @@
     <div class="bar">
       <h2>Productos <small id="total" style="font:600 .9rem var(--body);color:var(--muted)"></small></h2>
       <input type="search" id="buscar" placeholder="Buscar…" aria-label="Buscar producto">
-      <button class="btn btn-gold" id="nuevo">+ Nuevo producto</button>
+      <div class="acts">
+        <button class="btn btn-ghost" id="pago">Datos de pago</button>
+        <button class="btn btn-gold" id="nuevo">+ Nuevo producto</button>
+      </div>
     </div>
+    <p class="hint">Con las flechas cambiás el orden en la web: ⇈ primero · ↑ sube uno · ↓ baja uno · ⇊ último.</p>
     <p class="msg" id="panel-msg"></p>
     <div class="list" id="lista"></div>
   </section>
@@ -97,22 +117,21 @@
   <form id="form">
     <div class="dlg-head"><h2 id="dlg-t">Nuevo producto</h2><button type="button" class="x" data-cerrar aria-label="Cerrar">&times;</button></div>
     <div class="dlg-body">
-      <div class="field foto-box">
-        <img id="f-prev" alt="">
-        <div>
-          <label for="f-foto">Foto</label>
-          <input id="f-foto" type="file" accept="image/*">
-          <p class="hint">Desde el celular podés sacarla en el momento. Se achica sola antes de subirla.</p>
-        </div>
+      <div class="field">
+        <label>Fotos</label>
+        <div class="gal" id="f-gal"></div>
+        <label class="btn btn-ghost add-foto" for="f-foto">+ Agregar fotos</label>
+        <input id="f-foto" class="sr" type="file" accept="image/*" multiple>
+        <p class="hint">La primera es la principal. Con ◀ ▶ cambiás el orden. Se achican solas antes de subirse.</p>
       </div>
       <div class="field"><label for="f-nombre">Nombre</label><input id="f-nombre" required maxlength="120" placeholder="Camiseta River titular 26/27"></div>
       <div class="field"><label for="f-detalle">Detalle</label><textarea id="f-detalle" maxlength="300" placeholder="Termosellados · Calidad nacional"></textarea></div>
       <div class="row">
-        <div class="field"><label for="f-marca">Marca</label><input id="f-marca" list="marcas" placeholder="adidas"><datalist id="marcas"><option>adidas</option><option>Nike</option><option>Puma</option><option>Umbro</option><option>Joma</option><option>New Balance</option><option>Reebok</option><option>Kappa</option><option>Le Coq Sportif</option></datalist></div>
+        <div class="field"><label for="f-marca">Marca</label><select id="f-marca"></select><input id="f-marca-otra" class="otra" maxlength="40" placeholder="Escribí la marca" aria-label="Otra marca" hidden></div>
         <div class="field"><label for="f-precio">Precio ($)</label><input id="f-precio" type="number" min="0" step="1" inputmode="numeric" placeholder="Vacío = a confirmar"></div>
       </div>
       <div class="row">
-        <div class="field"><label for="f-cat">Categoría</label><select id="f-cat"><option value="arg">River y Boca</option><option value="sel">Selecciones</option><option value="eur">Europa</option><option value="sud">Brasil</option><option value="nino">Niños</option><option value="otros">Otros (shorts, etc.)</option></select></div>
+        <div class="field"><label for="f-cat">Categoría</label><select id="f-cat"></select><input id="f-cat-otra" class="otra" maxlength="40" placeholder="Escribí la categoría" aria-label="Otra categoría" hidden></div>
         <div class="field"><label for="f-linea">Línea</label><select id="f-linea"><option value="adulto">Adultos</option><option value="nino">Niños</option></select></div>
       </div>
       <div class="field">
@@ -120,16 +139,30 @@
         <div class="stock" id="f-stock"></div>
         <p class="hint">Dejá vacío si no querés mostrar stock. En 0 el talle aparece tachado.</p>
       </div>
-      <div class="row">
-        <div class="field"><label for="f-tag">Etiqueta</label><input id="f-tag" maxlength="30" placeholder="Nuevo, Más pedido…"></div>
-        <div class="field"><label for="f-orden">Orden</label><input id="f-orden" type="number" step="1" placeholder="0 = primero"></div>
-      </div>
+      <div class="field"><label for="f-tag">Etiqueta</label><input id="f-tag" maxlength="30" placeholder="Nuevo, Más pedido…"></div>
       <div class="field"><label for="f-ig">Publicación de Instagram (opcional)</label><input id="f-ig" placeholder="Pegá el link del posteo"></div>
       <div class="field"><label class="check"><input type="checkbox" id="f-retro"> Es retro</label></div>
       <div class="field"><label class="check"><input type="checkbox" id="f-activo" checked> Visible en la web</label></div>
       <p class="msg" id="form-msg"></p>
     </div>
     <div class="dlg-foot"><button type="button" class="btn btn-ghost" data-cerrar>Cancelar</button><button class="btn btn-gold" id="guardar">Guardar</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-pago" aria-labelledby="pago-t">
+  <form id="form-pago">
+    <div class="dlg-head"><h2 id="pago-t">Datos para transferencia</h2><button type="button" class="x" data-cerrar aria-label="Cerrar">&times;</button></div>
+    <div class="dlg-body">
+      <p class="hint" style="margin:0 0 14px">Se muestran en el carrito cuando el cliente elige “Transferencia bancaria”. Lo que dejes vacío aparece como “A confirmar”.</p>
+      <div class="field"><label for="p-alias">Alias</label><input id="p-alias" data-clave="pago_alias" maxlength="60" placeholder="nya.futbol.mp"></div>
+      <div class="field"><label for="p-cbu">CBU / CVU</label><input id="p-cbu" data-clave="pago_cbu" maxlength="30" inputmode="numeric" placeholder="22 números"></div>
+      <div class="row">
+        <div class="field"><label for="p-titular">Titular</label><input id="p-titular" data-clave="pago_titular" maxlength="80"></div>
+        <div class="field"><label for="p-banco">Banco o billetera</label><input id="p-banco" data-clave="pago_banco" maxlength="60" placeholder="Mercado Pago, Galicia…"></div>
+      </div>
+      <p class="msg" id="pago-msg"></p>
+    </div>
+    <div class="dlg-foot"><button type="button" class="btn btn-ghost" data-cerrar>Cancelar</button><button class="btn btn-gold" id="pago-guardar">Guardar</button></div>
   </form>
 </dialog>
 
@@ -140,7 +173,9 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const TALLES = { adulto: ["S", "M", "L", "XL"], nino: ["8", "10", "12", "14", "16"] };
-  const CATS = { arg: "River y Boca", sel: "Selecciones", eur: "Europa", sud: "Brasil", nino: "Niños", otros: "Otros" };
+  const CATS = { arg: "River y Boca", sel: "Selecciones", eur: "Europa", sud: "Brasil", nino: "Niños", otros: "Otros (shorts, etc.)" };
+  const MARCAS = ["adidas", "Nike", "Puma", "Umbro", "Joma", "New Balance", "Reebok", "Kappa", "Le Coq Sportif"];
+  const OTRA = "__otra";
   const cfg = window.NYA_CONFIG || {};
 
   if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) {
@@ -148,9 +183,10 @@
     throw new Error("Falta config.js");
   }
   const sb = createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
-  let productos = [], editando = null, fotoNueva = null;
+  let productos = [], editando = null, fotos = [];
 
   function msg(el, t, tipo) { $(el).textContent = t || ""; $(el).className = "msg" + (tipo ? " " + tipo : ""); }
+  const fotosDe = (p) => (Array.isArray(p?.fotos) && p.fotos.length ? p.fotos : p?.foto_url ? [p.foto_url] : []);
 
   // ---- Sesión ----
   async function mostrar() {
@@ -186,13 +222,21 @@
   }
   function dibujar() {
     const q = $("buscar").value.trim().toLowerCase();
-    const vis = productos.filter((p) => !q || (p.nombre + " " + (p.marca || "")).toLowerCase().includes(q));
+    const ult = productos.length - 1;
+    const vis = productos.map((p, i) => [p, i]).filter(([p]) => !q || (p.nombre + " " + (p.marca || "")).toLowerCase().includes(q));
     $("total").textContent = `(${productos.length})`;
-    $("lista").innerHTML = vis.length ? vis.map((p) => `
+    $("lista").innerHTML = vis.length ? vis.map(([p, i]) => `
       <div class="item${p.activo ? "" : " off"}">
+        <div class="pos" role="group" aria-label="Orden de ${esc(p.nombre)}">
+          <span>#${i + 1}</span>
+          <button type="button" data-mv="primero" data-id="${p.id}" title="Poner primero" aria-label="Poner primero" ${i === 0 ? "disabled" : ""}>⇈</button>
+          <button type="button" data-mv="ultimo" data-id="${p.id}" title="Poner último" aria-label="Poner último" ${i === ult ? "disabled" : ""}>⇊</button>
+          <button type="button" data-mv="sube" data-id="${p.id}" title="Subir uno" aria-label="Subir uno" ${i === 0 ? "disabled" : ""}>↑</button>
+          <button type="button" data-mv="baja" data-id="${p.id}" title="Bajar uno" aria-label="Bajar uno" ${i === ult ? "disabled" : ""}>↓</button>
+        </div>
         <img src="${esc(p.foto_url)}" alt="" loading="lazy">
         <div><b>${esc(p.nombre)}${p.activo ? "" : '<span class="pill">Oculto</span>'}</b>
-          <small>${esc(p.marca || "Sin marca")} · ${esc(CATS[p.categoria] || p.categoria)} · ${p.precio != null ? "$ " + p.precio.toLocaleString("es-AR") : "Precio a confirmar"}<br>${esc(stockTxt(p.talles))}</small></div>
+          <small>${esc(p.marca || "Sin marca")} · ${esc(CATS[p.categoria] || p.categoria)} · ${p.precio != null ? "$ " + p.precio.toLocaleString("es-AR") : "Precio a confirmar"} · ${fotosDe(p).length} foto${fotosDe(p).length === 1 ? "" : "s"}<br>${esc(stockTxt(p.talles))}</small></div>
         <div class="acts">
           <button class="btn btn-ghost" data-edit="${p.id}">Editar</button>
           <button class="btn btn-ghost" data-toggle="${p.id}">${p.activo ? "Ocultar" : "Mostrar"}</button>
@@ -201,9 +245,27 @@
       </div>`).join("") : '<p class="empty">No hay productos todavía. Tocá “+ Nuevo producto”.</p>';
   }
   $("buscar").addEventListener("input", dibujar);
+
+  // Cambiar el orden: reordena la lista y guarda orden = posición solo en los que cambiaron
+  async function mover(id, como) {
+    const i = productos.findIndex((p) => p.id === id);
+    const j = { primero: 0, ultimo: productos.length - 1, sube: i - 1, baja: i + 1 }[como];
+    if (j < 0 || j >= productos.length || j === i) return;
+    const [p] = productos.splice(i, 1);
+    productos.splice(j, 0, p);
+    const cambios = productos.map((x, k) => [x, k]).filter(([x, k]) => x.orden !== k);
+    cambios.forEach(([x, k]) => { x.orden = k; });
+    dibujar();
+    const rs = await Promise.all(cambios.map(([x, k]) => sb.from("productos").update({ orden: k }).eq("id", x.id)));
+    const err = rs.find((r) => r.error);
+    if (err) { msg("panel-msg", "No se pudo guardar el orden: " + err.error.message, "err"); cargar(); }
+    else msg("panel-msg", "Orden guardado.", "ok");
+  }
+
   $("lista").addEventListener("click", async (e) => {
     const b = e.target.closest("button");
     if (!b) return;
+    if (b.dataset.mv) return mover(b.dataset.id, b.dataset.mv);
     const p = productos.find((x) => x.id === (b.dataset.edit || b.dataset.toggle || b.dataset.del));
     if (b.dataset.edit) abrir(p);
     if (b.dataset.toggle) {
@@ -215,8 +277,8 @@
       if (!confirm(`¿Borrar “${p.nombre}”? No se puede deshacer.`)) return;
       const { error } = await sb.from("productos").delete().eq("id", p.id);
       if (error) return msg("panel-msg", error.message, "err");
-      const path = rutaFoto(p.foto_url);
-      if (path) await sb.storage.from("fotos").remove([path]);
+      const paths = fotosDe(p).map(rutaFoto).filter(Boolean);
+      if (paths.length) await sb.storage.from("fotos").remove(paths);
       msg("panel-msg", "Producto borrado.", "ok");
       cargar();
     }
@@ -228,20 +290,67 @@
     $("f-stock").innerHTML = TALLES[linea].map((t) => `
       <div><label for="st-${t}">${t}</label><input id="st-${t}" data-talle="${t}" type="number" min="0" step="1" inputmode="numeric" value="${valores && t in valores ? valores[t] : ""}"></div>`).join("");
   }
+
+  // Marca y categoría: lista desplegable + "Otra…" para escribir una nueva
+  function opciones(sel, lista, valor, vacio) {
+    const todas = [...lista];
+    if (valor && !todas.some(([v]) => v === valor)) todas.push([valor, valor]);
+    $(sel).innerHTML = (vacio ? `<option value="">${vacio}</option>` : "") +
+      todas.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("") +
+      `<option value="${OTRA}">Otra…</option>`;
+    $(sel).value = valor || (vacio ? "" : todas[0][0]);
+    $(sel + "-otra").hidden = true;
+    $(sel + "-otra").value = "";
+  }
+  const listaMarcas = () => [...new Set([...MARCAS, ...productos.map((p) => p.marca).filter(Boolean)])]
+    .sort((a, b) => a.localeCompare(b, "es", { sensitivity: "base" })).map((m) => [m, m]);
+  const listaCats = () => [...Object.entries(CATS), ...[...new Set(productos.map((p) => p.categoria))].filter((c) => c && !(c in CATS)).map((c) => [c, c])];
+  ["f-marca", "f-cat"].forEach((id) => $(id).addEventListener("change", (e) => {
+    const otra = e.target.value === OTRA;
+    $(id + "-otra").hidden = !otra;
+    if (otra) $(id + "-otra").focus();
+    if (id === "f-cat" && e.target.value === "nino") { $("f-linea").value = "nino"; dibujarStock("nino", null); }
+  }));
+  function valorDe(id) {
+    return $(id).value === OTRA ? $(id + "-otra").value.trim() : $(id).value;
+  }
+
+  // Fotos: lista ordenada; cada una es { url } (ya subida) o { blob, prev } (nueva)
+  function dibujarFotos() {
+    const n = fotos.length;
+    $("f-gal").innerHTML = fotos.map((f, k) => `
+      <div class="ft${k === 0 ? " main" : ""}">
+        ${k === 0 ? '<span class="badge">Principal</span>' : ""}
+        <img src="${esc(f.prev || f.url)}" alt="Foto ${k + 1}">
+        <div class="ctr">
+          <button type="button" data-f="${k}" data-d="-1" aria-label="Mover a la izquierda" ${k === 0 ? "disabled" : ""}>◀</button>
+          <button type="button" class="rm" data-f="${k}" data-d="x" aria-label="Quitar foto ${k + 1}">✕</button>
+          <button type="button" data-f="${k}" data-d="1" aria-label="Mover a la derecha" ${k === n - 1 ? "disabled" : ""}>▶</button>
+        </div>
+      </div>`).join("");
+  }
+  $("f-gal").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-f]");
+    if (!b) return;
+    const k = +b.dataset.f;
+    if (b.dataset.d === "x") fotos.splice(k, 1);
+    else { const j = k + +b.dataset.d; [fotos[k], fotos[j]] = [fotos[j], fotos[k]]; }
+    dibujarFotos();
+  });
+
   function abrir(p) {
     editando = p || null;
-    fotoNueva = null;
+    fotos = fotosDe(p).map((url) => ({ url }));
+    dibujarFotos();
     $("dlg-t").textContent = p ? "Editar producto" : "Nuevo producto";
-    $("f-prev").src = p?.foto_url || "";
     $("f-foto").value = "";
     $("f-nombre").value = p?.nombre || "";
     $("f-detalle").value = p?.detalle || "";
-    $("f-marca").value = p?.marca || "";
+    opciones("f-marca", listaMarcas(), p?.marca || "", "Sin marca");
     $("f-precio").value = p?.precio ?? "";
-    $("f-cat").value = p?.categoria || "arg";
+    opciones("f-cat", listaCats(), p?.categoria || "arg");
     $("f-linea").value = p?.linea || "adulto";
     $("f-tag").value = p?.etiqueta || "";
-    $("f-orden").value = p?.orden ?? 0;
     $("f-ig").value = p?.instagram_post || "";
     $("f-retro").checked = !!p?.retro;
     $("f-activo").checked = p ? p.activo : true;
@@ -251,8 +360,7 @@
   }
   $("nuevo").addEventListener("click", () => abrir(null));
   $("f-linea").addEventListener("change", (e) => dibujarStock(e.target.value, null));
-  $("f-cat").addEventListener("change", (e) => { if (e.target.value === "nino") { $("f-linea").value = "nino"; dibujarStock("nino", null); } });
-  document.querySelectorAll("[data-cerrar]").forEach((b) => b.addEventListener("click", () => $("dlg").close()));
+  document.querySelectorAll("[data-cerrar]").forEach((b) => b.addEventListener("click", () => b.closest("dialog").close()));
 
   // Achica la foto en el navegador (máx. 1200 px, WebP) antes de subirla
   async function achicar(file) {
@@ -263,53 +371,63 @@
     return new Promise((r) => c.toBlob(r, "image/webp", 0.85));
   }
   $("f-foto").addEventListener("change", async (e) => {
-    const f = e.target.files[0];
-    if (!f) return;
-    msg("form-msg", "Preparando foto…");
-    try {
-      fotoNueva = await achicar(f);
-      $("f-prev").src = URL.createObjectURL(fotoNueva);
-      msg("form-msg", "");
-    } catch (err) { fotoNueva = null; msg("form-msg", "No se pudo leer la imagen. Probá con otra foto (JPG o PNG).", "err"); }
+    const files = [...e.target.files];
+    if (!files.length) return;
+    msg("form-msg", files.length > 1 ? `Preparando ${files.length} fotos…` : "Preparando foto…");
+    let malas = 0;
+    for (const f of files) {
+      try { const blob = await achicar(f); fotos.push({ blob, prev: URL.createObjectURL(blob) }); }
+      catch (err) { malas++; }
+    }
+    e.target.value = "";
+    dibujarFotos();
+    msg("form-msg", malas ? `No se pudo leer ${malas === 1 ? "una foto" : malas + " fotos"}. Probá con JPG o PNG.` : "", malas ? "err" : "");
   });
 
   $("form").addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (!editando && !fotoNueva) return msg("form-msg", "Falta la foto del producto.", "err");
+    if (!fotos.length) return msg("form-msg", "Falta al menos una foto del producto.", "err");
+    const marca = valorDe("f-marca"), categoria = valorDe("f-cat");
+    if ($("f-marca").value === OTRA && !marca) return msg("form-msg", "Escribí el nombre de la marca nueva.", "err");
+    if (!categoria) return msg("form-msg", "Escribí el nombre de la categoría nueva.", "err");
     $("guardar").disabled = true;
     msg("form-msg", "Guardando…");
     try {
-      let foto_url = editando?.foto_url || null, vieja = null;
-      if (fotoNueva) {
+      const urls = [];
+      for (const f of fotos) {
+        if (f.url) { urls.push(f.url); continue; }
         const path = `productos/${crypto.randomUUID()}.webp`;
-        const up = await sb.storage.from("fotos").upload(path, fotoNueva, { contentType: "image/webp", cacheControl: "31536000" });
+        const up = await sb.storage.from("fotos").upload(path, f.blob, { contentType: "image/webp", cacheControl: "31536000" });
         if (up.error) throw up.error;
-        vieja = rutaFoto(foto_url);
-        foto_url = sb.storage.from("fotos").getPublicUrl(path).data.publicUrl;
+        f.url = sb.storage.from("fotos").getPublicUrl(path).data.publicUrl;
+        urls.push(f.url);
       }
+      const quitadas = fotosDe(editando).filter((u) => !urls.includes(u)).map(rutaFoto).filter(Boolean);
       const talles = {};
       $("f-stock").querySelectorAll("input").forEach((i) => { if (i.value !== "") talles[i.dataset.talle] = Math.max(0, parseInt(i.value, 10) || 0); });
       const ig = $("f-ig").value.trim();
       const datos = {
         nombre: $("f-nombre").value.trim(),
         detalle: $("f-detalle").value.trim(),
-        marca: $("f-marca").value.trim() || null,
+        marca: marca || null,
         precio: $("f-precio").value === "" ? null : Math.max(0, parseInt($("f-precio").value, 10)),
-        categoria: $("f-cat").value,
+        categoria,
         linea: $("f-linea").value,
         etiqueta: $("f-tag").value.trim() || null,
-        orden: parseInt($("f-orden").value, 10) || 0,
         instagram_post: (/instagram\.com\/(?:[^/]+\/)?(?:p|reel)\/([\w-]+)/.exec(ig) || [, ig || null])[1],
         retro: $("f-retro").checked,
         activo: $("f-activo").checked,
         talles,
-        foto_url,
+        fotos: urls,
+        foto_url: urls[0],
       };
+      // Los nuevos aparecen primeros en la web
+      if (!editando) datos.orden = productos.length ? Math.min(...productos.map((p) => p.orden)) - 1 : 0;
       const r = editando
         ? await sb.from("productos").update(datos).eq("id", editando.id)
         : await sb.from("productos").insert(datos);
       if (r.error) throw r.error;
-      if (vieja) await sb.storage.from("fotos").remove([vieja]);
+      if (quitadas.length) await sb.storage.from("fotos").remove(quitadas);
       $("dlg").close();
       msg("panel-msg", "Guardado. Ya se ve en la web.", "ok");
       cargar();
@@ -318,6 +436,29 @@
     } finally {
       $("guardar").disabled = false;
     }
+  });
+
+  // ---- Datos de pago ----
+  const camposPago = () => [...$("form-pago").querySelectorAll("[data-clave]")];
+  $("pago").addEventListener("click", async () => {
+    msg("pago-msg", "Cargando…");
+    $("dlg-pago").showModal();
+    const { data, error } = await sb.from("ajustes").select("clave,valor");
+    if (error) return msg("pago-msg", "No se pudieron cargar: " + error.message, "err");
+    const v = Object.fromEntries(data.map((x) => [x.clave, x.valor]));
+    camposPago().forEach((i) => { i.value = v[i.dataset.clave] || ""; });
+    msg("pago-msg", "");
+  });
+  $("form-pago").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    $("pago-guardar").disabled = true;
+    msg("pago-msg", "Guardando…");
+    const filas = camposPago().map((i) => ({ clave: i.dataset.clave, valor: i.value.trim() }));
+    const { error } = await sb.from("ajustes").upsert(filas, { onConflict: "clave" });
+    $("pago-guardar").disabled = false;
+    if (error) return msg("pago-msg", "No se pudo guardar: " + error.message, "err");
+    $("dlg-pago").close();
+    msg("panel-msg", "Datos de pago guardados. Ya se ven en el carrito.", "ok");
   });
 
   sb.auth.onAuthStateChange(() => {});
