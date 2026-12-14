@@ -39,6 +39,8 @@
   .btn:active{transform:scale(.97)}
   .btn-wa{background:var(--wa);color:#04210f}
   .btn-wa:hover{background:var(--wa-dark)}
+  .btn-light{background:var(--text);color:var(--bg)}
+  .btn-light:hover{background:#fff}
   .btn-ghost{border:1px solid var(--line);color:var(--text);background:transparent}
   .btn-ghost:hover{border-color:var(--muted)}
   .ico{width:1.2em;height:1.2em;flex:none}
@@ -127,6 +129,9 @@
   .local{display:grid;gap:14px;margin-top:28px}
   .local .ph{aspect-ratio:16/10;border-radius:var(--radius);border:1px dashed var(--gold)}
 
+  .map{margin-top:24px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);aspect-ratio:4/3;background:var(--surface)}
+  .map iframe{width:100%;height:100%;border:0;display:block;filter:grayscale(.2) contrast(1.05)}
+  @media (min-width:700px){.map{aspect-ratio:21/9}}
   footer.site{border-top:1px solid var(--line);padding:36px 0 30px;color:var(--muted);font-size:.85rem}
   footer.site .logo{color:var(--text);display:inline-block;margin-bottom:8px}
 
@@ -308,6 +313,21 @@
             <a class="btn btn-wa js-wa" data-msg="Hola, vi la web y quería consultar si tienen stock antes de ir al local" href="#"><svg class="ico"><use href="#i-wa"/></svg>Consultar stock</a>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="mapa">
+    <div class="wrap">
+      <p class="kicker">Cómo llegar</p>
+      <h2>Bottaro 895, San Pedro</h2>
+      <div class="map">
+        <iframe title="Mapa: NYA Fútbol, Bottaro 895, San Pedro, Buenos Aires"
+          src="https://maps.google.com/maps?q=Bottaro%20895%2C%20San%20Pedro%2C%20Buenos%20Aires&amp;z=16&amp;output=embed"
+          loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+      <div class="hero-ctas">
+        <a class="btn btn-light" href="https://www.google.com/maps/search/?api=1&amp;query=Bottaro+895+San+Pedro+Buenos+Aires" target="_blank" rel="noopener"><svg class="ico"><use href="#i-pin"/></svg>Abrir en Google Maps</a>
       </div>
     </div>
   </section>
