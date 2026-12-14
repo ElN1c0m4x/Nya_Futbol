@@ -268,6 +268,18 @@
   .map iframe{width:100%;height:100%;border:0;display:block;filter:grayscale(.2) contrast(1.05)}
   footer.site{border-top:1px solid var(--line);padding:36px 0 30px;color:var(--muted);font-size:.85rem}
   footer.site .logo{color:var(--text);display:inline-block;margin-bottom:8px}
+  .ft-grid{display:grid;gap:28px;grid-template-columns:1fr 1fr}
+  .ft-brand{grid-column:1/-1}
+  .ft-brand p{max-width:34ch;line-height:1.5}
+  .ft-social{display:flex;gap:10px;margin-top:14px}
+  .ft-social a{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--text)}
+  .ft-social a:hover{border-color:var(--gold);color:var(--gold)}
+  footer.site h3{font:700 .75rem var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--text);margin-bottom:12px}
+  footer.site ul{list-style:none;display:grid;gap:9px}
+  footer.site nav a{text-decoration:none}
+  footer.site nav a:hover{color:var(--gold)}
+  .ft-bottom{margin-top:30px;padding-top:20px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 22px;font-size:.8rem}
+  @media (min-width:760px){.ft-grid{grid-template-columns:1.4fr 1fr 1fr 1fr}.ft-brand{grid-column:auto}}
 
   /* Barra fija WhatsApp (celular) */
   .wa-bar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(11,11,12,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;align-items:center;gap:12px}
@@ -513,10 +525,6 @@
           </div>
         </div>
       </div>
-      <div class="more">
-        <a class="btn btn-ghost" href="https://www.instagram.com/nya_futbol/" target="_blank" rel="noopener">Ver todo en Instagram</a>
-        <a class="btn btn-ghost" href="https://wa.me/c/5493329392107" target="_blank" rel="noopener">Ver catálogo de WhatsApp</a>
-      </div>
     </div>
   </section>
 
@@ -601,8 +609,47 @@
 
 <footer class="site">
   <div class="wrap">
-    <span class="logo">NYA<span>FÚTBOL</span></span>
-    <p>Jerseys &amp; Más · Bottaro 895, San Pedro, Buenos Aires · <a href="https://www.instagram.com/nya_futbol/" target="_blank" rel="noopener">@nya_futbol</a></p>
+    <div class="ft-grid">
+      <div class="ft-brand">
+        <span class="logo">NYA<span>FÚTBOL</span></span>
+        <p>Jerseys &amp; Más. Camisetas de clubes y selecciones, retro y línea de niños. Bottaro 895, San Pedro, Buenos Aires.</p>
+        <div class="ft-social">
+          <a href="https://www.instagram.com/nya_futbol/" target="_blank" rel="noopener" aria-label="Instagram de NYA Fútbol"><svg class="ico"><use href="#i-ig"/></svg></a>
+          <a class="js-wa" data-msg="Hola, vi la web y quería hacer una consulta" href="#" aria-label="WhatsApp de NYA Fútbol"><svg class="ico"><use href="#i-wa"/></svg></a>
+        </div>
+      </div>
+      <nav aria-label="Tienda">
+        <h3>Tienda</h3>
+        <ul>
+          <li><a href="#destacados">Catálogo</a></li>
+          <li><a href="#clientes">Clientes NYA</a></li>
+          <li><a href="#local">Nuestro local</a></li>
+          <li><a href="#contacto">Contacto</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Ayuda">
+        <h3>Ayuda</h3>
+        <ul>
+          <li><a href="#envios">Envíos y pagos</a></li>
+          <li><a href="legales.html#cambios">Cambios y devoluciones</a></li>
+          <li><a href="legales.html#arrepentimiento">Botón de arrepentimiento</a></li>
+          <li><a class="js-wa" data-msg="Hola, vi la web y quería hacer una consulta" href="#">Consultas por WhatsApp</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Legales">
+        <h3>Legales</h3>
+        <ul>
+          <li><a href="legales.html#terminos">Términos y condiciones</a></li>
+          <li><a href="legales.html#privacidad">Política de privacidad</a></li>
+          <li><a href="legales.html#consumidor">Defensa del consumidor</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="ft-bottom">
+      <p>© 2026 NYA Fútbol. Todos los derechos reservados.</p>
+      <p>Lun a sáb · 9 a 13 y 17 a 20:30 hs</p>
+      <p>CUIT: <span class="falta">A confirmar</span></p>
+    </div>
   </div>
 </footer>
 

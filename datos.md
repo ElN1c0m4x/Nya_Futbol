@@ -101,3 +101,5 @@ Confirmar con el dueño que tiene estos modelos en stock y si prefiere fotos pro
 - Datos para transferencia (alias, CBU/CVU, titular, banco): cargarlos desde el panel → "Datos de pago". Hasta entonces el carrito muestra "A confirmar".
 
 - Clientes NYA: 28 fotos tomadas de la destacada "Ustedes X1" de Instagram (img/clientes/), recortadas sin caras ni usuarios. Quedan sin usar "Ustedes X2", "X3" y "X4". Conviene que el dueño confirme que está de acuerdo en mostrarlas.
+
+- Legales (legales.html): faltan razón social, CUIT, política de cambios (plazo y condiciones), otros medios de pago y datos de envío. Que el dueño revise el texto con su contador o abogado.
