@@ -142,3 +142,67 @@ select * from (values
   (3, 'Madrid', 'Real Madrid · Titular', 'Camiseta Real Madrid titular', 'Titular · Consultá talles', 'adidas', 'Camiseta titular', '#2a2f5c', '#0e1130', '#d4a64a', '#1a1408', 'https://eln1c0m4x.github.io/Nya_Futbol/img/hero/madrid.webp', 'https://eln1c0m4x.github.io/Nya_Futbol/img/hero/wm-spain.webp', 'map', '[["1902","Fundación"],["Los Blancos","Apodo"],["España","País"]]'::jsonb)
 ) v
 where not exists (select 1 from public.inicio);
+
+-- 8) Clientes NYA: fotos, historias y frases del carrusel (se editan desde el panel, pestaña Clientes)
+create table if not exists public.clientes (
+  id uuid primary key default gen_random_uuid(),
+  orden integer not null default 0,
+  activo boolean not null default true,
+  tipo text not null default 'historia' check (tipo in ('foto', 'historia', 'texto')),
+  img_url text,                       -- foto u historia (vacío si es texto)
+  alt text not null default '',       -- descripción de la foto
+  texto text not null default '',     -- frase del cliente (tipo texto)
+  autor text not null default '',
+  fuente text not null default '',
+  creado timestamptz not null default now(),
+  check (tipo = 'texto' or img_url is not null)
+);
+alter table public.clientes enable row level security;
+grant select on public.clientes to anon, authenticated;
+grant insert, update, delete on public.clientes to authenticated;
+
+drop policy if exists "web ve clientes" on public.clientes;
+create policy "web ve clientes" on public.clientes for select using (activo or public.es_admin());
+drop policy if exists "admin crea clientes" on public.clientes;
+create policy "admin crea clientes" on public.clientes for insert to authenticated with check (public.es_admin());
+drop policy if exists "admin edita clientes" on public.clientes;
+create policy "admin edita clientes" on public.clientes for update to authenticated using (public.es_admin()) with check (public.es_admin());
+drop policy if exists "admin borra clientes" on public.clientes;
+create policy "admin borra clientes" on public.clientes for delete to authenticated using (public.es_admin());
+
+-- Carga inicial: lo que hoy muestra la web (solo si la tabla está vacía)
+insert into public.clientes (orden, tipo, img_url, alt, texto, autor, fuente)
+select * from (values
+  (0, 'historia', 'https://eln1c0m4x.github.io/Nya_Futbol/img/clientes/cliente-01.webp', 'Camiseta retro de River de un cliente', '', '', ''),
+  (1, 'foto', 'https://eln1c0m4x.github.io/Nya_Futbol/img/clientes/cliente-02.webp', 'Cliente con camisetas del Milan', '', '', ''),
+  (2, 'historia', 'https://eln1c0m4x.github.io/Nya_Futbol/img/clientes/cliente-03.webp', 'Camisetas del Liverpool de un cliente', '', '', ''),
+  (3, 'texto', null, '', 'Un lujo amigo', '@ezequielgomez.23', 'Historia en Instagram'),
+  (4, 'historia', 'https://eln1c0m4x.github.io/Nya_Futbol/img/clientes/cliente-04.webp', 'Camiseta retro de Boca de un cliente', '', '', ''),
+  (5, 'foto', 'https://eln1c0m4x.github.io/Nya_Futbol/img/clientes/cliente-05.webp', 'Cliente con la camiseta de Alemania', '', '', ''),
+  (6, 'historia', 'https://eln1c0m4x.github.io/Nya_Futbol/img/clientes/cliente-06.webp', 'Camisetas de River de un cliente', '', '', ''),
+  (7, 'historia', 'https://eln1c0m4x.github.io/Nya_Futbol/img/clientes/cliente-07.webp', 'Camisetas de Brasil y Barcelona de un cliente', '', '', ''),
+  (8, 'foto', 'https://eln1c0m4x.github.io/Nya_Futbol/img/clientes/cliente-08.webp', 'Cliente con la camiseta de Boca', '', '', ''),
+  (9, 'historia', 'https://eln1c0m4x.github.io/Nya_Futbol/img/clientes/cliente-09.webp', 'Camisetas de un cliente', '', '', ''),
+  (10, 'historia', 'https://eln1c0m4x.github.io/Nya_Futbol/img/clientes/cliente-10.webp', 'Camiseta del Real Madrid de un cliente', '', '', ''),
+  (11, 'foto', 'https://eln1c0m4x.github.io/Nya_Futbol/img/clientes/cliente-11.webp', 'Cliente con la camiseta de Brasil', '', '', ''),
+  (12, 'historia', 'https://eln1c0m4x.github.io/Nya_Futbol/img/clientes/cliente-12.webp', 'Campera de River de un cliente', '', '', ''),
+  (13, 'texto', null, '', 'Gracias como siempre amigo', '@gabiromerol10', 'Historia en Instagram'),
+  (14, 'historia', 'https://eln1c0m4x.github.io/Nya_Futbol/img/clientes/cliente-13.webp', 'Clienta con la camiseta del Manchester United', '', '', ''),
+  (15, 'historia', 'https://eln1c0m4x.github.io/Nya_Futbol/img/clientes/cliente-14.webp', 'Camiseta del Santos de un cliente', '', '', ''),
+  (16, 'foto', 'https://eln1c0m4x.github.io/Nya_Futbol/img/clientes/cliente-15.webp', 'Cliente con la camiseta de San Lorenzo', '', '', ''),
+  (17, 'historia', 'https://eln1c0m4x.github.io/Nya_Futbol/img/clientes/cliente-16.webp', 'Camiseta de River de un cliente', '', '', ''),
+  (18, 'historia', 'https://eln1c0m4x.github.io/Nya_Futbol/img/clientes/cliente-17.webp', 'Campera de Boca de un cliente', '', '', ''),
+  (19, 'historia', 'https://eln1c0m4x.github.io/Nya_Futbol/img/clientes/cliente-18.webp', 'Camiseta de un cliente', '', '', ''),
+  (20, 'historia', 'https://eln1c0m4x.github.io/Nya_Futbol/img/clientes/cliente-19.webp', 'Camiseta de River de un cliente', '', '', ''),
+  (21, 'historia', 'https://eln1c0m4x.github.io/Nya_Futbol/img/clientes/cliente-20.webp', 'Camisetas retro de un cliente', '', '', ''),
+  (22, 'historia', 'https://eln1c0m4x.github.io/Nya_Futbol/img/clientes/cliente-21.webp', 'Camisetas de un cliente', '', '', ''),
+  (23, 'texto', null, '', 'Que bestialidad esa de River 😍🔥', '@ezfon1980', 'Comentario en Instagram'),
+  (24, 'historia', 'https://eln1c0m4x.github.io/Nya_Futbol/img/clientes/cliente-22.webp', 'Camiseta del Chelsea de un cliente', '', '', ''),
+  (25, 'historia', 'https://eln1c0m4x.github.io/Nya_Futbol/img/clientes/cliente-23.webp', 'Campera de Boca de un cliente', '', '', ''),
+  (26, 'historia', 'https://eln1c0m4x.github.io/Nya_Futbol/img/clientes/cliente-24.webp', 'Camiseta de un cliente', '', '', ''),
+  (27, 'historia', 'https://eln1c0m4x.github.io/Nya_Futbol/img/clientes/cliente-25.webp', 'Camiseta de un cliente', '', '', ''),
+  (28, 'historia', 'https://eln1c0m4x.github.io/Nya_Futbol/img/clientes/cliente-26.webp', 'Camiseta de un cliente', '', '', ''),
+  (29, 'historia', 'https://eln1c0m4x.github.io/Nya_Futbol/img/clientes/cliente-27.webp', 'Camiseta de River de un cliente', '', '', ''),
+  (30, 'historia', 'https://eln1c0m4x.github.io/Nya_Futbol/img/clientes/cliente-28.webp', 'Conjunto de un cliente', '', '', '')
+) v
+where not exists (select 1 from public.clientes);
