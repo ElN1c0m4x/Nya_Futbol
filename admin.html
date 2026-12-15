@@ -156,7 +156,7 @@
         <h2>Pedidos <small id="ped-total" style="font:600 .9rem var(--body);color:var(--muted)"></small></h2>
         <button class="btn btn-ghost" id="ped-recargar">Actualizar</button>
       </div>
-      <p class="hint">Los pedidos que arman en el carrito de la web. Cada uno tiene un código (ej. NYA-7K2QX) que también llega en el mensaje de WhatsApp, así sabés cuál es cuál.</p>
+      <p class="hint">Los pedidos que arman en el carrito de la web. Cada uno tiene un código (ej. NYA-7K2QX) que también llega en el mensaje de WhatsApp. Al pasarlo a <b>Pagado</b> se descuenta el stock de cada talle; si lo cancelás o lo volvés atrás, se devuelve.</p>
       <div class="chips" id="ped-filtro" role="group" aria-label="Filtrar pedidos">
         <button type="button" class="chip" data-f="activos" aria-pressed="true">Por atender</button>
         <button type="button" class="chip" data-f="nuevo" aria-pressed="false">Nuevos</button>
@@ -1019,7 +1019,7 @@
     $("ped-lista").innerHTML = vis.length ? vis.map((x) => `
       <article class="ped ${x.estado === "nuevo" ? "nuevo" : ""}">
         <div class="ped-top">
-          <div><b>${esc(x.codigo)}</b> · ${esc(x.nombre)} <span class="est ${x.estado}">${ESTADO_TXT[x.estado]}</span></div>
+          <div><b>${esc(x.codigo)}</b> · ${esc(x.nombre)} <span class="est ${x.estado}">${ESTADO_TXT[x.estado]}</span>${x.stock_descontado ? ' <span class="est pagado" title="El stock de este pedido ya se descontó">Stock descontado</span>' : ""}</div>
           <small>${fechaHora(x.creado)}</small>
         </div>
         <ul>${(x.items || []).map((i) => `<li>${esc(i.nombre)} · Talle <b>${esc(i.talle)}</b> · x${Number(i.q) || 0}${i.precio != null ? " · " + pesos(i.precio * i.q) : ""}</li>`).join("")}</ul>
@@ -1046,11 +1046,18 @@
     const sel = e.target.closest("[data-estado]");
     if (!sel) return;
     const x = pedidos.find((p) => p.id === sel.dataset.estado);
-    const { error } = await sb.from("pedidos").update({ estado: sel.value, actualizado: new Date().toISOString() }).eq("id", x.id);
+    sel.disabled = true;
+    // La base cambia el estado y mueve el stock en una sola operación (función pedido_cambiar_estado)
+    const { data, error } = await sb.rpc("pedido_cambiar_estado", { p_id: x.id, p_estado: sel.value });
+    sel.disabled = false;
     if (error) { msg("ped-msg", "No se pudo cambiar el estado: " + error.message, "err"); sel.value = x.estado; return; }
     x.estado = sel.value;
-    msg("ped-msg", `${x.codigo}: ${ESTADO_TXT[x.estado]}.`, "ok");
+    const mov = data?.movidos || [], sin = data?.sin_stock || [];
+    const txtMov = mov.length ? " Stock: " + mov.map((m) => `${m.nombre} ${m.talle} ${m.q > 0 ? "+" : ""}${m.q}`).join(", ") + "." : "";
+    const txtSin = sin.length ? ` Sin stock cargado (no se descontó): ${sin.map((m) => `${m.nombre} ${m.talle}`).join(", ")}.` : "";
+    msg("ped-msg", `${x.codigo}: ${ESTADO_TXT[x.estado]}.${txtMov}${txtSin}`, sin.length ? "err" : "ok");
     cargarPedidos(true);
+    if (mov.length) cargar();
   });
   $("ped-lista").addEventListener("click", async (e) => {
     const b = e.target.closest("button");
@@ -1061,6 +1068,7 @@
       catch (err) { msg("ped-msg", "No se pudo copiar.", "err"); }
     }
     if (b.dataset.borrar) {
+      if (x.stock_descontado) return msg("ped-msg", `${x.codigo} ya descontó stock: pasalo a Cancelado (devuelve el stock) antes de borrarlo.`, "err");
       if (!confirm(`¿Borrar el pedido ${x.codigo}? Usalo solo para pruebas o spam: no se puede deshacer.`)) return;
       const { error } = await sb.from("pedidos").delete().eq("id", x.id);
       if (error) return msg("ped-msg", error.message, "err");
