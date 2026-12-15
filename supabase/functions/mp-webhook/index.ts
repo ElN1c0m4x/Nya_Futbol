@@ -5,6 +5,16 @@
 //   MP_WEBHOOK_SECRET  → "Clave secreta" de Webhooks en el panel de Mercado Pago
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
+// Clave de servidor que Supabase inyecta en la función (formato viejo o nuevo de claves)
+function claveServidor(): string {
+  const vieja = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (vieja) return vieja;
+  try {
+    const o = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+    return o.default ?? Object.values(o)[0] ?? "";
+  } catch { return ""; }
+}
+
 const ok = (t = "ok") => new Response(t, { status: 200 });
 
 async function hmacHex(clave: string, texto: string) {
@@ -37,7 +47,7 @@ Deno.serve(async (req) => {
   const codigo = String(pago.external_reference ?? "");
   if (!/^NYA-[A-Z0-9]{5}$/.test(codigo) || pago.currency_id !== "ARS") return ok("sin pedido");
 
-  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+  const sb = createClient(Deno.env.get("SUPABASE_URL")!, claveServidor(), { auth: { persistSession: false } });
   const { data, error } = await sb.rpc("pedido_pago_mp", { p_codigo: codigo, p_pago_id: pagoId, p_estado_mp: String(pago.status), p_monto: Number(pago.transaction_amount) || 0 });
   if (error) { console.error("pedido_pago_mp", error.message); return new Response("Reintentar", { status: 500 }); }
   console.log("MP", codigo, pago.status, data);

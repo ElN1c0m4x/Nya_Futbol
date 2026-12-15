@@ -5,6 +5,16 @@
 //   SITIO_URL        → https://eln1c0m4x.github.io/Nya_Futbol/
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
+// Clave de servidor que Supabase inyecta en la función (formato viejo o nuevo de claves)
+function claveServidor(): string {
+  const vieja = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (vieja) return vieja;
+  try {
+    const o = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+    return o.default ?? Object.values(o)[0] ?? "";
+  } catch { return ""; }
+}
+
 const SITIO = Deno.env.get("SITIO_URL") ?? "https://eln1c0m4x.github.io/Nya_Futbol/";
 const ORIGEN = new URL(SITIO).origin;
 const cors = {
@@ -26,7 +36,7 @@ Deno.serve(async (req) => {
   try { codigo = String((await req.json()).codigo || ""); } catch { /* cuerpo inválido */ }
   if (!/^NYA-[A-Z0-9]{5}$/.test(codigo)) return json({ error: "Pedido inválido." }, 400);
 
-  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+  const sb = createClient(Deno.env.get("SUPABASE_URL")!, claveServidor(), { auth: { persistSession: false } });
   const { data: ped } = await sb.from("pedidos").select("*").eq("codigo", codigo).maybeSingle();
   if (!ped) return json({ error: "No encontramos el pedido." }, 404);
   if (ped.canal !== "web" || !["nuevo", "pendiente_pago"].includes(ped.estado)) return json({ error: "Este pedido ya no se puede pagar online." }, 409);
