@@ -210,3 +210,24 @@ where not exists (select 1 from public.clientes);
 -- 9) Filtros propios: valores por producto para los filtros que se crean desde el panel
 --    (la lista de filtros y cuáles se muestran se guarda en ajustes, clave "filtros", como JSON)
 alter table public.productos add column if not exists extras jsonb not null default '{}'::jsonb;
+
+-- 10) Gestión, parte 1: datos internos de cada producto (NO visibles en la web)
+--     costo, código (SKU) y stock mínimo para la alerta. Solo el panel los lee.
+create table if not exists public.productos_costos (
+  producto_id uuid primary key references public.productos (id) on delete cascade,
+  costo integer check (costo is null or costo >= 0),          -- en pesos; vacío = sin cargar
+  sku text check (sku is null or char_length(sku) <= 40),
+  stock_minimo integer not null default 2 check (stock_minimo >= 0),
+  actualizado timestamptz not null default now()
+);
+alter table public.productos_costos enable row level security;
+revoke all on public.productos_costos from anon;
+grant select, insert, update, delete on public.productos_costos to authenticated;
+drop policy if exists "admin ve costos" on public.productos_costos;
+create policy "admin ve costos" on public.productos_costos for select to authenticated using (public.es_admin());
+drop policy if exists "admin crea costos" on public.productos_costos;
+create policy "admin crea costos" on public.productos_costos for insert to authenticated with check (public.es_admin());
+drop policy if exists "admin edita costos" on public.productos_costos;
+create policy "admin edita costos" on public.productos_costos for update to authenticated using (public.es_admin()) with check (public.es_admin());
+drop policy if exists "admin borra costos" on public.productos_costos;
+create policy "admin borra costos" on public.productos_costos for delete to authenticated using (public.es_admin());
