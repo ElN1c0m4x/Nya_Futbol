@@ -453,7 +453,9 @@
       <div class="field">
         <label>Stock por talle</label>
         <div class="stock" id="f-stock"></div>
-        <p class="hint">Dejá vacío si no querés mostrar stock. En 0 el talle aparece tachado.</p>
+        <p class="hint">Dejá vacío si no querés mostrar stock. En 0 el talle aparece tachado. Cada cambio queda en el historial de movimientos.</p>
+        <div class="field" id="f-stock-mot" style="margin:10px 0 0;max-width:320px"><label for="f-stock-tipo">Motivo si cambiás el stock</label>
+          <select id="f-stock-tipo"><option value="ajuste">Corrección por conteo</option><option value="entrada">Llegó mercadería</option><option value="perdida">Falla / pérdida</option><option value="regalo">Regalo / canje</option></select></div>
       </div>
       <div class="row">
         <div class="field"><label for="f-costo">Costo ($) <small style="text-transform:none;font-weight:500">· no se ve en la web</small></label><input id="f-costo" type="number" min="0" step="1" inputmode="numeric" placeholder="Lo que te sale a vos"><small class="hint" id="f-margen"></small></div>
@@ -980,6 +982,7 @@
     dibujarExtras(p?.extras || {});
     $("f-retro").checked = !!p?.retro;
     $("f-activo").checked = p ? p.activo : true;
+    $("f-stock-mot").hidden = !p; $("f-stock-tipo").value = "ajuste";
     dibujarStock($("f-linea").value, p?.talles);
     msg("form-msg", "");
     $("dlg").showModal();
@@ -1034,8 +1037,14 @@
         urls.push(f.url);
       }
       const quitadas = fotosDe(editando).filter((u) => !urls.includes(u)).map(rutaFoto).filter(Boolean);
-      const talles = {};
-      $("f-stock").querySelectorAll("input").forEach((i) => { if (i.value !== "") talles[i.dataset.talle] = Math.max(0, parseInt(i.value, 10) || 0); });
+      // Stock: no se guarda directo; los cambios van por stock_ajustar para que queden en el historial
+      const antes = editando?.talles || {}, cambiosStock = {};
+      $("f-stock").querySelectorAll("input").forEach((i) => {
+        const t = i.dataset.talle, v = i.value === "" ? null : Math.max(0, parseInt(i.value, 10) || 0);
+        if (v !== (t in antes ? Number(antes[t]) : null)) cambiosStock[t] = v;
+      });
+      // Talles que tenía el producto y ya no están en el formulario (ej. cambió de línea adulto/niño)
+      Object.keys(antes).forEach((t) => { if (!$("f-stock").querySelector(`[data-talle="${CSS.escape(t)}"]`)) cambiosStock[t] = null; });
       const ig = $("f-ig").value.trim();
       const datos = {
         nombre: $("f-nombre").value.trim(),
@@ -1049,12 +1058,11 @@
         retro: $("f-retro").checked,
         extras: leerExtras(),
         activo: $("f-activo").checked,
-        talles,
         fotos: urls,
         foto_url: urls[0],
       };
       // Los nuevos aparecen primeros en la web
-      if (!editando) datos.orden = productos.length ? Math.min(...productos.map((p) => p.orden)) - 1 : 0;
+      if (!editando) { datos.orden = productos.length ? Math.min(...productos.map((p) => p.orden)) - 1 : 0; datos.talles = {}; }
       const r = editando
         ? await sb.from("productos").update(datos).eq("id", editando.id).select("id").single()
         : await sb.from("productos").insert(datos).select("id").single();
@@ -1065,6 +1073,10 @@
         stock_minimo: Math.max(0, parseInt($("f-min").value, 10) || 0), actualizado: new Date().toISOString(),
       }, { onConflict: "producto_id" });
       if (rc.error) throw new Error("El producto se guardó, pero no el costo: " + rc.error.message);
+      if (Object.keys(cambiosStock).length) {
+        const rs = await sb.rpc("stock_ajustar", { p_producto: r.data.id, p_talles: cambiosStock, p_tipo: editando ? $("f-stock-tipo").value : "entrada", p_nota: editando ? "Desde Editar" : "Stock inicial" });
+        if (rs.error) throw new Error("El producto se guardó, pero no el stock: " + rs.error.message);
+      }
       if (quitadas.length) await sb.storage.from("fotos").remove(quitadas);
       $("dlg").close();
       msg("panel-msg", "Guardado. Ya se ve en la web.", "ok");
