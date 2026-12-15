@@ -1427,6 +1427,16 @@
     }
     const nombre = $("v-nombre").value.trim();
     if (nombre.length < 2) return msg("v-msg", "Escribí el nombre del cliente.", "err");
+    // Antes de guardar: si descuenta stock, que alcance (sumando filas repetidas del mismo talle)
+    if ($("v-estado").value !== "pendiente_pago") {
+      const pide = {};
+      items.forEach((i) => { pide[i.id + "|" + i.talle] = (pide[i.id + "|" + i.talle] || 0) + i.q; });
+      for (const [k, q] of Object.entries(pide)) {
+        const [id, t] = k.split("|"), p = productos.find((x) => x.id === id);
+        if (p.talles && t in p.talles && Number(p.talles[t]) < q)
+          return msg("v-msg", `No hay stock suficiente: ${p.nombre} talle ${t} (quedan ${p.talles[t]}). Corregí la cantidad o cargá stock.`, "err");
+      }
+    }
     $("v-guardar").disabled = true;
     msg("v-msg", "Guardando…");
     const fila = { codigo: codigoNuevo(), nombre, canal: $("v-canal").value, entrega: $("v-entrega").value, pago: $("v-pago").value, items, total: totalVenta(), nota: $("v-nota").value.trim() };
