@@ -346,8 +346,8 @@ begin
 
   elsif not descontar and ped.stock_descontado then
     -- devuelve exactamente lo que se descontó para este pedido
-    for m in select producto_id, talle, sum(cantidad) as neto from public.movimientos
-             where pedido_id = ped.id group by producto_id, talle having sum(cantidad) <> 0 loop
+    for m in select mv.producto_id, mv.talle, sum(mv.cantidad) as neto from public.movimientos mv
+             where mv.pedido_id = ped.id group by mv.producto_id, mv.talle having sum(mv.cantidad) <> 0 loop
       select * into prod from public.productos where id = m.producto_id for update;
       if not found then continue; end if;
       actual := coalesce((prod.talles->>m.talle)::int, 0);
