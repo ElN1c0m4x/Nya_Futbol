@@ -123,6 +123,80 @@
   .colores input{padding:4px;height:46px;cursor:pointer}
   .datos{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
   [hidden]{display:none !important}
+  /* ---- Layout con barra lateral (estilo panel de administración) ---- */
+  .panel-grid{display:grid;grid-template-columns:232px minmax(0,1fr);gap:28px;align-items:start}
+  .side{position:sticky;top:0;height:100vh;overflow:auto;padding:18px 12px;border-right:1px solid var(--line);background:#0e0e10;display:flex;flex-direction:column;gap:4px}
+  .side-brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px}
+  .side-logo{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--gold),#8a6420);color:#1a1408;font:400 1rem var(--display)}
+  .side-brand b{display:block;font-size:.98rem;line-height:1.2}.side-brand small{color:var(--muted);font-size:.78rem}
+  .side-h{margin:14px 8px 6px;font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .side .tabs{display:flex;flex-direction:column;gap:2px;margin:0;border:0;overflow:visible}
+  .side .tabs button,.side-tools a,.side-tools button{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--muted);font:600 .93rem var(--body);text-align:left;cursor:pointer;text-decoration:none}
+  .side .tabs button:hover,.side-tools a:hover,.side-tools button:hover{background:var(--surface);color:var(--text)}
+  .side .tabs button[aria-selected="true"]{background:#d4a64a1f;color:var(--gold)}
+  .side svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .side .tab-n{margin-left:auto}
+  .side-tools{display:flex;flex-direction:column;gap:2px}
+  .contenido{min-width:0;padding:4px 0 40px}
+  .contenido .bar{margin-top:18px}
+  .sub{color:var(--muted);font-size:.92rem;margin-top:-6px;margin-bottom:16px}
+  body:has(#panel:not([hidden])) main.wrap{max-width:none;padding:0}
+  body:has(#panel:not([hidden])) .contenido{padding-right:28px}
+  @media (min-width:900px){body:has(#panel:not([hidden])) > header{display:none}}
+  @media (max-width:899px){
+    .panel-grid{grid-template-columns:1fr;gap:0}
+    .side{position:sticky;top:60px;z-index:4;height:auto;padding:6px 10px;border-right:0;border-bottom:1px solid var(--line);background:rgba(11,11,12,.96)}
+    .side-brand,.side-h,.side-tools{display:none}
+    .side .tabs{flex-direction:row;overflow-x:auto;scrollbar-width:none}
+    .side .tabs button{width:auto;white-space:nowrap;min-height:40px}
+    body:has(#panel:not([hidden])) .contenido{padding:0 14px 40px}
+  }
+  /* Tarjetas de resumen */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-align:left;color:var(--text);font:inherit;cursor:pointer}
+  .stat:hover{border-color:#3a3a40}
+  .stat[aria-pressed="true"]{border-color:var(--gold)}
+  .stat small{display:block;color:var(--muted);font-size:.8rem;font-weight:600}
+  .stat b{display:block;font:400 1.9rem/1.1 var(--display);margin-top:6px}
+  .stat b.warn{color:#f2c14e}.stat b.bad{color:#ff6b6b}.stat b.good{color:#3ecf8e}.stat b.gold{color:var(--gold)}
+  /* Listado */
+  .box{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .box-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
+  .box-head h3{font-size:1.05rem}
+  .box-head input{max-width:280px;min-height:40px}
+  .box-body{padding:14px 16px 18px}
+  .chips-row{display:flex;gap:8px;align-items:center;overflow-x:auto;padding-bottom:4px;margin-bottom:8px;scrollbar-width:thin}
+  .chips-row > span{flex:none;font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+  .chips-row .chip{flex:none;min-height:34px;white-space:nowrap}
+  .chip.warn{color:#f2c14e;border-color:#f2c14e55}.chip.warn[aria-pressed="true"]{background:#f2c14e;color:#1a1408}
+  .cuenta{color:var(--muted);font-size:.85rem;margin:6px 0 12px}
+  .grid-p{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+  .pc{display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .pc.off{opacity:.55}
+  .pc-img{position:relative;aspect-ratio:4/5;background:var(--surface-2);cursor:pointer;border:0;padding:0;display:block;width:100%}
+  .pc-img img{width:100%;height:100%;object-fit:cover;display:block}
+  .pc-tag{position:absolute;top:8px;left:8px;display:flex;gap:4px;flex-wrap:wrap}
+  .pc-tag span{padding:.15em .55em;border-radius:6px;font:800 .68rem var(--body);background:rgba(11,11,12,.8);color:var(--text)}
+  .pc-tag .t-off{background:#ff6b6b;color:#1a0808}.pc-tag .t-cat{background:var(--gold);color:#1a1408}
+  .pc-body{padding:10px 12px 6px;display:grid;gap:3px;flex:1}
+  .pc-body b{font-size:.95rem;line-height:1.25}
+  .pc-body small{color:var(--muted);font-size:.78rem}
+  .pc-precio{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:4px}
+  .pc-precio strong{font-size:1rem}.pc-precio strong.nd{color:#f2c14e;font-size:.85rem}
+  .vis{font-size:.75rem;font-weight:700;display:inline-flex;align-items:center;gap:5px;color:#3ecf8e}
+  .vis::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+  .vis.no{color:#ff8a80}
+  .pc .sem{margin-top:2px}
+  .pc-acts{display:flex;align-items:center;gap:4px;padding:8px 10px 10px;border-top:1px solid var(--line);flex-wrap:wrap}
+  .pc-acts .btn{min-height:36px;padding:.3em .8em;font-size:.82rem;margin-right:auto}
+  .ib{width:32px;height:32px;display:grid;place-items:center;border-radius:8px;border:0;background:none;color:var(--muted);cursor:pointer;font-size:.95rem}
+  .ib:hover{background:var(--surface-2);color:var(--text)}
+  .ib.rm:hover{color:#ff8a80}
+  .ib:disabled{opacity:.25;cursor:default;background:none}
+  .ib svg,.pc-acts .btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .pc-orden{display:flex;align-items:center;gap:2px;width:100%;padding-top:4px;border-top:1px dashed var(--line);margin-top:4px}
+  .pc-orden span{font-size:.75rem;color:var(--muted);font-weight:700;margin-right:auto}
+  @media (max-width:520px){.grid-p{grid-template-columns:1fr 1fr;gap:10px}.pc-acts .btn{padding:.3em .6em}.ib{width:28px}.stats{grid-template-columns:1fr 1fr}.box-head input{max-width:none}}
   @media (max-width:560px){.colores{grid-template-columns:1fr 1fr}}
   @media (max-width:560px){.row{grid-template-columns:1fr}.item{grid-template-columns:auto 56px 1fr}.item .acts{grid-column:1/-1;justify-content:flex-start}.item img{width:56px;height:70px}.pos{width:70px}}
 </style>
@@ -143,20 +217,34 @@
   </form>
 
   <section id="panel" hidden>
-    <div class="tabs" role="tablist" aria-label="Secciones del panel">
-      <button type="button" role="tab" aria-selected="true" aria-controls="tab-productos" data-tab="productos">Productos</button>
-      <button type="button" role="tab" aria-selected="false" aria-controls="tab-pedidos" data-tab="pedidos">Pedidos<span class="tab-n" id="ped-badge" hidden></span></button>
-      <button type="button" role="tab" aria-selected="false" aria-controls="tab-inicio" data-tab="inicio">Inicio (carrusel)</button>
-      <button type="button" role="tab" aria-selected="false" aria-controls="tab-clientes" data-tab="clientes">Clientes</button>
-      <button type="button" role="tab" aria-selected="false" aria-controls="tab-filtros" data-tab="filtros">Filtros</button>
-      <button type="button" role="tab" aria-selected="false" aria-controls="tab-fechas" data-tab="fechas">Fechas especiales</button>
-    </div>
+  <div class="panel-grid">
+    <aside class="side">
+      <div class="side-brand"><span class="side-logo">NYA</span><div><b>NYA Fútbol</b><small>Panel de administración</small></div></div>
+      <nav class="tabs" role="tablist" aria-label="Secciones del panel" aria-orientation="vertical">
+        <p class="side-h">Tienda</p>
+        <button type="button" role="tab" aria-selected="true" aria-controls="tab-productos" data-tab="productos"><svg viewBox="0 0 24 24"><path d="M8 3 4 6v4h3v11h10V10h3V6l-4-3-2 2h-4z"/></svg><span>Productos</span></button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="tab-pedidos" data-tab="pedidos"><svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span>Pedidos</span><span class="tab-n" id="ped-badge" hidden></span></button>
+        <p class="side-h">Sitio web</p>
+        <button type="button" role="tab" aria-selected="false" aria-controls="tab-inicio" data-tab="inicio"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg><span>Inicio (carrusel)</span></button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="tab-clientes" data-tab="clientes"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg><span>Clientes</span></button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="tab-filtros" data-tab="filtros"><svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg><span>Filtros</span></button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="tab-fechas" data-tab="fechas"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Fechas especiales</span></button>
+      </nav>
+      <div class="side-tools">
+        <p class="side-h">Herramientas</p>
+        <a href="./" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Ver web</a>
+        <button type="button" id="respaldo"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></svg>Descargar respaldo</button>
+        <button type="button" id="salir2"><svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>Salir</button>
+      </div>
+    </aside>
+    <div class="contenido">
     <div id="tab-pedidos" role="tabpanel" hidden>
       <div class="bar">
         <h2>Pedidos <small id="ped-total" style="font:600 .9rem var(--body);color:var(--muted)"></small></h2>
         <button class="btn btn-ghost" id="ped-recargar">Actualizar</button>
       </div>
       <p class="hint">Los pedidos que arman en el carrito de la web. Cada uno tiene un código (ej. NYA-7K2QX) que también llega en el mensaje de WhatsApp. Al pasarlo a <b>Pagado</b> se descuenta el stock de cada talle; si lo cancelás o lo volvés atrás, se devuelve.</p>
+      <div class="stats" id="ped-stats"></div>
       <div class="chips" id="ped-filtro" role="group" aria-label="Filtrar pedidos">
         <button type="button" class="chip" data-f="activos" aria-pressed="true">Por atender</button>
         <button type="button" class="chip" data-f="nuevo" aria-pressed="false">Nuevos</button>
@@ -171,16 +259,28 @@
 
     <div id="tab-productos" role="tabpanel">
     <div class="bar">
-      <h2>Productos <small id="total" style="font:600 .9rem var(--body);color:var(--muted)"></small></h2>
-      <input type="search" id="buscar" placeholder="Buscar…" aria-label="Buscar producto">
+      <h2>Productos</h2>
       <div class="acts">
         <button class="btn btn-ghost" id="pago">Datos de pago</button>
         <button class="btn btn-gold" id="nuevo">+ Nuevo producto</button>
       </div>
     </div>
-    <p class="hint">Con las flechas cambiás el orden en la web: ⇈ primero · ↑ sube uno · ↓ baja uno · ⇊ último.</p>
+    <p class="sub" id="total"></p>
+    <div class="stats" id="p-stats"></div>
     <p class="msg" id="panel-msg"></p>
-    <div class="list" id="lista"></div>
+    <div class="box">
+      <div class="box-head">
+        <h3>Listado</h3>
+        <input type="search" id="buscar" placeholder="Buscar por nombre, marca o SKU…" aria-label="Buscar producto">
+      </div>
+      <div class="box-body">
+        <div class="chips-row" id="p-cats" role="group" aria-label="Filtrar por categoría"></div>
+        <div class="chips-row" id="p-est" role="group" aria-label="Filtrar por estado"></div>
+        <p class="cuenta" id="p-cuenta"></p>
+        <div class="grid-p" id="lista"></div>
+        <p class="hint">Con las flechas de cada tarjeta cambiás el orden en la web: ⇈ primero · ↑ antes · ↓ después · ⇊ último.</p>
+      </div>
+    </div>
     </div>
 
     <div id="tab-inicio" role="tabpanel" hidden>
@@ -243,6 +343,8 @@
         <p class="msg" id="tema-msg"></p>
       </form>
     </div>
+    </div>
+  </div>
   </section>
 </main>
 
@@ -429,6 +531,21 @@
     mostrar();
   });
   $("salir").addEventListener("click", async () => { await sb.auth.signOut(); mostrar(); });
+  $("salir2").addEventListener("click", async () => { await sb.auth.signOut(); mostrar(); });
+  // Respaldo: baja un archivo con todos los datos del panel (no incluye las fotos, solo sus enlaces)
+  $("respaldo").addEventListener("click", async () => {
+    const tablas = ["productos", "productos_costos", "pedidos", "movimientos", "inicio", "clientes", "ajustes"];
+    const out = { creado: new Date().toISOString() };
+    for (const t of tablas) {
+      const { data, error } = await sb.from(t).select("*");
+      out[t] = error ? { error: error.message } : data;
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }));
+    a.download = "nya-respaldo-" + new Date().toISOString().slice(0, 10) + ".json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
 
   // ---- Lista ----
   async function cargar() {
@@ -458,27 +575,84 @@
     const falta = cero.length ? ` · sin ${esc(cero.join(", "))}` : "";
     return tot <= min ? `<span class="sem bajo">Stock bajo: ${tot} u.${falta}</span>` : `<span class="sem ok">${tot} u. en stock${falta}</span>`;
   }
+  // Filtros del listado (categoría + estado), como chips
+  let fCat = "todos", fEst = "todos";
+  const EST_P = [
+    ["todos", "Todos", () => true],
+    ["visibles", "Visibles", (p) => p.activo],
+    ["ocultos", "Ocultos", (p) => !p.activo],
+    ["sinprecio", "Sin precio", (p) => p.precio == null, "warn"],
+    ["bajo", "Stock bajo", (p) => { const t = stockTotal(p.talles); return t !== null && t > 0 && t <= (costos[p.id]?.stock_minimo ?? 2); }, "warn"],
+    ["agotado", "Agotados", (p) => stockTotal(p.talles) === 0, "warn"],
+    ["sinstock", "Stock sin cargar", (p) => stockTotal(p.talles) === null],
+  ];
+  const IC = {
+    edit: '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+    ver: '<svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    nover: '<svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.6 6.6C3.8 8.4 2 12 2 12s4 7 10 7a9.6 9.6 0 0 0 4.4-1"/></svg>',
+    borrar: '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+  };
+  const chip = (grupo, k, txt, n, on, cls = "") => `<button type="button" class="chip ${cls}" data-${grupo}="${k}" aria-pressed="${on}">${txt} · ${n}</button>`;
   function dibujar() {
     const q = $("buscar").value.trim().toLowerCase();
     const ult = productos.length - 1;
-    const vis = productos.map((p, i) => [p, i]).filter(([p]) => !q || (p.nombre + " " + (p.marca || "")).toLowerCase().includes(q));
-    $("total").textContent = `(${productos.length})`;
-    $("lista").innerHTML = vis.length ? vis.map(([p, i]) => `
-      <div class="item${p.activo ? "" : " off"}">
-        ${posHtml(i, ult, p.id, p.nombre)}
-        <img src="${esc(p.foto_url)}" alt="" loading="lazy">
-        <div><b>${esc(p.nombre)}${p.activo ? "" : '<span class="pill">Oculto</span>'}</b>
-          <small>${esc(p.marca || "Sin marca")} · ${esc(CATS[p.categoria] || p.categoria)} · ${fotosDe(p).length} foto${fotosDe(p).length === 1 ? "" : "s"}${costos[p.id]?.sku ? " · " + esc(costos[p.id].sku) : ""}<br>
-            ${p.precio != null ? "Venta " + pesos(p.precio) : "Precio a confirmar"}${costos[p.id]?.costo != null ? " · Costo " + pesos(costos[p.id].costo) : ""}${margen(p.precio, costos[p.id]?.costo) != null ? ` · Margen <span class="marg">${margen(p.precio, costos[p.id].costo)}%</span>` : ""}<br>
-            ${stockTotal(p.talles) === null ? "" : esc(stockTxt(p.talles))}</small>
-          ${semaforo(p)}</div>
-        <div class="acts">
-          <button class="btn btn-ghost" data-edit="${p.id}">Editar</button>
-          <button class="btn btn-ghost" data-toggle="${p.id}">${p.activo ? "Ocultar" : "Mostrar"}</button>
-          <button class="btn btn-red" data-del="${p.id}">Borrar</button>
+    const cuenta = (f) => productos.filter(f).length;
+    const sinPrecio = cuenta(EST_P[3][2]);
+    $("total").textContent = `${productos.length} productos en el catálogo · ${cuenta((p) => p.activo)} visibles en la web` + (sinPrecio ? ` · ${sinPrecio} sin precio` : "");
+    // Resumen
+    const st = [["todos", "Total de productos", productos.length, ""], ["visibles", "Visibles en la web", cuenta(EST_P[1][2]), "good"], ["ocultos", "Ocultos", cuenta(EST_P[2][2]), ""],
+      ["sinprecio", "Sin precio", sinPrecio, sinPrecio ? "warn" : ""], ["bajo", "Stock bajo", cuenta(EST_P[4][2]), cuenta(EST_P[4][2]) ? "warn" : ""], ["agotado", "Agotados", cuenta(EST_P[5][2]), cuenta(EST_P[5][2]) ? "bad" : ""]];
+    $("p-stats").innerHTML = st.map(([k, t, n, c]) => `<button type="button" class="stat" data-est="${k}" aria-pressed="${fEst === k}"><small>${t}</small><b class="${c}">${n}</b></button>`).join("");
+    // Chips de categoría (con cantidad) y de estado
+    const cats = listaCats().filter(([k]) => productos.some((p) => p.categoria === k));
+    if (fCat !== "todos" && !cats.some(([k]) => k === fCat)) fCat = "todos";
+    $("p-cats").innerHTML = "<span>Categoría</span>" + chip("cat", "todos", "Todas", productos.length, fCat === "todos") +
+      cats.map(([k, t]) => chip("cat", esc(k), esc(t), cuenta((p) => p.categoria === k), fCat === k)).join("");
+    $("p-est").innerHTML = "<span>Estado</span>" + EST_P.map(([k, t, f, c]) => chip("est", k, t, cuenta(f), fEst === k, c)).join("");
+    const fe = EST_P.find(([k]) => k === fEst)[2];
+    const vis = productos.map((p, i) => [p, i]).filter(([p]) =>
+      (fCat === "todos" || p.categoria === fCat) && fe(p) &&
+      (!q || (p.nombre + " " + (p.marca || "") + " " + (costos[p.id]?.sku || "")).toLowerCase().includes(q)));
+    $("p-cuenta").textContent = vis.length === productos.length ? `${vis.length} productos` : `${vis.length} de ${productos.length} productos`;
+    $("lista").innerHTML = vis.length ? vis.map(([p, i]) => {
+      const c = costos[p.id] || {}, mg = margen(p.precio, c.costo), nf = fotosDe(p).length;
+      const extra = [c.sku ? "SKU " + esc(c.sku) : "", c.costo != null ? "Costo " + pesos(c.costo) : "", mg != null ? `Margen <span class="marg">${mg}%</span>` : ""].filter(Boolean).join(" · ");
+      return `
+      <article class="pc${p.activo ? "" : " off"}">
+        <button type="button" class="pc-img" data-edit="${p.id}" aria-label="Editar ${esc(p.nombre)}">
+          <img src="${esc(p.foto_url)}" alt="" loading="lazy">
+          <span class="pc-tag"><span class="t-cat">#${i + 1}</span>${p.activo ? "" : '<span class="t-off">Oculto</span>'}${nf > 1 ? `<span>${nf} fotos</span>` : ""}</span>
+        </button>
+        <div class="pc-body">
+          <b>${esc(p.nombre)}</b>
+          <small>${esc(CATS[p.categoria] || p.categoria)}${p.marca ? " · " + esc(p.marca) : ""}</small>
+          <div class="pc-precio">${p.precio != null ? `<strong>${pesos(p.precio)}</strong>` : '<strong class="nd">Precio a confirmar</strong>'}<span class="vis${p.activo ? "" : " no"}">${p.activo ? "Visible" : "Oculto"}</span></div>
+          ${semaforo(p)}
+          ${stockTotal(p.talles) === null ? "" : `<small>${esc(stockTxt(p.talles))}</small>`}
+          ${extra ? `<small>${extra}</small>` : ""}
         </div>
-      </div>`).join("") : '<p class="empty">No hay productos todavía. Tocá “+ Nuevo producto”.</p>';
+        <div class="pc-acts">
+          <button class="btn btn-ghost" data-edit="${p.id}">${IC.edit}Editar</button>
+          <button class="ib" data-toggle="${p.id}" title="${p.activo ? "Ocultar de la web" : "Mostrar en la web"}" aria-label="${p.activo ? "Ocultar" : "Mostrar"} ${esc(p.nombre)}">${p.activo ? IC.ver : IC.nover}</button>
+          <button class="ib rm" data-del="${p.id}" title="Borrar" aria-label="Borrar ${esc(p.nombre)}">${IC.borrar}</button>
+          <div class="pc-orden" role="group" aria-label="Orden de ${esc(p.nombre)}">
+            <span>Orden</span>
+            <button type="button" class="ib" data-mv="primero" data-id="${p.id}" title="Poner primero" aria-label="Poner primero" ${i === 0 ? "disabled" : ""}>⇈</button>
+            <button type="button" class="ib" data-mv="sube" data-id="${p.id}" title="Subir uno" aria-label="Subir uno" ${i === 0 ? "disabled" : ""}>↑</button>
+            <button type="button" class="ib" data-mv="baja" data-id="${p.id}" title="Bajar uno" aria-label="Bajar uno" ${i === ult ? "disabled" : ""}>↓</button>
+            <button type="button" class="ib" data-mv="ultimo" data-id="${p.id}" title="Poner último" aria-label="Poner último" ${i === ult ? "disabled" : ""}>⇊</button>
+          </div>
+        </div>
+      </article>`;
+    }).join("") : `<p class="empty" style="grid-column:1/-1">${productos.length ? "No hay productos con estos filtros." : "No hay productos todavía. Tocá “+ Nuevo producto”."}</p>`;
   }
+  ["p-cats", "p-est", "p-stats"].forEach((id) => $(id).addEventListener("click", (e) => {
+    const b = e.target.closest("[data-cat],[data-est]");
+    if (!b) return;
+    if (b.dataset.cat) fCat = b.dataset.cat;
+    if (b.dataset.est) fEst = b.dataset.est;
+    dibujar();
+  }));
   $("buscar").addEventListener("input", dibujar);
 
   // Cambiar el orden: reordena la lista y guarda orden = posición solo en los que cambiaron
@@ -1016,6 +1190,9 @@
   function dibujarPedidos() {
     const vis = pedidos.filter(pasaFiltro);
     $("ped-total").textContent = `(${pedidos.length})`;
+    const n = (e) => pedidos.filter((x) => x.estado === e).length;
+    $("ped-stats").innerHTML = [["nuevo", "Nuevos", n("nuevo"), "gold"], ["pendiente_pago", "Esperando pago", n("pendiente_pago"), "warn"], ["pagado", "Pagados (a entregar)", n("pagado"), "good"], ["enviado", "Enviados", n("enviado"), ""]]
+      .map(([k, t, v, c]) => `<button type="button" class="stat" data-ps="${k}" aria-pressed="${pedFiltro === k}"><small>${t}</small><b class="${v ? c : ""}">${v}</b></button>`).join("");
     $("ped-lista").innerHTML = vis.length ? vis.map((x) => `
       <article class="ped ${x.estado === "nuevo" ? "nuevo" : ""}">
         <div class="ped-top">
@@ -1042,6 +1219,13 @@
     dibujarPedidos();
   });
   $("ped-recargar").addEventListener("click", () => cargarPedidos());
+  $("ped-stats").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-ps]");
+    if (!b) return;
+    pedFiltro = b.dataset.ps;
+    $("ped-filtro").querySelectorAll("[data-f]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.f === pedFiltro));
+    dibujarPedidos();
+  });
   $("ped-lista").addEventListener("change", async (e) => {
     const sel = e.target.closest("[data-estado]");
     if (!sel) return;
