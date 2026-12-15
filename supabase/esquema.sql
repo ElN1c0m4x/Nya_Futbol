@@ -365,3 +365,41 @@ begin
 end $$;
 revoke all on function public.pedido_cambiar_estado(uuid, text) from public, anon;
 grant execute on function public.pedido_cambiar_estado(uuid, text) to authenticated;
+
+-- 13) Carga rápida de stock desde el panel
+--     Recibe el stock NUEVO por talle (ej. {"S":3,"M":5}), calcula la diferencia con el actual,
+--     actualiza productos.talles y registra un movimiento por cada talle que cambió.
+create or replace function public.stock_ajustar(p_producto uuid, p_talles jsonb, p_tipo text, p_nota text default '')
+returns jsonb
+language plpgsql security definer set search_path = public
+as $$
+declare
+  prod public.productos;
+  t text;
+  nuevo integer;
+  actual integer;
+  hechos jsonb := '[]'::jsonb;
+begin
+  if not public.es_admin() then raise exception 'Sin permiso'; end if;
+  if p_tipo not in ('entrada', 'ajuste', 'perdida', 'regalo') then raise exception 'Motivo inválido'; end if;
+  if jsonb_typeof(p_talles) <> 'object' then raise exception 'Datos inválidos'; end if;
+  select * into prod from public.productos where id = p_producto for update;
+  if not found then raise exception 'No existe el producto'; end if;
+
+  for t in select jsonb_object_keys(p_talles) loop
+    if char_length(t) > 10 then raise exception 'Talle inválido'; end if;
+    nuevo := (p_talles->>t)::int;
+    if nuevo is null or nuevo < 0 or nuevo > 9999 then raise exception 'Cantidad inválida para %', t; end if;
+    actual := coalesce((prod.talles->>t)::int, 0);
+    prod.talles := jsonb_set(coalesce(prod.talles, '{}'::jsonb), array[t], to_jsonb(nuevo));
+    if nuevo <> actual then
+      insert into public.movimientos (producto_id, talle, cantidad, stock_despues, tipo, nota)
+        values (prod.id, t, nuevo - actual, nuevo, p_tipo, left(coalesce(p_nota, ''), 200));
+      hechos := hechos || jsonb_build_object('talle', t, 'q', nuevo - actual);
+    end if;
+  end loop;
+  update public.productos set talles = prod.talles where id = prod.id;
+  return jsonb_build_object('movidos', hechos, 'talles', prod.talles);
+end $$;
+revoke all on function public.stock_ajustar(uuid, jsonb, text, text) from public, anon;
+grant execute on function public.stock_ajustar(uuid, jsonb, text, text) to authenticated;
