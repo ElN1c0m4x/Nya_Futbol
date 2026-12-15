@@ -1766,12 +1766,12 @@
   const MEDIOS = { efectivo: "Efectivo", transferencia: "Transferencia", mercadopago: "Mercado Pago", tarjeta: "Tarjeta", otro: "Otro / a coordinar" };
   let gastos = [], cjPer = "mes", editGasto = null;
   const fechaDia = (k) => k.slice(8, 10) + "/" + k.slice(5, 7) + "/" + k.slice(0, 4);
-  async function cargarCaja() {
+  async function cargarCaja(aviso) {
     msg("cj-msg", "Cargando…");
     const [g] = await Promise.all([sb.from("gastos").select("*").order("fecha", { ascending: false }).order("creado", { ascending: false }).limit(5000), cargarVentasSilencioso()]);
     if (g.error) return msg("cj-msg", "No se pudieron cargar los gastos: " + g.error.message, "err");
     gastos = g.data;
-    msg("cj-msg", "");
+    msg("cj-msg", aviso ? aviso[0] : "", aviso ? aviso[1] : "");
     dibujarCaja();
   }
   async function cargarVentasSilencioso() {
@@ -1846,8 +1846,7 @@
       if (!confirm(`¿Borrar el gasto “${g.concepto}” de ${pesos(g.monto)}? No se puede deshacer.`)) return;
       const { error } = await sb.from("gastos").delete().eq("id", g.id);
       if (error) return msg("cj-msg", error.message, "err");
-      msg("cj-msg", "Gasto borrado.", "ok");
-      cargarCaja();
+      cargarCaja(["Gasto borrado.", "ok"]);
     }
   });
   $("form-gasto").addEventListener("submit", async (e) => {
@@ -1861,8 +1860,7 @@
     $("g-guardar").disabled = false;
     if (error) return msg("g-msg", "No se pudo guardar: " + error.message, "err");
     $("dlg-gasto").close();
-    msg("cj-msg", editGasto ? "Gasto actualizado." : "Gasto guardado.", "ok");
-    cargarCaja();
+    cargarCaja([editGasto ? "Gasto actualizado." : "Gasto guardado.", "ok"]);
   });
   $("cj-csv").addEventListener("click", () => {
     const [ini, fin] = rangoCaja();
