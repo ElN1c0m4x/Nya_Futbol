@@ -16,7 +16,7 @@
 <style>
   :root{
     --bg:#0b0b0c; --surface:#141416; --surface-2:#1c1c1f; --line:#2a2a2e;
-    --text:#f4f1ea; --muted:#a19d95; --gold:#d4a64a; --red:#d6322f; --wa:#25d366; --wa-dark:#1da851;
+    --text:#f4f1ea; --muted:#a19d95; --gold:#d4a64a; --red:#d6322f; --wa:#25d366; --wa-dark:#1da851; --ok:#4fd68a;
     --radius:14px; --pad:20px;
     --display:"Anton", Impact, "Arial Narrow", sans-serif;
     --body:"Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -346,6 +346,19 @@
   .pm-talles button[aria-checked="true"]{background:var(--gold);border-color:var(--gold);color:#1a1408}
   .pm-err{color:#ff8a80;font-size:.85rem}
   .pm-stock{color:var(--gold);font-size:.85rem;font-weight:600}
+  .verde{color:var(--ok)}
+  .precio-tr{display:block;font-size:.78rem;font-weight:700;color:var(--ok)}
+  #pm-price{font-size:1.7rem;font-weight:800;letter-spacing:-.01em}
+  #pm-price .falta{font-size:.85rem}
+  .pm-promos{display:grid;gap:4px;font-size:.88rem;color:var(--muted);margin-top:-4px}
+  .pm-promos b{color:var(--text)}
+  .pm-promos .precio-tr{font-size:1.05rem}
+  .cart-sum{display:grid;gap:4px;font-size:.85rem;color:var(--muted)}
+  .cart-sum .r{display:flex;justify-content:space-between;gap:8px}
+  .cart-envio{font-size:.8rem;color:var(--muted);display:grid;gap:6px}
+  .cart-envio .barra{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+  .cart-envio .barra i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .3s}
+  .cart-envio.listo{color:var(--ok);font-weight:700}
   .qty button:disabled{opacity:.3;cursor:default}
   .pm-qty{display:flex;align-items:center;justify-content:space-between}
   .qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px}
@@ -867,6 +880,7 @@
       <h3 id="pm-name"></h3>
       <p class="meta" id="pm-meta"></p>
       <p class="price" id="pm-price"></p>
+      <div class="pm-promos" id="pm-promos" hidden></div>
       <p class="pm-lbl">Elegí tu talle</p>
       <div class="pm-talles" id="pm-talles" role="radiogroup" aria-label="Talle"></div>
       <p class="pm-err" id="pm-err" hidden>Elegí un talle para agregarla al carrito.</p>
@@ -915,6 +929,8 @@
       </div>
       <div class="pay-box" id="pay-box"></div>
     </div>
+    <div class="cart-envio" id="cart-envio" hidden></div>
+    <div class="cart-sum" id="cart-sum" hidden></div>
     <p class="cart-total"><span>Total</span><b id="cart-total"></b></p>
     <a class="btn btn-gold" id="cart-send" href="#" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a>
     <button type="button" class="linkbtn" id="cart-clear">Vaciar carrito</button>
@@ -1129,7 +1145,13 @@
     .forEach((c) => CATS.splice(CATS.length - 1, 0, [c, c]));
   const TALLES = ["S", "M", "L", "XL", "8–16"];
   const fmtLikes = (n) => n >= 10000 ? (n / 1000).toLocaleString("es-AR", { maximumFractionDigits: 1 }) + " mil" : n.toLocaleString("es-AR");
-  const fmtPrecio = (n) => "$ " + n.toLocaleString("es-AR");
+  const fmtPrecio = (n) => "$ " + n.toLocaleString("es-AR", { maximumFractionDigits: 2 });
+  // Promociones cargadas en el panel (Datos de pago). Vacías o fuera de rango = no se muestran.
+  const ajNum = (k, min, max) => { const n = Number(String(ajustes[k] || "").replace(",", ".")); return Number.isFinite(n) && n >= min && n <= max ? n : 0; };
+  const descTransf = () => ajNum("desc_transf", 1, 50);
+  const cuotasSI = () => ajustes.mp_activo === "1" ? Math.round(ajNum("cuotas_sin_interes", 2, 24)) : 0;
+  const envioGratis = () => ajNum("envio_gratis_desde", 1, 1e8);
+  const conDesc = (n) => Math.round(n * (100 - descTransf()) / 100);
   const norm = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const enCat = (p, c) => c === "todos" || p.cat === c || (c === "retro" && p.retro);
   const conStock = (p) => p.stock && Object.keys(p.stock).length ? p.stock : null;
@@ -1152,7 +1174,7 @@
         <span class="marca">${esc(p.marca || "Varias marcas")}</span>
         <h3>${esc(p.nombre)}</h3>
         <p class="meta">${esc(p.detalle)} · ${tallesTxt(p)}</p>
-        <p class="price">${typeof p.precio === "number" ? fmtPrecio(p.precio) : '<span class="falta">Precio a confirmar</span>'}</p>
+        <p class="price">${typeof p.precio === "number" ? fmtPrecio(p.precio) + (descTransf() ? `<span class="precio-tr">${fmtPrecio(conDesc(p.precio))} con transferencia</span>` : "") : '<span class="falta">Precio a confirmar</span>'}</p>
         <div class="card-acts"><a class="btn btn-gold" href="${waLink("Hola, vi la web y quería consultar por " + p.nombre)}" target="_blank" rel="noopener">Consultar</a><button type="button" class="btn btn-ghost add" data-open="${i}" aria-label="Agregar ${esc(p.nombre)} al carrito"><svg class="ico"><use href="#i-cart"/></svg></button></div>
         ${p.ig ? `<a class="ig" href="https://www.instagram.com/nya_futbol/p/${esc(p.ig)}/" target="_blank" rel="noopener">Ver en Instagram</a>` : ""}
       </div>
@@ -1371,6 +1393,14 @@
     $("pm-name").textContent = p.nombre;
     $("pm-meta").textContent = p.detalle;
     $("pm-price").innerHTML = typeof p.precio === "number" ? fmtPrecio(p.precio) : '<span class="falta">Precio a confirmar</span>';
+    const promos = [];
+    if (typeof p.precio === "number") {
+      if (descTransf()) promos.push(`<span class="precio-tr">${fmtPrecio(conDesc(p.precio))} con transferencia</span><span><span class="verde">${descTransf()}% de descuento</span> pagando con transferencia</span>`);
+      if (cuotasSI()) promos.push(`<span><b>${cuotasSI()} cuotas sin interés</b> de ${fmtPrecio(Math.ceil(p.precio / cuotasSI() * 100) / 100)} con Mercado Pago</span>`);
+    }
+    if (envioGratis()) promos.push(`<span><span class="verde">Envío gratis</span> superando los ${fmtPrecio(envioGratis())}</span>`);
+    $("pm-promos").innerHTML = promos.join("");
+    $("pm-promos").hidden = !promos.length;
     const st = conStock(p), base = p.linea === "nino" ? TALLES_NI : TALLES_AD;
     const lista = st ? [...base.filter((t) => t in st), ...Object.keys(st).filter((t) => !base.includes(t))] : base;
     $("pm-talles").innerHTML = lista.map((t) => {
@@ -1451,8 +1481,22 @@
     $("cart-foot").hidden = !cart.length;
     $("cart-empty").hidden = !!cart.length;
     const conTodo = cart.length && cart.every((x) => typeof byPost(x.post).precio === "number");
-    $("cart-total").innerHTML = conTodo ? fmtPrecio(cart.reduce((a, x) => a + byPost(x.post).precio * x.q, 0)) : '<span class="falta">A confirmar</span>';
     const transf = pagoSel() === "transferencia";
+    const sub = conTodo ? cart.reduce((a, x) => a + byPost(x.post).precio * x.q, 0) : 0;
+    const d = conTodo && descTransf() ? sub - conDesc(sub) : 0;
+    $("cart-total").innerHTML = conTodo ? fmtPrecio(transf ? sub - d : sub) : '<span class="falta">A confirmar</span>';
+    $("cart-sum").hidden = !d;
+    $("cart-sum").innerHTML = !d ? "" : `<div class="r"><span>Subtotal</span><span>${fmtPrecio(sub)}</span></div>` + (transf
+      ? `<div class="r verde"><span>Descuento transferencia (${descTransf()}%)</span><span>− ${fmtPrecio(d)}</span></div>`
+      : `<div class="r verde"><span>Pagando con transferencia</span><span>${fmtPrecio(sub - d)}</span></div>`);
+    const eg = envioGratis();
+    $("cart-envio").hidden = !(eg && conTodo);
+    if (eg && conTodo) {
+      const falta = eg - sub;
+      $("cart-envio").className = "cart-envio" + (falta <= 0 ? " listo" : "");
+      $("cart-envio").innerHTML = (falta <= 0 ? "¡Genial! Tenés envío gratis" : `Te faltan ${fmtPrecio(falta)} para tener envío gratis`) +
+        `<div class="barra" aria-hidden="true"><i style="width:${Math.min(100, Math.round(sub / eg * 100))}%"></i></div>`;
+    }
     drawPay(transf);
     const mp = pagoSel() === "mercadopago";
     $("cart-send").textContent = mp ? "Pagar con Mercado Pago" : "Enviar pedido por WhatsApp";
@@ -1467,6 +1511,8 @@
       (nombre ? "\nNombre: " + nombre : "") +
       "\nEntrega: " + (entregaSel() === "envio" ? "Envío" : "Retiro en el local") +
       "\nForma de pago: " + (pagoSel() === "transferencia" ? "Transferencia bancaria" : "Otro medio (a coordinar)") +
+      (pagoSel() === "transferencia" && descTransf() && cart.every((x) => typeof byPost(x.post).precio === "number")
+        ? `\nTotal con transferencia (${descTransf()}% off): ${fmtPrecio(conDesc(cart.reduce((a, x) => a + byPost(x.post).precio * x.q, 0)))}` : "") +
       "\n¿Me pasás el precio final" + (entregaSel() === "envio" ? " y el envío" : "") + "?";
   }
   // Al enviar: guarda el pedido en la base (la web solo puede agregar) y lo identifica con un código
@@ -1481,7 +1527,7 @@
     const fila = {
       codigo, nombre: $("cart-nombre").value.trim().slice(0, 80), entrega: entregaSel(), pago: ["transferencia", "mercadopago"].includes(pagoSel()) ? pagoSel() : "otro",
       items: cart.slice(0, 30).map((x) => { const p = byPost(x.post); return { id: String(p.post), nombre: p.nombre, talle: x.talle, q: x.q, precio: typeof p.precio === "number" ? p.precio : null }; }),
-      total: conTodo ? cart.reduce((a, x) => a + byPost(x.post).precio * x.q, 0) : null,
+      total: conTodo ? (pagoSel() === "transferencia" ? conDesc : (n) => n)(cart.reduce((a, x) => a + byPost(x.post).precio * x.q, 0)) : null,
     };
     // keepalive: se completa aunque se abra WhatsApp enseguida
     return fetch(cfg.supabaseUrl + "/rest/v1/pedidos", { method: "POST", keepalive: true,

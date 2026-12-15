@@ -661,7 +661,7 @@
 
 <dialog id="dlg-pago" aria-labelledby="pago-t">
   <form id="form-pago">
-    <div class="dlg-head"><h2 id="pago-t">Datos para transferencia</h2><button type="button" class="x" data-cerrar aria-label="Cerrar">&times;</button></div>
+    <div class="dlg-head"><h2 id="pago-t">Pagos y promociones</h2><button type="button" class="x" data-cerrar aria-label="Cerrar">&times;</button></div>
     <div class="dlg-body">
       <p class="hint" style="margin:0 0 14px">Se muestran en el carrito cuando el cliente elige “Transferencia bancaria”. Lo que dejes vacío aparece como “A confirmar”.</p>
       <div class="field"><label for="p-alias">Alias</label><input id="p-alias" data-clave="pago_alias" maxlength="60" placeholder="nya.futbol.mp"></div>
@@ -670,6 +670,15 @@
         <div class="field"><label for="p-titular">Titular</label><input id="p-titular" data-clave="pago_titular" maxlength="80"></div>
         <div class="field"><label for="p-banco">Banco o billetera</label><input id="p-banco" data-clave="pago_banco" maxlength="60" placeholder="Mercado Pago, Galicia…"></div>
       </div>
+      <div class="field" style="margin-top:8px;padding-top:14px;border-top:1px solid var(--line)">
+        <p class="hint" style="margin:0 0 10px"><b>Promociones</b> que se ven en las fichas y en el carrito. Dejá vacío lo que no ofrezcas.</p>
+      </div>
+      <div class="row">
+        <div class="field"><label for="p-desc">Descuento por transferencia (%)</label><input id="p-desc" data-clave="desc_transf" type="number" min="1" max="50" step="1" inputmode="numeric" placeholder="Ej: 10"></div>
+        <div class="field"><label for="p-envio">Envío gratis desde ($)</label><input id="p-envio" data-clave="envio_gratis_desde" type="number" min="1" max="100000000" step="1" inputmode="numeric" placeholder="Ej: 150000"></div>
+      </div>
+      <div class="field"><label for="p-cuotas">Cuotas sin interés con Mercado Pago</label><input id="p-cuotas" data-clave="cuotas_sin_interes" type="number" min="2" max="24" step="1" inputmode="numeric" placeholder="Ej: 3">
+        <p class="hint">Solo se muestra con Mercado Pago activado. Antes configurá esas cuotas sin interés en tu cuenta de Mercado Pago (el costo lo pagás vos).</p></div>
       <div class="field" style="margin-top:8px;padding-top:14px;border-top:1px solid var(--line)">
         <label class="check"><input type="checkbox" id="p-mp" data-clave="mp_activo"> Cobrar con Mercado Pago en el carrito</label>
         <p class="hint">Activalo solo después de seguir los pasos de <b>supabase/MERCADOPAGO.md</b> (cargar tus credenciales en Supabase). Si no está configurado, el cliente ve un aviso y puede pagar por transferencia.</p>
