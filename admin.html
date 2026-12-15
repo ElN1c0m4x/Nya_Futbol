@@ -435,7 +435,7 @@
         <div><b>${esc(p.nombre)}${p.activo ? "" : '<span class="pill">Oculto</span>'}</b>
           <small>${esc(p.marca || "Sin marca")} · ${esc(CATS[p.categoria] || p.categoria)} · ${fotosDe(p).length} foto${fotosDe(p).length === 1 ? "" : "s"}${costos[p.id]?.sku ? " · " + esc(costos[p.id].sku) : ""}<br>
             ${p.precio != null ? "Venta " + pesos(p.precio) : "Precio a confirmar"}${costos[p.id]?.costo != null ? " · Costo " + pesos(costos[p.id].costo) : ""}${margen(p.precio, costos[p.id]?.costo) != null ? ` · Margen <span class="marg">${margen(p.precio, costos[p.id].costo)}%</span>` : ""}<br>
-            ${esc(stockTxt(p.talles))}</small>
+            ${stockTotal(p.talles) === null ? "" : esc(stockTxt(p.talles))}</small>
           ${semaforo(p)}</div>
         <div class="acts">
           <button class="btn btn-ghost" data-edit="${p.id}">Editar</button>
