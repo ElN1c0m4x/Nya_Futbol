@@ -37,17 +37,16 @@ Supabase → proyecto **nya-futbol** → **Edge Functions** → **Secrets** → 
 3. Evento: **Pagos**. Guardá.
 4. Copiá la **clave secreta** que muestra y cargala en Supabase como `MP_WEBHOOK_SECRET` (paso 2).
 
-## Paso 4: Las funciones en Supabase
+## Paso 4: Las funciones en Supabase (ya hecho)
 
-Están en `supabase/functions/mp-crear-pago` y `supabase/functions/mp-webhook`. Si todavía no figuran en **Edge Functions**, se suben así (con la CLI de Supabase):
+`mp-crear-pago` y `mp-webhook` ya están subidas en Supabase → **Edge Functions**, con **Verify JWT apagado**. Tiene que estar apagado porque la web y Mercado Pago no mandan sesión de usuario; cada función hace sus propios controles (firma, precios de la base, estado del pedido). Sin los secretos del paso 2 responden "no configurado" y no hacen nada.
+
+Si algún día cambia el código (`supabase/functions/...`), se vuelven a subir desde el mismo editor de Supabase o con la CLI:
 
 ```
-npx supabase login
 npx supabase functions deploy mp-crear-pago --no-verify-jwt --project-ref yjrppaeoyirdtafilcdw
 npx supabase functions deploy mp-webhook --no-verify-jwt --project-ref yjrppaeoyirdtafilcdw
 ```
-
-`--no-verify-jwt` es necesario: la web y Mercado Pago no mandan sesión de usuario. Cada función hace sus propios controles (firma, precios de la base, estado del pedido).
 
 ## Paso 5: Activarlo
 
