@@ -1459,6 +1459,7 @@
       headers: { apikey: cfg.supabaseAnonKey, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(fila) }).catch(() => {});
   }
   $("cart-send").addEventListener("click", (e) => {
+    if (!cart.length) { e.preventDefault(); return; }
     const n = $("cart-nombre");
     if (n.value.trim().length < 2) {
       e.preventDefault();
