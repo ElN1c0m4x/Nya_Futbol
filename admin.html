@@ -47,6 +47,10 @@
   .item img{width:64px;height:80px;object-fit:cover;border-radius:8px;background:var(--surface-2)}
   .item b{display:block;line-height:1.25}
   .item small{color:var(--muted);font-size:.8rem}
+  .sem{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:.78rem;font-weight:700}
+  .sem::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+  .sem.ok{color:#3ecf8e}.sem.bajo{color:#f2c14e}.sem.cero{color:#ff6b6b}.sem.nd{color:var(--muted)}
+  .marg{font-weight:700;color:var(--text)}
   .item.off{opacity:.5}
   .item .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
   .item .btn{min-height:38px;padding:.4em .9em;font-size:.82rem}
@@ -222,7 +226,7 @@
       <div class="field"><label for="f-detalle">Detalle</label><textarea id="f-detalle" maxlength="300" placeholder="Termosellados · Calidad nacional"></textarea></div>
       <div class="row">
         <div class="field"><label for="f-marca">Marca</label><select id="f-marca"></select><input id="f-marca-otra" class="otra" maxlength="40" placeholder="Escribí la marca" aria-label="Otra marca" hidden></div>
-        <div class="field"><label for="f-precio">Precio ($)</label><input id="f-precio" type="number" min="0" step="1" inputmode="numeric" placeholder="Vacío = a confirmar"></div>
+        <div class="field"><label for="f-precio">Precio de venta ($)</label><input id="f-precio" type="number" min="0" step="1" inputmode="numeric" placeholder="Vacío = a confirmar"></div>
       </div>
       <div class="row">
         <div class="field"><label for="f-cat">Categoría</label><select id="f-cat"></select><input id="f-cat-otra" class="otra" maxlength="40" placeholder="Escribí la categoría" aria-label="Otra categoría" hidden></div>
@@ -233,6 +237,11 @@
         <div class="stock" id="f-stock"></div>
         <p class="hint">Dejá vacío si no querés mostrar stock. En 0 el talle aparece tachado.</p>
       </div>
+      <div class="row">
+        <div class="field"><label for="f-costo">Costo ($) <small style="text-transform:none;font-weight:500">· no se ve en la web</small></label><input id="f-costo" type="number" min="0" step="1" inputmode="numeric" placeholder="Lo que te sale a vos"><small class="hint" id="f-margen"></small></div>
+        <div class="field"><label for="f-sku">Código / SKU</label><input id="f-sku" maxlength="40" placeholder="Opcional, ej. BOC-AZ-24"></div>
+      </div>
+      <div class="field"><label for="f-min">Avisarme cuando queden (unidades en total)</label><input id="f-min" type="number" min="0" step="1" inputmode="numeric" value="2" style="max-width:160px"></div>
       <div class="field"><label for="f-tag">Etiqueta</label><input id="f-tag" maxlength="30" placeholder="Nuevo, Más pedido…"></div>
       <div class="field"><label for="f-ig">Publicación de Instagram (opcional)</label><input id="f-ig" placeholder="Pegá el link del posteo"></div>
       <div id="f-extras"></div>
@@ -392,12 +401,27 @@
     const { data, error } = await sb.from("productos").select("*").order("orden").order("creado", { ascending: false });
     if (error) return msg("panel-msg", "No se pudieron cargar los productos: " + error.message, "err");
     productos = data;
+    const c = await sb.from("productos_costos").select("*");
+    costos = Object.fromEntries((c.data || []).map((x) => [x.producto_id, x]));
     msg("panel-msg", "");
     dibujar();
   }
   function stockTxt(t) {
     const k = Object.keys(t || {});
     return k.length ? k.map((x) => x + ":" + t[x]).join(" · ") : "Stock a confirmar";
+  }
+  // ---- Gestión: costo, margen y semáforo de stock ----
+  let costos = {};
+  const pesos = (n) => "$ " + Math.round(n).toLocaleString("es-AR");
+  const stockTotal = (t) => { const v = Object.values(t || {}); return v.length ? v.reduce((a, b) => a + (Number(b) || 0), 0) : null; };
+  const margen = (precio, costo) => (precio > 0 && costo != null ? Math.round(((precio - costo) / precio) * 100) : null);
+  function semaforo(p) {
+    const tot = stockTotal(p.talles), min = costos[p.id]?.stock_minimo ?? 2;
+    if (tot === null) return '<span class="sem nd">Stock sin cargar</span>';
+    if (tot === 0) return '<span class="sem cero">Agotado</span>';
+    const cero = Object.entries(p.talles).filter(([, n]) => !Number(n)).map(([t]) => t);
+    const falta = cero.length ? ` · sin ${esc(cero.join(", "))}` : "";
+    return tot <= min ? `<span class="sem bajo">Stock bajo: ${tot} u.${falta}</span>` : `<span class="sem ok">${tot} u. en stock${falta}</span>`;
   }
   function dibujar() {
     const q = $("buscar").value.trim().toLowerCase();
@@ -409,7 +433,10 @@
         ${posHtml(i, ult, p.id, p.nombre)}
         <img src="${esc(p.foto_url)}" alt="" loading="lazy">
         <div><b>${esc(p.nombre)}${p.activo ? "" : '<span class="pill">Oculto</span>'}</b>
-          <small>${esc(p.marca || "Sin marca")} · ${esc(CATS[p.categoria] || p.categoria)} · ${p.precio != null ? "$ " + p.precio.toLocaleString("es-AR") : "Precio a confirmar"} · ${fotosDe(p).length} foto${fotosDe(p).length === 1 ? "" : "s"}<br>${esc(stockTxt(p.talles))}</small></div>
+          <small>${esc(p.marca || "Sin marca")} · ${esc(CATS[p.categoria] || p.categoria)} · ${fotosDe(p).length} foto${fotosDe(p).length === 1 ? "" : "s"}${costos[p.id]?.sku ? " · " + esc(costos[p.id].sku) : ""}<br>
+            ${p.precio != null ? "Venta " + pesos(p.precio) : "Precio a confirmar"}${costos[p.id]?.costo != null ? " · Costo " + pesos(costos[p.id].costo) : ""}${margen(p.precio, costos[p.id]?.costo) != null ? ` · Margen <span class="marg">${margen(p.precio, costos[p.id].costo)}%</span>` : ""}<br>
+            ${esc(stockTxt(p.talles))}</small>
+          ${semaforo(p)}</div>
         <div class="acts">
           <button class="btn btn-ghost" data-edit="${p.id}">Editar</button>
           <button class="btn btn-ghost" data-toggle="${p.id}">${p.activo ? "Ocultar" : "Mostrar"}</button>
@@ -537,6 +564,10 @@
     $("f-detalle").value = p?.detalle || "";
     opciones("f-marca", listaMarcas(), p?.marca || "", "Sin marca");
     $("f-precio").value = p?.precio ?? "";
+    $("f-costo").value = p ? costos[p.id]?.costo ?? "" : "";
+    $("f-sku").value = p ? costos[p.id]?.sku ?? "" : "";
+    $("f-min").value = p ? costos[p.id]?.stock_minimo ?? 2 : 2;
+    verMargen();
     opciones("f-cat", listaCats(), p?.categoria || "arg");
     $("f-linea").value = p?.linea || "adulto";
     $("f-tag").value = p?.etiqueta || "";
@@ -549,6 +580,14 @@
     $("dlg").showModal();
   }
   $("nuevo").addEventListener("click", () => abrir(null));
+  function verMargen() {
+    const pr = parseInt($("f-precio").value, 10), co = parseInt($("f-costo").value, 10);
+    const m = margen(pr, isNaN(co) ? null : co);
+    $("f-margen").textContent = m == null ? "" : `Ganás ${pesos(pr - co)} por unidad (${m}% del precio)`;
+    $("f-margen").style.color = m != null && m < 0 ? "#ff6b6b" : "";
+  }
+  $("f-precio").addEventListener("input", verMargen);
+  $("f-costo").addEventListener("input", verMargen);
   $("f-linea").addEventListener("change", (e) => dibujarStock(e.target.value, null));
   document.querySelectorAll("[data-cerrar]").forEach((b) => b.addEventListener("click", () => b.closest("dialog").close()));
 
@@ -612,9 +651,15 @@
       // Los nuevos aparecen primeros en la web
       if (!editando) datos.orden = productos.length ? Math.min(...productos.map((p) => p.orden)) - 1 : 0;
       const r = editando
-        ? await sb.from("productos").update(datos).eq("id", editando.id)
-        : await sb.from("productos").insert(datos);
+        ? await sb.from("productos").update(datos).eq("id", editando.id).select("id").single()
+        : await sb.from("productos").insert(datos).select("id").single();
       if (r.error) throw r.error;
+      const costo = $("f-costo").value === "" ? null : Math.max(0, parseInt($("f-costo").value, 10) || 0);
+      const rc = await sb.from("productos_costos").upsert({
+        producto_id: r.data.id, costo, sku: $("f-sku").value.trim() || null,
+        stock_minimo: Math.max(0, parseInt($("f-min").value, 10) || 0), actualizado: new Date().toISOString(),
+      }, { onConflict: "producto_id" });
+      if (rc.error) throw new Error("El producto se guardó, pero no el costo: " + rc.error.message);
       if (quitadas.length) await sb.storage.from("fotos").remove(quitadas);
       $("dlg").close();
       msg("panel-msg", "Guardado. Ya se ve en la web.", "ok");
