@@ -267,3 +267,101 @@ create policy "admin edita pedidos" on public.pedidos for update to authenticate
 drop policy if exists "admin borra pedidos" on public.pedidos;
 create policy "admin borra pedidos" on public.pedidos for delete to authenticated using (public.es_admin());
 create index if not exists pedidos_creado on public.pedidos (creado desc);
+
+-- 12) Movimientos de stock + descuento automático al pagar un pedido
+--     El stock por talle sigue viviendo en productos.talles (lo que lee la web).
+--     Cada cambio queda en movimientos, que NO se editan ni se borran desde el panel.
+create table if not exists public.movimientos (
+  id bigint generated always as identity primary key,
+  creado timestamptz not null default now(),
+  producto_id uuid not null references public.productos (id) on delete cascade,
+  talle text not null,
+  cantidad integer not null check (cantidad <> 0),         -- + entra, - sale
+  stock_despues integer not null,
+  tipo text not null check (tipo in ('venta', 'devolucion', 'entrada', 'ajuste', 'perdida', 'regalo')),
+  pedido_id uuid references public.pedidos (id) on delete set null,
+  usuario uuid default auth.uid(),
+  nota text not null default ''
+);
+alter table public.movimientos enable row level security;
+revoke all on public.movimientos from anon;
+grant select on public.movimientos to authenticated;            -- escribir solo por las funciones de abajo
+drop policy if exists "admin ve movimientos" on public.movimientos;
+create policy "admin ve movimientos" on public.movimientos for select to authenticated using (public.es_admin());
+create index if not exists movimientos_producto on public.movimientos (producto_id, creado desc);
+create index if not exists movimientos_pedido on public.movimientos (pedido_id);
+
+alter table public.pedidos add column if not exists stock_descontado boolean not null default false;
+
+-- Cambia el estado de un pedido y mueve el stock en una sola operación.
+-- Pagado / Enviado / Entregado => descuenta (si no estaba descontado).
+-- Nuevo / Esperando pago / Cancelado => devuelve lo que se había descontado.
+-- Productos sin stock cargado para ese talle se saltean (se informan en "sin_stock").
+create or replace function public.pedido_cambiar_estado(p_id uuid, p_estado text)
+returns jsonb
+language plpgsql security definer set search_path = public
+as $$
+declare
+  ped public.pedidos;
+  it jsonb;
+  prod public.productos;
+  pid uuid;
+  talle text;
+  q integer;
+  actual integer;
+  descontar boolean := p_estado in ('pagado', 'enviado', 'entregado');
+  hechos jsonb := '[]'::jsonb;
+  saltados jsonb := '[]'::jsonb;
+  m record;
+begin
+  if not public.es_admin() then raise exception 'Sin permiso'; end if;
+  if p_estado not in ('nuevo', 'pendiente_pago', 'pagado', 'enviado', 'entregado', 'cancelado') then
+    raise exception 'Estado inválido';
+  end if;
+  select * into ped from public.pedidos where id = p_id for update;
+  if not found then raise exception 'No existe el pedido'; end if;
+
+  if descontar and not ped.stock_descontado then
+    for it in select * from jsonb_array_elements(ped.items) loop
+      talle := it->>'talle';
+      q := greatest(coalesce((it->>'q')::int, 0), 0);
+      if q = 0 or coalesce(it->>'id', '') !~ '^[0-9a-f-]{36}$' then
+        saltados := saltados || jsonb_build_object('nombre', it->>'nombre', 'talle', talle); continue;
+      end if;
+      pid := (it->>'id')::uuid;
+      select * into prod from public.productos where id = pid for update;
+      if not found or not (prod.talles ? talle) then
+        saltados := saltados || jsonb_build_object('nombre', it->>'nombre', 'talle', talle); continue;
+      end if;
+      actual := coalesce((prod.talles->>talle)::int, 0);
+      if actual < q then
+        raise exception 'No hay stock suficiente: % talle % (pedido %, quedan %)', prod.nombre, talle, q, actual;
+      end if;
+      update public.productos set talles = jsonb_set(talles, array[talle], to_jsonb(actual - q)) where id = pid;
+      insert into public.movimientos (producto_id, talle, cantidad, stock_despues, tipo, pedido_id, nota)
+        values (pid, talle, -q, actual - q, 'venta', ped.id, 'Pedido ' || ped.codigo);
+      hechos := hechos || jsonb_build_object('nombre', prod.nombre, 'talle', talle, 'q', -q);
+    end loop;
+    update public.pedidos set stock_descontado = true where id = ped.id;
+
+  elsif not descontar and ped.stock_descontado then
+    -- devuelve exactamente lo que se descontó para este pedido
+    for m in select producto_id, talle, sum(cantidad) as neto from public.movimientos
+             where pedido_id = ped.id group by producto_id, talle having sum(cantidad) <> 0 loop
+      select * into prod from public.productos where id = m.producto_id for update;
+      if not found then continue; end if;
+      actual := coalesce((prod.talles->>m.talle)::int, 0);
+      update public.productos set talles = jsonb_set(talles, array[m.talle], to_jsonb(actual - m.neto)) where id = m.producto_id;
+      insert into public.movimientos (producto_id, talle, cantidad, stock_despues, tipo, pedido_id, nota)
+        values (m.producto_id, m.talle, -m.neto, actual - m.neto, 'devolucion', ped.id,
+                'Pedido ' || ped.codigo || case when p_estado = 'cancelado' then ' cancelado' else ' vuelto a ' || p_estado end);
+      hechos := hechos || jsonb_build_object('nombre', prod.nombre, 'talle', m.talle, 'q', -m.neto);
+    end loop;
+    update public.pedidos set stock_descontado = false where id = ped.id;
+  end if;
+
+  update public.pedidos set estado = p_estado, actualizado = now() where id = ped.id;
+  return jsonb_build_object('movidos', hechos, 'sin_stock', saltados);
+end $$;
+revoke all on function public.pedido_cambiar_estado(uuid, text) from public, anon;
+grant execute on function public.pedido_cambiar_estado(uuid, text) to authenticated;
