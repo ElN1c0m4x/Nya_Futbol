@@ -366,8 +366,8 @@ end $$;
 revoke all on function public.pedido_cambiar_estado(uuid, text) from public, anon;
 grant execute on function public.pedido_cambiar_estado(uuid, text) to authenticated;
 
--- 13) Carga rápida de stock desde el panel
---     Recibe el stock NUEVO por talle (ej. {"S":3,"M":5}), calcula la diferencia con el actual,
+-- 13) Carga rápida de stock desde el panel (y desde Editar)
+--     Recibe el stock NUEVO por talle (ej. {"S":3,"M":5}; null quita el talle), calcula la diferencia con el actual,
 --     actualiza productos.talles y registra un movimiento por cada talle que cambió.
 create or replace function public.stock_ajustar(p_producto uuid, p_talles jsonb, p_tipo text, p_nota text default '')
 returns jsonb
@@ -388,6 +388,19 @@ begin
 
   for t in select jsonb_object_keys(p_talles) loop
     if char_length(t) > 10 then raise exception 'Talle inválido'; end if;
+    -- null = dejar de manejar ese talle: se quita y, si tenía unidades, queda registrado
+    if jsonb_typeof(p_talles->t) = 'null' then
+      if coalesce(prod.talles, '{}'::jsonb) ? t then
+        actual := coalesce((prod.talles->>t)::int, 0);
+        prod.talles := prod.talles - t;
+        if actual <> 0 then
+          insert into public.movimientos (producto_id, talle, cantidad, stock_despues, tipo, nota)
+            values (prod.id, t, -actual, 0, p_tipo, left(trim(coalesce(p_nota, '') || ' (talle quitado)'), 200));
+          hechos := hechos || jsonb_build_object('talle', t, 'q', -actual);
+        end if;
+      end if;
+      continue;
+    end if;
     nuevo := (p_talles->>t)::int;
     if nuevo is null or nuevo < 0 or nuevo > 9999 then raise exception 'Cantidad inválida para %', t; end if;
     actual := coalesce((prod.talles->>t)::int, 0);
