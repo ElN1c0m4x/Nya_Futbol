@@ -345,6 +345,8 @@
   .pm-talles button:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
   .pm-talles button[aria-checked="true"]{background:var(--gold);border-color:var(--gold);color:#1a1408}
   .pm-err{color:#ff8a80;font-size:.85rem}
+  .pm-stock{color:var(--gold);font-size:.85rem;font-weight:600}
+  .qty button:disabled{opacity:.3;cursor:default}
   .pm-qty{display:flex;align-items:center;justify-content:space-between}
   .qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px}
   .qty button{width:40px;height:40px;border:0;background:none;color:var(--text);font-size:1.2rem;cursor:pointer}
@@ -868,6 +870,7 @@
       <p class="pm-lbl">Elegí tu talle</p>
       <div class="pm-talles" id="pm-talles" role="radiogroup" aria-label="Talle"></div>
       <p class="pm-err" id="pm-err" hidden>Elegí un talle para agregarla al carrito.</p>
+      <p class="pm-stock" id="pm-stock" hidden></p>
       <div class="pm-qty"><span class="pm-lbl">Cantidad</span><div class="qty"><button type="button" id="pm-menos" aria-label="Restar">−</button><output id="pm-q">1</output><button type="button" id="pm-mas" aria-label="Sumar">+</button></div></div>
       <div class="pm-actions">
         <button type="button" class="btn btn-gold" id="pm-add"><svg class="ico"><use href="#i-cart"/></svg>Agregar al carrito</button>
@@ -1337,6 +1340,21 @@
   const TALLES_AD = ["S", "M", "L", "XL"], TALLES_NI = ["8", "10", "12", "14", "16"];
   const pm = $("pm");
   let pmP = null, pmT = null, pmQ = 1, pmFotos = [];
+  // Tope por talle: si el producto tiene stock cargado, no se puede pedir más de lo que hay
+  const maxTalle = (p, t) => { const s = conStock(p); return s ? Math.max(0, Number(s[t]) || 0) : 20; };
+  const enCarrito = (post, t) => (cart.find((x) => x.post === post && x.talle === t) || {}).q || 0;
+  function topeFicha() {
+    const libre = pmT ? maxTalle(pmP, pmT) - enCarrito(pmP.post, pmT) : 20;
+    pmQ = Math.max(1, Math.min(pmQ, libre));
+    $("pm-q").textContent = pmQ;
+    $("pm-mas").disabled = !!pmT && pmQ >= libre;
+    $("pm-add").disabled = !!pmT && libre < 1;
+    const s = pmT && conStock(pmP);
+    $("pm-stock").hidden = !s;
+    if (s) $("pm-stock").textContent = libre < 1 ? "Ya tenés en el carrito todas las que hay de este talle." :
+      maxTalle(pmP, pmT) === 1 ? "¡Queda 1 sola en este talle!" : maxTalle(pmP, pmT) <= 3 ? `Quedan ${maxTalle(pmP, pmT)} en este talle.` : "";
+    if (s && !$("pm-stock").textContent) $("pm-stock").hidden = true;
+  }
   function fichaWa() {
     $("pm-wa").href = waLink("Hola, vi la web y quería consultar por " + pmP.nombre + (pmT ? " talle " + pmT : ""));
   }
@@ -1361,6 +1379,7 @@
     }).join("");
     $("pm-q").textContent = 1;
     $("pm-err").hidden = true;
+    topeFicha();
     fichaWa();
     pm.showModal();
   }
@@ -1374,6 +1393,7 @@
     pmT = b.dataset.t;
     $("pm-talles").querySelectorAll("button").forEach((x) => x.setAttribute("aria-checked", x === b));
     $("pm-err").hidden = true;
+    topeFicha();
     fichaWa();
   });
   $("pm-thumbs").addEventListener("click", (e) => {
@@ -1382,8 +1402,8 @@
     $("pm-img").src = pmFotos[+b.dataset.f];
     $("pm-thumbs").querySelectorAll("button").forEach((x) => x.setAttribute("aria-current", x === b));
   });
-  $("pm-menos").addEventListener("click", () => { pmQ = Math.max(1, pmQ - 1); $("pm-q").textContent = pmQ; });
-  $("pm-mas").addEventListener("click", () => { pmQ = Math.min(20, pmQ + 1); $("pm-q").textContent = pmQ; });
+  $("pm-menos").addEventListener("click", () => { pmQ = Math.max(1, pmQ - 1); topeFicha(); });
+  $("pm-mas").addEventListener("click", () => { pmQ = Math.min(20, pmQ + 1); topeFicha(); });
   $("pm-add").addEventListener("click", () => {
     if (!pmT) { $("pm-err").hidden = false; return; }
     addCart(pmP.post, pmT, pmQ);
@@ -1404,13 +1424,19 @@
   let cart = [];
   try { cart = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { cart = []; }
   cart = cart.filter((x) => byPost(x.post));
+  // Si bajó el stock desde la última visita, ajusta el carrito a lo que hay
+  cart.forEach((x) => { x.q = Math.min(x.q, maxTalle(byPost(x.post), x.talle)); });
+  cart = cart.filter((x) => x.q > 0);
   function saveCart() {
     try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {}
     drawCart();
   }
   function addCart(post, talle, q) {
     const it = cart.find((x) => x.post === post && x.talle === talle);
-    if (it) it.q += q; else cart.push({ post, talle, q });
+    const max = maxTalle(byPost(post), talle), antes = it ? it.q : 0;
+    const nuevo = Math.min(antes + q, max);
+    if (nuevo <= antes) { toast("No hay más stock de ese talle"); return; }
+    if (it) it.q = nuevo; else cart.push({ post, talle, q: nuevo });
     saveCart();
   }
   function drawCart() {
@@ -1419,7 +1445,7 @@
     $("cart-n").textContent = n;
     $("cart-list").innerHTML = cart.map((x, k) => {
       const p = byPost(x.post);
-      return `<li><img src="${esc(p.foto)}" alt="" loading="lazy"><div><b>${esc(p.nombre)}</b><small>Talle ${esc(x.talle)} · ${typeof p.precio === "number" ? fmtPrecio(p.precio) : "Precio a confirmar"}</small><button type="button" class="rm" data-rm="${k}">Quitar</button></div><div class="qty"><button type="button" data-d="${k}" data-v="-1" aria-label="Restar">−</button><output>${x.q}</output><button type="button" data-d="${k}" data-v="1" aria-label="Sumar">+</button></div></li>`;
+      return `<li><img src="${esc(p.foto)}" alt="" loading="lazy"><div><b>${esc(p.nombre)}</b><small>Talle ${esc(x.talle)} · ${typeof p.precio === "number" ? fmtPrecio(p.precio) : "Precio a confirmar"}</small><button type="button" class="rm" data-rm="${k}">Quitar</button></div><div class="qty"><button type="button" data-d="${k}" data-v="-1" aria-label="Restar">−</button><output>${x.q}</output><button type="button" data-d="${k}" data-v="1" aria-label="Sumar" ${x.q >= maxTalle(p, x.talle) ? 'disabled title="No hay más stock de este talle"' : ""}>+</button></div></li>`;
     }).join("");
     $("cart-list").hidden = !cart.length;
     $("cart-foot").hidden = !cart.length;
@@ -1498,7 +1524,7 @@
     const b = e.target.closest("button");
     if (!b) return;
     if (b.dataset.rm) cart.splice(+b.dataset.rm, 1);
-    else if (b.dataset.d) { const it = cart[+b.dataset.d]; it.q += +b.dataset.v; if (it.q < 1) cart.splice(+b.dataset.d, 1); }
+    else if (b.dataset.d) { const it = cart[+b.dataset.d]; it.q = Math.min(it.q + +b.dataset.v, maxTalle(byPost(it.post), it.talle)); if (it.q < 1) cart.splice(+b.dataset.d, 1); }
     saveCart();
   });
   $("cart-clear").addEventListener("click", () => { cart = []; saveCart(); });
