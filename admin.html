@@ -201,6 +201,29 @@
   .sq-fila small{font-size:.8rem;font-weight:700;color:var(--muted);text-align:right}
   .sq-fila small.mas{color:#3ecf8e}.sq-fila small.menos{color:#ff8a80}
   .hist{list-style:none;display:grid;gap:6px;font-size:.85rem}
+  /* Ventas */
+  .dos{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin-top:16px}
+  @media (max-width:900px){.dos{grid-template-columns:1fr}}
+  .vt-box{margin-top:16px}
+  .chart{position:relative;display:flex;align-items:flex-end;gap:2px;height:190px;padding-top:22px;border-bottom:1px solid var(--line)}
+  .chart .gl{position:absolute;left:0;right:0;top:22px;border-top:1px dashed var(--line);pointer-events:none}
+  .chart .gl span{position:absolute;top:-18px;left:0;font-size:.72rem;color:var(--muted)}
+  .chart .col{flex:1;height:100%;display:flex;align-items:flex-end;cursor:default;outline:none;border-radius:4px}
+  .chart .col:hover,.chart .col:focus-visible{background:#ffffff0a}
+  .chart .b{width:100%;background:var(--gold);border-radius:4px 4px 0 0}
+  .chart .col.hoy .b{background:#f0c66a}
+  .ejes{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-top:6px}
+  .tip{position:fixed;z-index:50;pointer-events:none;background:#1f1f23;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.8rem;line-height:1.4;box-shadow:0 8px 24px #0008;max-width:220px}
+  .tip b{display:block}
+  .tabla{width:100%;border-collapse:collapse;font-size:.88rem}
+  .tabla th{text-align:left;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800;padding:0 8px 8px}
+  .tabla td{padding:8px;border-top:1px solid var(--line);vertical-align:middle}
+  .tabla td.n,.tabla th.n{text-align:right;white-space:nowrap}
+  .hb{display:grid;gap:10px}
+  .hb-f{display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:center;font-size:.88rem}
+  .hb-f i{display:block;height:10px;border-radius:0 4px 4px 0;background:var(--gold);min-width:2px}
+  .hb-f small{color:var(--muted);white-space:nowrap}
+  .vt-h{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:16px 0 10px}
   .canal{display:inline-block;padding:.15em .55em;border-radius:6px;font-size:.7rem;font-weight:800;background:var(--surface-2);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
   .v-items{display:grid;gap:10px}
   .v-item{display:grid;grid-template-columns:2fr 1fr 70px 1fr 40px;gap:8px;align-items:end;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
@@ -250,6 +273,7 @@
         <p class="side-h">Tienda</p>
         <button type="button" role="tab" aria-selected="true" aria-controls="tab-productos" data-tab="productos"><svg viewBox="0 0 24 24"><path d="M8 3 4 6v4h3v11h10V10h3V6l-4-3-2 2h-4z"/></svg><span>Productos</span></button>
         <button type="button" role="tab" aria-selected="false" aria-controls="tab-pedidos" data-tab="pedidos"><svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span>Pedidos</span><span class="tab-n" id="ped-badge" hidden></span></button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="tab-ventas" data-tab="ventas"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Ventas</span></button>
         <p class="side-h">Sitio web</p>
         <button type="button" role="tab" aria-selected="false" aria-controls="tab-inicio" data-tab="inicio"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg><span>Inicio (carrusel)</span></button>
         <button type="button" role="tab" aria-selected="false" aria-controls="tab-clientes" data-tab="clientes"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg><span>Clientes</span></button>
@@ -264,6 +288,34 @@
       </div>
     </aside>
     <div class="contenido">
+    <div id="tab-ventas" role="tabpanel" hidden>
+      <div class="bar">
+        <h2>Ventas</h2>
+        <button class="btn btn-ghost" id="vt-recargar">Actualizar</button>
+      </div>
+      <p class="sub">Cuenta los pedidos <b>Pagados, Enviados y Entregados</b> (web, WhatsApp y local). Los cancelados o sin pagar no suman.</p>
+      <div class="chips" id="vt-per" role="group" aria-label="Período">
+        <button type="button" class="chip" data-p="hoy" aria-pressed="false">Hoy</button>
+        <button type="button" class="chip" data-p="7" aria-pressed="false">Últimos 7 días</button>
+        <button type="button" class="chip" data-p="mes" aria-pressed="true">Este mes</button>
+        <button type="button" class="chip" data-p="mesant" aria-pressed="false">Mes pasado</button>
+        <button type="button" class="chip" data-p="todo" aria-pressed="false">Todo</button>
+      </div>
+      <div class="stats" id="vt-stats"></div>
+      <p class="hint" id="vt-aviso"></p>
+      <p class="msg" id="vt-msg"></p>
+      <div class="box vt-box">
+        <div class="box-head"><h3 id="vt-graf-t">Unidades vendidas por día</h3></div>
+        <div class="box-body"><div class="chart" id="vt-graf" role="img"></div><div class="ejes" id="vt-ejes"></div></div>
+      </div>
+      <div class="dos">
+        <div class="box"><div class="box-head"><h3>Más vendidos</h3></div><div class="box-body" id="vt-top"></div></div>
+        <div class="box"><div class="box-head"><h3>Cómo se vende</h3></div><div class="box-body"><p class="vt-h" style="margin-top:0">Por canal</p><div class="hb" id="vt-canal"></div><p class="vt-h">Por medio de pago</p><div class="hb" id="vt-pago"></div></div></div>
+      </div>
+      <div class="box vt-box"><div class="box-head"><h3>Para reponer</h3><small style="color:var(--muted)">Stock bajo o agotado, según el mínimo de cada producto</small></div><div class="box-body" id="vt-reponer"></div></div>
+      <div class="tip" id="vt-tip" hidden></div>
+    </div>
+
     <div id="tab-pedidos" role="tabpanel" hidden>
       <div class="bar">
         <h2>Pedidos <small id="ped-total" style="font:600 .9rem var(--body);color:var(--muted)"></small></h2>
@@ -1026,8 +1078,9 @@
     const t = e.target.closest("[data-tab]");
     if (!t) return;
     document.querySelectorAll(".tabs [data-tab]").forEach((b) => b.setAttribute("aria-selected", b === t));
-    ["productos", "pedidos", "inicio", "clientes", "filtros", "fechas"].forEach((n) => { $("tab-" + n).hidden = t.dataset.tab !== n; });
+    ["productos", "pedidos", "ventas", "inicio", "clientes", "filtros", "fechas"].forEach((n) => { $("tab-" + n).hidden = t.dataset.tab !== n; });
     if (t.dataset.tab === "pedidos") cargarPedidos();
+    if (t.dataset.tab === "ventas") cargarVentas();
     if (t.dataset.tab === "filtros") cargarFiltros();
     if (t.dataset.tab === "clientes" && !clientesCargado) cargarClientes();
     if (t.dataset.tab === "inicio" && !inicioCargado) cargarInicio();
@@ -1497,6 +1550,153 @@
       cargarPedidos(true);
     }
   });
+
+  // ---- Resumen de ventas ----
+  const VENDIDO = ["pagado", "enviado", "entregado"];
+  const diaAR = (d) => new Date(d).toLocaleDateString("en-CA", { timeZone: "America/Argentina/Buenos_Aires" }); // AAAA-MM-DD
+  const sumaDias = (k, n) => { const d = new Date(k + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  const diaCorto = (k) => k.slice(8, 10) + "/" + k.slice(5, 7);
+  const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  let ventas = [], vtPer = "mes";
+  async function cargarVentas() {
+    msg("vt-msg", "Cargando…");
+    const { data, error } = await sb.from("pedidos").select("codigo,creado,estado,canal,pago,items,total").in("estado", VENDIDO).order("creado", { ascending: false }).limit(5000);
+    if (error) return msg("vt-msg", "No se pudieron cargar las ventas: " + error.message, "err");
+    ventas = data;
+    msg("vt-msg", "");
+    dibujarVentas();
+  }
+  function rangoVentas() {
+    const hoy = diaAR(Date.now());
+    if (vtPer === "hoy") return [hoy, hoy];
+    if (vtPer === "7") return [sumaDias(hoy, -6), hoy];
+    if (vtPer === "mes") return [hoy.slice(0, 8) + "01", hoy];
+    if (vtPer === "mesant") { const ini = sumaDias(hoy.slice(0, 8) + "01", -1).slice(0, 8) + "01"; return [ini, sumaDias(hoy.slice(0, 8) + "01", -1)]; }
+    const pri = ventas.length ? diaAR(ventas[ventas.length - 1].creado) : hoy;
+    return [pri, hoy];
+  }
+  // Monto de un pedido: el total si está; si no, la suma de los ítems con precio
+  const montoItem = (i) => (i.precio != null ? i.precio * i.q : null);
+  function dibujarVentas() {
+    const [ini, fin] = rangoVentas();
+    const hoy = diaAR(Date.now());
+    const vs = ventas.filter((v) => { const d = diaAR(v.creado); return d >= ini && d <= fin; });
+    let unidades = 0, facturado = 0, ganancia = 0, sinPrecio = 0, sinCosto = 0, conMargen = 0, conMonto = 0;
+    const porProd = {}, porCanal = {}, porPago = {};
+    vs.forEach((v) => {
+      let montoPed = 0, pedSinPrecio = false;
+      (v.items || []).forEach((i) => {
+        const q = Number(i.q) || 0, m = montoItem(i);
+        unidades += q;
+        if (m == null) pedSinPrecio = true; else montoPed += m;
+        const c = costos[i.id]?.costo;
+        if (m != null && c != null) { ganancia += m - c * q; conMargen += m; } else if (m != null) sinCosto += q;
+        const k = i.id || i.nombre;
+        porProd[k] = porProd[k] || { nombre: i.nombre, q: 0, monto: 0, talles: {} };
+        porProd[k].q += q; porProd[k].monto += m || 0;
+        porProd[k].talles[i.talle] = (porProd[k].talles[i.talle] || 0) + q;
+      });
+      const monto = v.total != null ? v.total : montoPed;
+      if (v.total == null && pedSinPrecio) sinPrecio++;
+      facturado += monto;
+      if (monto > 0) conMonto++;
+      for (const [obj, key] of [[porCanal, v.canal || "web"], [porPago, v.pago]]) {
+        obj[key] = obj[key] || { n: 0, monto: 0 }; obj[key].n++; obj[key].monto += monto;
+      }
+    });
+    const margenPct = conMargen ? Math.round((ganancia / conMargen) * 100) : null;
+    const tiles = [
+      ["Ventas", vs.length, ""],
+      ["Unidades", unidades, ""],
+      ["Facturado", pesos(facturado), "gold"],
+      ["Ganancia estimada", conMargen ? pesos(ganancia) : "—", conMargen ? "good" : ""],
+      ["Margen", margenPct != null ? margenPct + "%" : "—", ""],
+      ["Ticket promedio", conMonto ? pesos(facturado / conMonto) : "—", ""],
+    ];
+    $("vt-stats").innerHTML = tiles.map(([t, n, c]) => `<div class="stat" style="cursor:default"><small>${t}</small><b class="${c}">${n}</b></div>`).join("");
+    const avisos = [];
+    if (sinPrecio) avisos.push(`${sinPrecio} venta${sinPrecio > 1 ? "s" : ""} sin precio no suma${sinPrecio > 1 ? "n" : ""} al facturado.`);
+    if (sinCosto) avisos.push(`${sinCosto} unidad${sinCosto > 1 ? "es" : ""} sin costo cargado no entra${sinCosto > 1 ? "n" : ""} en la ganancia (cargalo en Editar del producto).`);
+    $("vt-aviso").textContent = avisos.join(" ");
+    $("vt-aviso").hidden = !avisos.length;
+
+    // Gráfico: unidades por día (o por mes en "Todo" si el rango es largo)
+    const porMes = vtPer === "todo" && sumaDias(ini, 62) < fin;
+    const cubos = [];
+    if (porMes) {
+      for (let k = ini.slice(0, 7); k <= fin.slice(0, 7); k = (() => { const [y, m] = k.split("-").map(Number); return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`; })()) cubos.push(k);
+    } else {
+      const desde = vtPer === "hoy" ? sumaDias(hoy, -6) : ini;
+      for (let k = desde; k <= fin; k = sumaDias(k, 1)) cubos.push(k);
+    }
+    const base = vtPer === "hoy" ? ventas.filter((v) => diaAR(v.creado) >= cubos[0]) : vs;
+    const agg = Object.fromEntries(cubos.map((k) => [k, { q: 0, n: 0, monto: 0 }]));
+    base.forEach((v) => {
+      const d = diaAR(v.creado), k = porMes ? d.slice(0, 7) : d;
+      if (!agg[k]) return;
+      agg[k].n++; agg[k].q += (v.items || []).reduce((a, i) => a + (Number(i.q) || 0), 0);
+      agg[k].monto += v.total != null ? v.total : (v.items || []).reduce((a, i) => a + (montoItem(i) || 0), 0);
+    });
+    const max = Math.max(1, ...cubos.map((k) => agg[k].q));
+    const etiqueta = (k) => porMes ? MESES[+k.slice(5, 7) - 1] + " " + k.slice(2, 4) : diaCorto(k);
+    $("vt-graf-t").textContent = porMes ? "Unidades vendidas por mes" : vtPer === "hoy" ? "Unidades vendidas · últimos 7 días" : "Unidades vendidas por día";
+    $("vt-graf").setAttribute("aria-label", `${$("vt-graf-t").textContent}: ${cubos.map((k) => `${etiqueta(k)} ${agg[k].q}`).join(", ")}`);
+    $("vt-graf").innerHTML = `<div class="gl"><span>${max} u.</span></div>` + cubos.map((k) => {
+      const a = agg[k];
+      return `<div class="col${k === hoy ? " hoy" : ""}" tabindex="0" data-k="${k}" data-tip="${esc(`<b>${etiqueta(k)}${k === hoy ? " (hoy)" : ""}</b>${a.q} unidad${a.q === 1 ? "" : "es"} · ${a.n} venta${a.n === 1 ? "" : "s"}${a.monto ? "<br>" + pesos(a.monto) : ""}`)}"><div class="b" style="height:${a.q ? Math.max(2, (a.q / max) * 100) : 0}%"></div></div>`;
+    }).join("");
+    const mid = cubos[Math.floor((cubos.length - 1) / 2)];
+    $("vt-ejes").innerHTML = cubos.length > 2 ? `<span>${etiqueta(cubos[0])}</span><span>${etiqueta(mid)}</span><span>${etiqueta(cubos[cubos.length - 1])}</span>` : cubos.map((k) => `<span>${etiqueta(k)}</span>`).join("");
+
+    // Más vendidos (tabla)
+    const top = Object.values(porProd).sort((a, b) => b.q - a.q || b.monto - a.monto).slice(0, 10);
+    $("vt-top").innerHTML = top.length ? `<table class="tabla"><thead><tr><th>Producto</th><th>Talles</th><th class="n">Unid.</th><th class="n">Facturado</th></tr></thead><tbody>${top.map((x) => `
+      <tr><td>${esc(x.nombre)}</td><td><small style="color:var(--muted)">${Object.entries(x.talles).sort((a, b) => b[1] - a[1]).map(([t, q]) => `${esc(t)}×${q}`).join(" ")}</small></td><td class="n"><b>${x.q}</b></td><td class="n">${x.monto ? pesos(x.monto) : "—"}</td></tr>`).join("")}</tbody></table>` : '<p class="empty">No hay ventas en este período.</p>';
+
+    // Canal y medio de pago (barras horizontales de un solo color, con etiqueta y número)
+    const hb = (obj, nombres) => {
+      const fil = Object.entries(obj).sort((a, b) => b[1].n - a[1].n), m = Math.max(1, ...fil.map(([, v]) => v.n));
+      return fil.length ? fil.map(([k, v]) => `<div class="hb-f"><span>${esc(nombres[k] || k)}</span><i style="width:${(v.n / m) * 100}%"></i><small>${v.n} · ${v.monto ? pesos(v.monto) : "s/p"}</small></div>`).join("") : '<small style="color:var(--muted)">Sin datos.</small>';
+    };
+    $("vt-canal").innerHTML = hb(porCanal, CANAL_TXT);
+    $("vt-pago").innerHTML = hb(porPago, { ...PAGO_TXT, otro: "Otro / a coordinar" });
+
+    // Para reponer
+    const rep = productos.map((p) => {
+      const tot = stockTotal(p.talles);
+      if (tot === null) return null;
+      const min = costos[p.id]?.stock_minimo ?? 2;
+      const cero = Object.entries(p.talles).filter(([, n]) => !Number(n)).map(([t]) => t);
+      return tot <= min || cero.length ? { p, tot, cero } : null;
+    }).filter(Boolean).sort((a, b) => a.tot - b.tot);
+    $("vt-reponer").innerHTML = rep.length ? `<table class="tabla"><thead><tr><th>Producto</th><th>Stock</th><th></th></tr></thead><tbody>${rep.map(({ p }) => `
+      <tr><td>${esc(p.nombre)}</td><td>${semaforo(p)}</td><td class="n"><button class="btn btn-ghost" style="min-height:34px;padding:.3em .8em;font-size:.8rem" data-stock-vt="${p.id}">Cargar stock</button></td></tr>`).join("")}</tbody></table>` :
+      `<p class="empty">${productos.some((p) => stockTotal(p.talles) !== null) ? "Todo con stock suficiente." : "Todavía no hay stock cargado en ningún producto."}</p>`;
+  }
+  $("vt-per").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-p]");
+    if (!b) return;
+    vtPer = b.dataset.p;
+    $("vt-per").querySelectorAll("[data-p]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    dibujarVentas();
+  });
+  $("vt-recargar").addEventListener("click", cargarVentas);
+  $("vt-reponer").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-stock-vt]");
+    if (b) abrirStock(productos.find((x) => x.id === b.dataset.stockVt));
+  });
+  // Tooltip del gráfico (mouse y teclado)
+  function tipVer(col, x, y) {
+    const t = $("vt-tip");
+    t.innerHTML = col.dataset.tip; t.hidden = false;
+    const r = t.getBoundingClientRect();
+    t.style.left = Math.min(innerWidth - r.width - 8, Math.max(8, x - r.width / 2)) + "px";
+    t.style.top = Math.max(8, y - r.height - 12) + "px";
+  }
+  $("vt-graf").addEventListener("mousemove", (e) => { const c = e.target.closest(".col"); if (c) tipVer(c, e.clientX, e.clientY); else $("vt-tip").hidden = true; });
+  $("vt-graf").addEventListener("mouseleave", () => { $("vt-tip").hidden = true; });
+  $("vt-graf").addEventListener("focusin", (e) => { const c = e.target.closest(".col"); if (c) { const r = c.getBoundingClientRect(); tipVer(c, r.left + r.width / 2, r.top + r.height * 0.3); } });
+  $("vt-graf").addEventListener("focusout", () => { $("vt-tip").hidden = true; });
 
   // ---- Filtros del catálogo ----
   const FL_BASE = [["buscar", "Buscar"], ["marca", "Marca"], ["talle", "Talle"], ["precio", "Precio"], ["categoria", "Categoría (en Más filtros)"], ["gustados", "Más gustados en Instagram (en Más filtros)"]];
