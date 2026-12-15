@@ -129,6 +129,8 @@
   .side-brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px}
   .side-logo{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--gold),#8a6420);color:#1a1408;font:400 1rem var(--display)}
   .side-brand b{display:block;font-size:.98rem;line-height:1.2}.side-brand small{color:var(--muted);font-size:.78rem}
+  .side-venta{margin:0 4px 8px;min-height:42px}
+  @media (max-width:420px){header .btn{padding:.5em .8em;font-size:.85rem}}
   .side-h{margin:14px 8px 6px;font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
   .side .tabs{display:flex;flex-direction:column;gap:2px;margin:0;border:0;overflow:visible}
   .side .tabs button,.side-tools a,.side-tools button{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--muted);font:600 .93rem var(--body);text-align:left;cursor:pointer;text-decoration:none}
@@ -148,7 +150,7 @@
     .panel-grid{grid-template-columns:minmax(0,1fr);gap:0}
     .panel-grid > *{min-width:0}
     .side{position:sticky;top:60px;z-index:4;height:auto;padding:6px 10px;border-right:0;border-bottom:1px solid var(--line);background:rgba(11,11,12,.96)}
-    .side-brand,.side-h,.side-tools{display:none}
+    .side-brand,.side-h,.side-tools,.side-venta{display:none}
     .side .tabs{flex-direction:row;overflow-x:auto;scrollbar-width:none}
     .side .tabs button{width:auto;white-space:nowrap;min-height:40px}
     body:has(#panel:not([hidden])) .contenido{padding:0 14px 40px}
@@ -251,7 +253,7 @@
 </style>
 </head>
 <body>
-<header><div class="wrap"><span class="logo">NYA<span>PANEL</span></span><div><a class="btn btn-ghost" href="./" target="_blank" rel="noopener">Ver web</a> <button class="btn btn-ghost" id="salir" hidden>Salir</button></div></div></header>
+<header><div class="wrap"><span class="logo">NYA<span>PANEL</span></span><div><button type="button" class="btn btn-gold solo-movil" data-venta-local hidden>+ Venta</button> <a class="btn btn-ghost" href="./" target="_blank" rel="noopener">Ver web</a> <button class="btn btn-ghost" id="salir" hidden>Salir</button></div></div></header>
 
 <main class="wrap">
   <p class="card msg err" id="sin-config" hidden>Falta configurar Supabase en <b>config.js</b> (URL y anon key). Seguí los pasos de <b>supabase/LEEME.md</b>.</p>
@@ -269,6 +271,7 @@
   <div class="panel-grid">
     <aside class="side">
       <div class="side-brand"><span class="side-logo">NYA</span><div><b>NYA Fútbol</b><small>Panel de administración</small></div></div>
+      <button type="button" class="btn btn-gold side-venta" data-venta-local>+ Venta en el local</button>
       <nav class="tabs" role="tablist" aria-label="Secciones del panel" aria-orientation="vertical">
         <p class="side-h">Tienda</p>
         <button type="button" role="tab" aria-selected="true" aria-controls="tab-productos" data-tab="productos"><svg viewBox="0 0 24 24"><path d="M8 3 4 6v4h3v11h10V10h3V6l-4-3-2 2h-4z"/></svg><span>Productos</span></button>
@@ -291,7 +294,7 @@
     <div id="tab-ventas" role="tabpanel" hidden>
       <div class="bar">
         <h2>Ventas</h2>
-        <button class="btn btn-ghost" id="vt-recargar">Actualizar</button>
+        <div class="acts"><button class="btn btn-ghost" id="vt-recargar">Actualizar</button><button class="btn btn-gold" data-venta-local>+ Venta en el local</button></div>
       </div>
       <p class="sub">Cuenta los pedidos <b>Pagados, Enviados y Entregados</b> (web, WhatsApp y local). Los cancelados o sin pagar no suman.</p>
       <div class="chips" id="vt-per" role="group" aria-label="Período">
@@ -644,6 +647,7 @@
     $("login").hidden = !!session;
     $("panel").hidden = !session;
     $("salir").hidden = !session;
+    document.querySelector(".solo-movil").hidden = !session;
     if (session) { cargar(); cargarFiltros(true); cargarPedidos(true); }
   }
   $("login").addEventListener("submit", async (e) => {
@@ -1451,14 +1455,20 @@
     $("v-total").textContent = ok && tot > 0 ? pesos(tot) : "A confirmar";
     return ok && tot > 0 ? Math.round(tot) : null;
   }
-  $("venta-nueva").addEventListener("click", () => {
+  // local = venta en la tienda física: ya viene con canal Local, retiro, efectivo y entregada
+  function abrirVenta(local) {
     $("form-venta").reset();
     $("v-items").innerHTML = "";
     filaVenta();
     totalVenta();
     msg("v-msg", "");
+    $("v-t").textContent = local ? "Venta en el local" : "Nueva venta";
+    if (local) { $("v-canal").value = "local"; $("v-entrega").value = "retiro"; $("v-pago").value = "efectivo"; $("v-estado").value = "entregado"; $("v-nombre").value = "Cliente del local"; }
     $("dlg-venta").showModal();
-  });
+    $("v-items").querySelector("select").focus();
+  }
+  $("venta-nueva").addEventListener("click", () => abrirVenta(false));
+  document.querySelectorAll("[data-venta-local]").forEach((b) => b.addEventListener("click", () => abrirVenta(true)));
   $("v-mas").addEventListener("click", () => { if ($("v-items").children.length < 30) filaVenta(); });
   $("v-items").addEventListener("change", (e) => { if (e.target.dataset.v === "prod") tallesFila(e.target.closest(".v-item")); totalVenta(); });
   $("v-items").addEventListener("input", totalVenta);
@@ -1508,6 +1518,7 @@
     $("ped-filtro").querySelectorAll("[data-f]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.f === "todos"));
     await cargarPedidos(true);
     cargar();
+    if (!$("tab-ventas").hidden) cargarVentas();
   });
   $("ped-stats").addEventListener("click", (e) => {
     const b = e.target.closest("[data-ps]");
