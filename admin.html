@@ -201,6 +201,14 @@
   .sq-fila small{font-size:.8rem;font-weight:700;color:var(--muted);text-align:right}
   .sq-fila small.mas{color:#3ecf8e}.sq-fila small.menos{color:#ff8a80}
   .hist{list-style:none;display:grid;gap:6px;font-size:.85rem}
+  .canal{display:inline-block;padding:.15em .55em;border-radius:6px;font-size:.7rem;font-weight:800;background:var(--surface-2);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .v-items{display:grid;gap:10px}
+  .v-item{display:grid;grid-template-columns:2fr 1fr 70px 1fr 40px;gap:8px;align-items:end;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+  .v-item label{font-size:.7rem}
+  .v-item .x{width:40px;height:46px;border-radius:10px}
+  .v-total{display:flex;justify-content:space-between;align-items:center;margin:14px 0 4px;font-weight:700}
+  .v-total b{font:400 1.6rem var(--display);color:var(--gold)}
+  @media (max-width:560px){.v-item{grid-template-columns:1fr 1fr}.v-item .f-prod{grid-column:1/-1}.v-item .x{width:100%}}
   .hist li{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;background:var(--bg)}
   .hist li span{color:var(--muted)}
   .hist .mas{color:#3ecf8e;font-weight:700}.hist .menos{color:#ff8a80;font-weight:700}
@@ -259,7 +267,7 @@
     <div id="tab-pedidos" role="tabpanel" hidden>
       <div class="bar">
         <h2>Pedidos <small id="ped-total" style="font:600 .9rem var(--body);color:var(--muted)"></small></h2>
-        <button class="btn btn-ghost" id="ped-recargar">Actualizar</button>
+        <div class="acts"><button class="btn btn-ghost" id="ped-recargar">Actualizar</button><button class="btn btn-gold" id="venta-nueva">+ Nueva venta</button></div>
       </div>
       <p class="hint">Los pedidos que arman en el carrito de la web. Cada uno tiene un código (ej. NYA-7K2QX) que también llega en el mensaje de WhatsApp. Al pasarlo a <b>Pagado</b> se descuenta el stock de cada talle; si lo cancelás o lo volvés atrás, se devuelve.</p>
       <div class="stats" id="ped-stats"></div>
@@ -465,6 +473,33 @@
       <p class="msg" id="ini-form-msg"></p>
     </div>
     <div class="dlg-foot"><button type="button" class="btn btn-ghost" data-cerrar>Cancelar</button><button class="btn btn-gold" id="ini-guardar">Guardar</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-venta" aria-labelledby="v-t">
+  <form id="form-venta">
+    <div class="dlg-head"><h2 id="v-t">Nueva venta</h2><button type="button" class="x" data-cerrar aria-label="Cerrar">&times;</button></div>
+    <div class="dlg-body">
+      <p class="hint" style="margin:0 0 14px">Para ventas que llegan por WhatsApp o en el local. Queda en Pedidos con su código y, si la marcás como pagada, descuenta el stock.</p>
+      <div class="row">
+        <div class="field"><label for="v-canal">Canal</label><select id="v-canal"><option value="whatsapp">WhatsApp</option><option value="local">En el local</option></select></div>
+        <div class="field"><label for="v-nombre">Cliente</label><input id="v-nombre" maxlength="80" required placeholder="Nombre del cliente"></div>
+      </div>
+      <label>Productos</label>
+      <div class="v-items" id="v-items"></div>
+      <button type="button" class="btn btn-ghost" id="v-mas" style="margin-top:10px">+ Otro producto</button>
+      <div class="v-total"><span>Total</span><b id="v-total">—</b></div>
+      <div class="row" style="margin-top:10px">
+        <div class="field"><label for="v-pago">Pago</label><select id="v-pago"><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option><option value="mercadopago">Mercado Pago</option><option value="tarjeta">Tarjeta</option><option value="otro">Otro</option></select></div>
+        <div class="field"><label for="v-entrega">Entrega</label><select id="v-entrega"><option value="retiro">Retiro en el local</option><option value="envio">Envío</option></select></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="v-estado">Estado</label><select id="v-estado"><option value="pagado">Pagado (descuenta stock)</option><option value="entregado">Pagado y entregado (descuenta stock)</option><option value="pendiente_pago">Esperando pago</option></select></div>
+        <div class="field"><label for="v-nota">Nota (opcional)</label><input id="v-nota" maxlength="500" placeholder="Ej. seña, dirección…"></div>
+      </div>
+      <p class="msg" id="v-msg"></p>
+    </div>
+    <div class="dlg-foot"><button type="button" class="btn btn-ghost" data-cerrar>Cancelar</button><button class="btn btn-gold" id="v-guardar">Guardar venta</button></div>
   </form>
 </dialog>
 
@@ -1287,10 +1322,12 @@
     return x.estado === pedFiltro;
   }
   const totalPedido = (x) => x.total != null ? pesos(x.total) : "A confirmar";
+  const PAGO_TXT = { transferencia: "Transferencia", efectivo: "Efectivo", mercadopago: "Mercado Pago", tarjeta: "Tarjeta", otro: "Pago a coordinar" };
+  const CANAL_TXT = { web: "Web", whatsapp: "WhatsApp", local: "Local" };
   function resumenPedido(x) {
     return `Pedido ${x.codigo} · ${fechaHora(x.creado)}\n` +
       (x.items || []).map((i) => `• ${i.nombre} · Talle ${i.talle} · x${i.q}${i.precio != null ? " · " + pesos(i.precio * i.q) : ""}`).join("\n") +
-      `\nEntrega: ${x.entrega === "envio" ? "Envío" : "Retiro en el local"}\nPago: ${x.pago === "transferencia" ? "Transferencia" : "A coordinar"}\nTotal: ${totalPedido(x)}\nEstado: ${ESTADO_TXT[x.estado]}`;
+      `\nEntrega: ${x.entrega === "envio" ? "Envío" : "Retiro en el local"}\nPago: ${PAGO_TXT[x.pago] || x.pago}\nTotal: ${totalPedido(x)}\nEstado: ${ESTADO_TXT[x.estado]}`;
   }
   function dibujarPedidos() {
     const vis = pedidos.filter(pasaFiltro);
@@ -1301,11 +1338,12 @@
     $("ped-lista").innerHTML = vis.length ? vis.map((x) => `
       <article class="ped ${x.estado === "nuevo" ? "nuevo" : ""}">
         <div class="ped-top">
-          <div><b>${esc(x.codigo)}</b> · ${esc(x.nombre)} <span class="est ${x.estado}">${ESTADO_TXT[x.estado]}</span>${x.stock_descontado ? ' <span class="est pagado" title="El stock de este pedido ya se descontó">Stock descontado</span>' : ""}</div>
+          <div><span class="canal">${CANAL_TXT[x.canal] || "Web"}</span> <b>${esc(x.codigo)}</b> · ${esc(x.nombre)} <span class="est ${x.estado}">${ESTADO_TXT[x.estado]}</span>${x.stock_descontado ? ' <span class="est pagado" title="El stock de este pedido ya se descontó">Stock descontado</span>' : ""}</div>
           <small>${fechaHora(x.creado)}</small>
         </div>
+        ${x.nota ? `<small>📝 ${esc(x.nota)}</small>` : ""}
         <ul>${(x.items || []).map((i) => `<li>${esc(i.nombre)} · Talle <b>${esc(i.talle)}</b> · x${Number(i.q) || 0}${i.precio != null ? " · " + pesos(i.precio * i.q) : ""}</li>`).join("")}</ul>
-        <small>${x.entrega === "envio" ? "📦 Envío" : "🏬 Retiro en el local"} · ${x.pago === "transferencia" ? "Transferencia" : "Pago a coordinar"} · Total <b style="color:var(--text)">${totalPedido(x)}</b></small>
+        <small>${x.entrega === "envio" ? "📦 Envío" : "🏬 Retiro en el local"} · ${PAGO_TXT[x.pago] || esc(x.pago)} · Total <b style="color:var(--text)">${totalPedido(x)}</b></small>
         <div class="ped-pie">
           <label class="sr" for="est-${x.id}">Estado</label>
           <select id="est-${x.id}" data-estado="${x.id}">${ESTADOS.map(([k, t]) => `<option value="${k}" ${k === x.estado ? "selected" : ""}>${t}</option>`).join("")}</select>
@@ -1324,6 +1362,90 @@
     dibujarPedidos();
   });
   $("ped-recargar").addEventListener("click", () => cargarPedidos());
+
+  // ---- Nueva venta manual (WhatsApp / local) ----
+  const codigoNuevo = () => { const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r = crypto.getRandomValues(new Uint8Array(5)); return "NYA-" + [...r].map((n) => abc[n % abc.length]).join(""); };
+  const tallesDe = (p) => p ? [...new Set([...(TALLES[p.linea] || TALLES.adulto), ...Object.keys(p.talles || {})])] : [];
+  function filaVenta() {
+    const opts = productos.map((p) => `<option value="${p.id}">${esc(p.nombre)}${p.activo ? "" : " (oculto)"}</option>`).join("");
+    const d = document.createElement("div");
+    d.className = "v-item";
+    d.innerHTML = `
+      <div class="f-prod"><label>Producto</label><select data-v="prod"><option value="">Elegí…</option>${opts}</select></div>
+      <div><label>Talle</label><select data-v="talle"></select></div>
+      <div><label>Cant.</label><input data-v="q" type="number" min="1" max="99" value="1" inputmode="numeric"></div>
+      <div><label>Precio c/u</label><input data-v="precio" type="number" min="0" step="1" inputmode="numeric" placeholder="$"></div>
+      <button type="button" class="x" data-quitar aria-label="Quitar producto">&times;</button>`;
+    $("v-items").append(d);
+    return d;
+  }
+  function tallesFila(f) {
+    const p = productos.find((x) => x.id === f.querySelector('[data-v="prod"]').value);
+    const sel = f.querySelector('[data-v="talle"]');
+    sel.innerHTML = tallesDe(p).map((t) => {
+      const n = p.talles && t in p.talles ? Number(p.talles[t]) : null;
+      return `<option value="${esc(t)}">${esc(t)}${n === null ? "" : ` (${n})`}</option>`;
+    }).join("");
+    const pr = f.querySelector('[data-v="precio"]');
+    if (p && p.precio != null && !pr.value) pr.value = p.precio;
+  }
+  function totalVenta() {
+    let tot = 0, ok = true;
+    $("v-items").querySelectorAll(".v-item").forEach((f) => {
+      const q = parseInt(f.querySelector('[data-v="q"]').value, 10) || 0, pr = f.querySelector('[data-v="precio"]').value;
+      if (pr === "") ok = false; else tot += q * Number(pr);
+    });
+    $("v-total").textContent = ok && tot > 0 ? pesos(tot) : "A confirmar";
+    return ok && tot > 0 ? Math.round(tot) : null;
+  }
+  $("venta-nueva").addEventListener("click", () => {
+    $("form-venta").reset();
+    $("v-items").innerHTML = "";
+    filaVenta();
+    totalVenta();
+    msg("v-msg", "");
+    $("dlg-venta").showModal();
+  });
+  $("v-mas").addEventListener("click", () => { if ($("v-items").children.length < 30) filaVenta(); });
+  $("v-items").addEventListener("change", (e) => { if (e.target.dataset.v === "prod") tallesFila(e.target.closest(".v-item")); totalVenta(); });
+  $("v-items").addEventListener("input", totalVenta);
+  $("v-items").addEventListener("click", (e) => {
+    if (!e.target.closest("[data-quitar]")) return;
+    if ($("v-items").children.length > 1) e.target.closest(".v-item").remove();
+    totalVenta();
+  });
+  $("form-venta").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const items = [];
+    for (const f of $("v-items").querySelectorAll(".v-item")) {
+      const p = productos.find((x) => x.id === f.querySelector('[data-v="prod"]').value);
+      if (!p) return msg("v-msg", "Elegí el producto en cada fila.", "err");
+      const q = parseInt(f.querySelector('[data-v="q"]').value, 10);
+      if (!(q >= 1 && q <= 99)) return msg("v-msg", "Revisá las cantidades.", "err");
+      const pr = f.querySelector('[data-v="precio"]').value;
+      items.push({ id: p.id, nombre: p.nombre, talle: f.querySelector('[data-v="talle"]').value, q, precio: pr === "" ? null : Math.round(Number(pr)) });
+    }
+    const nombre = $("v-nombre").value.trim();
+    if (nombre.length < 2) return msg("v-msg", "Escribí el nombre del cliente.", "err");
+    $("v-guardar").disabled = true;
+    msg("v-msg", "Guardando…");
+    const fila = { codigo: codigoNuevo(), nombre, canal: $("v-canal").value, entrega: $("v-entrega").value, pago: $("v-pago").value, items, total: totalVenta(), nota: $("v-nota").value.trim() };
+    const { data, error } = await sb.from("pedidos").insert(fila).select("id,codigo").single();
+    if (error) { $("v-guardar").disabled = false; return msg("v-msg", "No se pudo guardar: " + error.message, "err"); }
+    // El estado elegido se aplica con la misma función que descuenta stock
+    const r = await sb.rpc("pedido_cambiar_estado", { p_id: data.id, p_estado: $("v-estado").value });
+    $("v-guardar").disabled = false;
+    $("dlg-venta").close();
+    if (r.error) msg("ped-msg", `Venta ${data.codigo} guardada como Nueva, pero no se pudo marcar: ${r.error.message}`, "err");
+    else {
+      const sin = r.data?.sin_stock || [];
+      msg("ped-msg", `Venta ${data.codigo} guardada.` + (sin.length ? ` Sin stock cargado (no se descontó): ${sin.map((m) => `${m.nombre} ${m.talle}`).join(", ")}.` : ""), sin.length ? "err" : "ok");
+    }
+    pedFiltro = "todos";
+    $("ped-filtro").querySelectorAll("[data-f]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.f === "todos"));
+    await cargarPedidos(true);
+    cargar();
+  });
   $("ped-stats").addEventListener("click", (e) => {
     const b = e.target.closest("[data-ps]");
     if (!b) return;
