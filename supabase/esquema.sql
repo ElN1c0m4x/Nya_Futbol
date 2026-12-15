@@ -231,3 +231,39 @@ drop policy if exists "admin edita costos" on public.productos_costos;
 create policy "admin edita costos" on public.productos_costos for update to authenticated using (public.es_admin()) with check (public.es_admin());
 drop policy if exists "admin borra costos" on public.productos_costos;
 create policy "admin borra costos" on public.productos_costos for delete to authenticated using (public.es_admin());
+
+-- 11) Pedidos del carrito de la web
+--     La web solo puede AGREGAR pedidos (nunca leerlos, cambiarlos ni borrarlos).
+--     El panel los ve en la pestaña Pedidos y cambia su estado.
+create table if not exists public.pedidos (
+  id uuid primary key default gen_random_uuid(),
+  codigo text not null unique check (codigo ~ '^NYA-[A-Z0-9]{5}$'),     -- va en el mensaje de WhatsApp
+  creado timestamptz not null default now(),
+  estado text not null default 'nuevo'
+    check (estado in ('nuevo', 'pendiente_pago', 'pagado', 'enviado', 'entregado', 'cancelado')),
+  canal text not null default 'web' check (canal in ('web', 'whatsapp', 'local')),
+  nombre text not null check (char_length(nombre) between 2 and 80),
+  entrega text not null default 'retiro' check (entrega in ('retiro', 'envio')),
+  pago text not null default 'transferencia' check (pago in ('transferencia', 'otro', 'mercadopago', 'efectivo', 'tarjeta')),
+  items jsonb not null check (jsonb_typeof(items) = 'array' and jsonb_array_length(items) between 1 and 30 and pg_column_size(items) < 8000),
+  total integer check (total is null or total >= 0),                    -- lo que vio el cliente; se confirma en el panel
+  nota text not null default '' check (char_length(nota) <= 500),
+  actualizado timestamptz not null default now()
+);
+alter table public.pedidos enable row level security;
+revoke all on public.pedidos from anon;
+grant insert (codigo, nombre, entrega, pago, items, total) on public.pedidos to anon;
+grant select, insert, update, delete on public.pedidos to authenticated;
+
+drop policy if exists "web crea pedidos" on public.pedidos;
+create policy "web crea pedidos" on public.pedidos for insert to anon
+  with check (estado = 'nuevo' and canal = 'web');
+drop policy if exists "admin ve pedidos" on public.pedidos;
+create policy "admin ve pedidos" on public.pedidos for select to authenticated using (public.es_admin());
+drop policy if exists "admin crea pedidos" on public.pedidos;
+create policy "admin crea pedidos" on public.pedidos for insert to authenticated with check (public.es_admin());
+drop policy if exists "admin edita pedidos" on public.pedidos;
+create policy "admin edita pedidos" on public.pedidos for update to authenticated using (public.es_admin()) with check (public.es_admin());
+drop policy if exists "admin borra pedidos" on public.pedidos;
+create policy "admin borra pedidos" on public.pedidos for delete to authenticated using (public.es_admin());
+create index if not exists pedidos_creado on public.pedidos (creado desc);
