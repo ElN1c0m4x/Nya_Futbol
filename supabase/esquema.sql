@@ -442,3 +442,120 @@ create policy "admin crea gastos" on public.gastos for insert to authenticated w
 create policy "admin edita gastos" on public.gastos for update to authenticated using (public.es_admin()) with check (public.es_admin());
 create policy "admin borra gastos" on public.gastos for delete to authenticated using (public.es_admin());
 create index if not exists gastos_fecha on public.gastos (fecha desc);
+
+
+-- 15) Mercado Pago (Checkout Pro) — ver supabase/MERCADOPAGO.md
+--     La lógica de stock pasa a una función interna que usan el panel (con chequeo de admin)
+--     y el aviso de pago de Mercado Pago (solo el servidor, con la service role).
+alter table public.pedidos add column if not exists mp_preferencia text;
+alter table public.pedidos add column if not exists mp_pago_id text;
+
+create or replace function public.pedido_estado_interno(p_id uuid, p_estado text)
+returns jsonb
+language plpgsql security definer set search_path = public
+as $$
+declare
+  ped public.pedidos;
+  it jsonb;
+  prod public.productos;
+  pid uuid;
+  talle text;
+  q integer;
+  actual integer;
+  descontar boolean := p_estado in ('pagado', 'enviado', 'entregado');
+  hechos jsonb := '[]'::jsonb;
+  saltados jsonb := '[]'::jsonb;
+  m record;
+begin
+  if p_estado not in ('nuevo', 'pendiente_pago', 'pagado', 'enviado', 'entregado', 'cancelado') then
+    raise exception 'Estado inválido';
+  end if;
+  select * into ped from public.pedidos where id = p_id for update;
+  if not found then raise exception 'No existe el pedido'; end if;
+
+  if descontar and not ped.stock_descontado then
+    for it in select * from jsonb_array_elements(ped.items) loop
+      talle := it->>'talle';
+      q := greatest(coalesce((it->>'q')::int, 0), 0);
+      if q = 0 or coalesce(it->>'id', '') !~ '^[0-9a-f-]{36}$' then
+        saltados := saltados || jsonb_build_object('nombre', it->>'nombre', 'talle', talle); continue;
+      end if;
+      pid := (it->>'id')::uuid;
+      select * into prod from public.productos where id = pid for update;
+      if not found or not (prod.talles ? talle) then
+        saltados := saltados || jsonb_build_object('nombre', it->>'nombre', 'talle', talle); continue;
+      end if;
+      actual := coalesce((prod.talles->>talle)::int, 0);
+      if actual < q then
+        raise exception 'No hay stock suficiente: % talle % (pedido %, quedan %)', prod.nombre, talle, q, actual;
+      end if;
+      update public.productos set talles = jsonb_set(talles, array[talle], to_jsonb(actual - q)) where id = pid;
+      insert into public.movimientos (producto_id, talle, cantidad, stock_despues, tipo, pedido_id, nota)
+        values (pid, talle, -q, actual - q, 'venta', ped.id, 'Pedido ' || ped.codigo);
+      hechos := hechos || jsonb_build_object('nombre', prod.nombre, 'talle', talle, 'q', -q);
+    end loop;
+    update public.pedidos set stock_descontado = true where id = ped.id;
+
+  elsif not descontar and ped.stock_descontado then
+    -- devuelve exactamente lo que se descontó para este pedido
+    for m in select mv.producto_id, mv.talle, sum(mv.cantidad) as neto from public.movimientos mv
+             where mv.pedido_id = ped.id group by mv.producto_id, mv.talle having sum(mv.cantidad) <> 0 loop
+      select * into prod from public.productos where id = m.producto_id for update;
+      if not found then continue; end if;
+      actual := coalesce((prod.talles->>m.talle)::int, 0);
+      update public.productos set talles = jsonb_set(talles, array[m.talle], to_jsonb(actual - m.neto)) where id = m.producto_id;
+      insert into public.movimientos (producto_id, talle, cantidad, stock_despues, tipo, pedido_id, nota)
+        values (m.producto_id, m.talle, -m.neto, actual - m.neto, 'devolucion', ped.id,
+                'Pedido ' || ped.codigo || case when p_estado = 'cancelado' then ' cancelado' else ' vuelto a ' || p_estado end);
+      hechos := hechos || jsonb_build_object('nombre', prod.nombre, 'talle', m.talle, 'q', -m.neto);
+    end loop;
+    update public.pedidos set stock_descontado = false where id = ped.id;
+  end if;
+
+  update public.pedidos set estado = p_estado, actualizado = now() where id = ped.id;
+  return jsonb_build_object('movidos', hechos, 'sin_stock', saltados);
+end $$;
+revoke all on function public.pedido_estado_interno(uuid, text) from public, anon, authenticated;
+
+create or replace function public.pedido_cambiar_estado(p_id uuid, p_estado text)
+returns jsonb
+language plpgsql security definer set search_path = public
+as $$
+begin
+  if not public.es_admin() then raise exception 'Sin permiso'; end if;
+  return public.pedido_estado_interno(p_id, p_estado);
+end $$;
+revoke all on function public.pedido_cambiar_estado(uuid, text) from public, anon;
+grant execute on function public.pedido_cambiar_estado(uuid, text) to authenticated;
+
+-- La llama solo la función mp-webhook (service role) con datos que ella misma consultó a Mercado Pago.
+create or replace function public.pedido_pago_mp(p_codigo text, p_pago_id text, p_estado_mp text, p_monto numeric)
+returns text
+language plpgsql security definer set search_path = public
+as $$
+declare
+  ped public.pedidos;
+begin
+  select * into ped from public.pedidos where codigo = p_codigo for update;
+  if not found then return 'sin_pedido'; end if;
+  update public.pedidos set mp_pago_id = p_pago_id, actualizado = now() where id = ped.id;
+  if p_estado_mp <> 'approved' then
+    return 'estado_' || p_estado_mp;              -- pendiente, rechazado, etc.: no cambia nada más
+  end if;
+  if ped.estado in ('pagado', 'enviado', 'entregado') then return 'ya_pagado'; end if;
+  if ped.total is null or p_monto + 0.5 < ped.total then
+    update public.pedidos set nota = left(nota || ' [MP aprobó $' || p_monto || ' pero el total es $' || coalesce(ped.total::text, '?') || ': revisar]', 500) where id = ped.id;
+    return 'monto_distinto';
+  end if;
+  begin
+    perform public.pedido_estado_interno(ped.id, 'pagado');
+  exception when others then
+    -- Pagó pero ya no hay stock (otra venta se adelantó): queda pagado y marcado para revisar
+    update public.pedidos set estado = 'pagado', actualizado = now(),
+      nota = left(nota || ' [Pagado por MP pero no se pudo descontar stock: ' || sqlerrm || ']', 500) where id = ped.id;
+    return 'pagado_sin_stock';
+  end;
+  return 'pagado';
+end $$;
+revoke all on function public.pedido_pago_mp(text, text, text, numeric) from public, anon, authenticated;
+grant execute on function public.pedido_pago_mp(text, text, text, numeric) to service_role;
