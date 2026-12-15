@@ -416,3 +416,29 @@ begin
 end $$;
 revoke all on function public.stock_ajustar(uuid, jsonb, text, text) from public, anon;
 grant execute on function public.stock_ajustar(uuid, jsonb, text, text) to authenticated;
+
+-- 14) Gastos (para la caja: compras a proveedores, envíos, alquiler, etc.). Solo el panel.
+create table if not exists public.gastos (
+  id uuid primary key default gen_random_uuid(),
+  fecha date not null default (now() at time zone 'America/Argentina/Buenos_Aires')::date,
+  concepto text not null check (char_length(concepto) between 2 and 120),
+  categoria text not null default 'otros' check (categoria in ('mercaderia', 'envios', 'alquiler', 'servicios', 'publicidad', 'sueldos', 'impuestos', 'comisiones', 'otros')),
+  monto integer not null check (monto > 0 and monto <= 100000000),
+  medio text not null default 'efectivo' check (medio in ('efectivo', 'transferencia', 'mercadopago', 'tarjeta', 'otro')),
+  proveedor text not null default '' check (char_length(proveedor) <= 80),
+  nota text not null default '' check (char_length(nota) <= 300),
+  creado timestamptz not null default now(),
+  usuario uuid default auth.uid()
+);
+alter table public.gastos enable row level security;
+revoke all on public.gastos from anon;
+grant select, insert, update, delete on public.gastos to authenticated;
+drop policy if exists "admin ve gastos" on public.gastos;
+drop policy if exists "admin crea gastos" on public.gastos;
+drop policy if exists "admin edita gastos" on public.gastos;
+drop policy if exists "admin borra gastos" on public.gastos;
+create policy "admin ve gastos" on public.gastos for select to authenticated using (public.es_admin());
+create policy "admin crea gastos" on public.gastos for insert to authenticated with check (public.es_admin());
+create policy "admin edita gastos" on public.gastos for update to authenticated using (public.es_admin()) with check (public.es_admin());
+create policy "admin borra gastos" on public.gastos for delete to authenticated using (public.es_admin());
+create index if not exists gastos_fecha on public.gastos (fecha desc);
