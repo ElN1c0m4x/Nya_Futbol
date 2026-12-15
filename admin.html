@@ -597,7 +597,8 @@
     dibujar();
   }
   function stockTxt(t) {
-    const k = Object.keys(t || {});
+    const orden = [...TALLES.adulto, ...TALLES.nino];
+    const k = Object.keys(t || {}).sort((a, b) => (orden.indexOf(a) + 1 || 99) - (orden.indexOf(b) + 1 || 99));
     return k.length ? k.map((x) => x + ":" + t[x]).join(" · ") : "Stock a confirmar";
   }
   // ---- Gestión: costo, margen y semáforo de stock ----
@@ -744,9 +745,9 @@
     $("sq-guardar").disabled = false;
     if (error) return msg("sq-msg", "No se pudo guardar: " + error.message, "err");
     $("dlg-stock").close();
-    const mov = data?.movidos || [];
-    msg("panel-msg", mov.length ? `${stockProd.nombre}: ` + mov.map((m) => `${m.talle} ${m.q > 0 ? "+" : ""}${m.q}`).join(", ") + "." : "Sin cambios de stock.", "ok");
-    cargar();
+    const mov = data?.movidos || [], nombre = stockProd.nombre;
+    await cargar();
+    msg("panel-msg", mov.length ? `Stock guardado · ${nombre}: ` + mov.map((m) => `${m.talle} ${m.q > 0 ? "+" : ""}${m.q}`).join(", ") + "." : "Sin cambios de stock.", "ok");
   });
 
   ["p-cats", "p-est", "p-stats"].forEach((id) => $(id).addEventListener("click", (e) => {
