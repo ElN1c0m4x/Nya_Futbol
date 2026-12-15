@@ -236,7 +236,7 @@
   .f-talle{min-width:48px;min-height:44px;padding:0 .8em;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:700 .9rem var(--body);cursor:pointer}
   .f-talle[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
   .f-sub{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:4px 0 8px}
-  .f-sub ~ .f-sub{margin-top:18px}
+  .f-grupo + .f-grupo,#f-extra + .f-grupo,.f-grupo + #f-extra > .f-grupo:first-child,#f-extra > .f-grupo + .f-grupo{margin-top:18px}
   .f-note{margin-top:10px;font-size:.78rem;color:var(--muted);line-height:1.45}
   .f-range{display:flex;gap:8px;align-items:center}
   .f-range input{width:100%;min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:500 .9rem var(--body);padding:0 10px}
@@ -676,26 +676,25 @@
         <div class="f-backdrop" id="f-backdrop" hidden></div>
         <aside class="filters" id="filters" aria-label="Filtros del catálogo">
           <div class="f-head"><h3>Filtrar</h3><button type="button" class="f-close" id="f-close" aria-label="Cerrar filtros">&times;</button></div>
-          <div class="f-block f-buscar">
+          <div class="f-block f-buscar" data-f="buscar">
             <label class="f-title" for="f-q">Buscar</label>
             <div class="f-search"><input type="search" id="f-q" placeholder="River, Boca, retro…" autocomplete="off"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
           </div>
-          <div class="f-block min"><button type="button" class="f-title f-tog" aria-expanded="false">Marca</button><div class="f-drop"><ul class="f-list" id="f-marca"></ul></div></div>
-          <div class="f-block min">
+          <div class="f-block min" data-f="marca"><button type="button" class="f-title f-tog" aria-expanded="false">Marca</button><div class="f-drop"><ul class="f-list" id="f-marca"></ul></div></div>
+          <div class="f-block min" data-f="talle">
             <button type="button" class="f-title f-tog" aria-expanded="false">Talle</button>
             <div class="f-drop">
               <div class="f-talles" id="f-talle" role="group" aria-label="Talle"></div>
               <p class="f-note">Adultos hasta XL (calce amplio) · Niños del 8 al 16. El stock por talle se confirma por WhatsApp.</p>
             </div>
           </div>
-          <div class="f-block min"><button type="button" class="f-title f-tog" aria-expanded="false">Precio</button><div class="f-drop"><div id="f-precio"></div></div></div>
+          <div class="f-block min" data-f="precio"><button type="button" class="f-title f-tog" aria-expanded="false">Precio</button><div class="f-drop"><div id="f-precio"></div></div></div>
           <div class="f-block min f-mas">
             <button type="button" class="f-title f-tog" aria-expanded="false">Más filtros</button>
             <div class="f-drop">
-              <p class="f-sub">Categoría</p>
-              <ul class="f-list" id="f-cat"></ul>
-              <p class="f-sub">Más gustados en Instagram</p>
-              <ol class="f-top" id="f-top"></ol>
+              <div class="f-grupo" data-f="categoria"><p class="f-sub">Categoría</p><ul class="f-list" id="f-cat"></ul></div>
+              <div id="f-extra"></div>
+              <div class="f-grupo" data-f="gustados"><p class="f-sub">Más gustados en Instagram</p><ol class="f-top" id="f-top"></ol></div>
             </div>
           </div>
           <div class="f-foot">
@@ -973,6 +972,7 @@
         fotos: Array.isArray(x.fotos) && x.fotos.length ? x.fotos : (x.foto_url ? [x.foto_url] : []), detalle: x.detalle || "",
         talles: x.talles_info || null, tag: x.etiqueta || null, cat: x.categoria, retro: !!x.retro, marca: x.marca || null,
         likes: x.likes || 0, linea: x.linea, precio: typeof x.precio === "number" ? x.precio : null, stock: x.talles || {},
+        extras: x.extras && typeof x.extras === "object" ? x.extras : {},
       }));
     } catch (e) {
       console.warn("Supabase no respondió, uso el catálogo local", e);
@@ -1123,7 +1123,7 @@
   };
   const enTalle = (p, t) => !t || (t === "8–16" ? p.linea === "nino" : p.linea !== "nino");
   const conPrecio = productos.filter((p) => typeof p.precio === "number");
-  const st = { q: "", cat: "todos", marcas: new Set(), talle: null, min: null, max: null, sort: "dest" };
+  const st = { q: "", cat: "todos", marcas: new Set(), talle: null, min: null, max: null, sort: "dest", extra: {} };
 
   const grid = document.getElementById("productos");
   productos.forEach((p, i) => { p.i = i; });
@@ -1154,7 +1154,18 @@
   }
 
   const marcas = [...new Set(productos.map((p) => p.marca || "Varias marcas"))];
+  // Filtros que se prenden/apagan y filtros propios, desde el panel (ajustes.filtros)
+  const FCFG = (() => { try { return JSON.parse(ajustes.filtros || "{}") || {}; } catch (e) { return {}; } })();
+  const OCULTOS = new Set(Array.isArray(FCFG.ocultos) ? FCFG.ocultos : []);
+  const EXTRA = (Array.isArray(FCFG.extra) ? FCFG.extra : [])
+    .filter((f) => f && typeof f.nombre === "string" && f.nombre.trim() && Array.isArray(f.opciones))
+    .map((f) => ({ nombre: f.nombre.trim(), opciones: f.opciones.map(String).filter(Boolean) }))
+    .filter((f) => f.opciones.length);
+  document.querySelectorAll("#filters [data-f]").forEach((el) => { el.hidden = OCULTOS.has(el.dataset.f); });
+  document.querySelector("#filters .f-mas").hidden = OCULTOS.has("categoria") && OCULTOS.has("gustados") && !EXTRA.length;
+  const valorExtra = (p, n) => (p.extras || {})[n];
   const pasa = (p, skip) =>
+    EXTRA.every((f) => skip === "x:" + f.nombre || !(st.extra[f.nombre] && st.extra[f.nombre].size) || st.extra[f.nombre].has(valorExtra(p, f.nombre))) &&
     (skip === "q" || !st.q || norm(p.nombre + " " + p.detalle + " " + (p.marca || "")).includes(norm(st.q))) &&
     (skip === "cat" || enCat(p, st.cat)) &&
     (skip === "marca" || !st.marcas.size || st.marcas.has(p.marca || "Varias marcas")) &&
@@ -1172,6 +1183,12 @@
       .map((m) => [m, productos.filter((p) => pasa(p, "marca") && (p.marca || "Varias marcas") === m).length])
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
       .map(([m, n]) => `<li><button type="button" class="f-opt" role="checkbox" data-marca="${esc(m)}" aria-checked="${st.marcas.has(m)}"><span class="box"></span>${esc(m)}<span class="n">${n}</span></button></li>`).join("");
+    document.getElementById("f-extra").innerHTML = EXTRA.map((f) => `<div class="f-grupo"><p class="f-sub">${esc(f.nombre)}</p><ul class="f-list">${
+      f.opciones.map((o) => {
+        const n = productos.filter((p) => pasa(p, "x:" + f.nombre) && valorExtra(p, f.nombre) === o).length;
+        const on = !!(st.extra[f.nombre] && st.extra[f.nombre].has(o));
+        return `<li><button type="button" class="f-opt" role="checkbox" data-xf="${esc(f.nombre)}" data-xv="${esc(o)}" aria-checked="${on}"><span class="box"></span>${esc(o)}<span class="n">${n}</span></button></li>`;
+      }).join("")}</ul></div>`).join("");
     document.getElementById("f-talle").innerHTML = TALLES.map((t) =>
       `<button type="button" class="f-talle" data-talle="${t}" aria-pressed="${st.talle === t}">${t}</button>`).join("");
   }
@@ -1193,6 +1210,7 @@
     if (st.cat !== "todos") act.push(["cat", (CATS.find((c) => c[0] === st.cat) || [, st.cat])[1]]);
     st.marcas.forEach((m) => act.push(["marca:" + m, m]));
     if (st.talle) act.push(["talle", "Talle " + st.talle]);
+    Object.entries(st.extra).forEach(([n, set]) => set.forEach((v) => act.push(["x:" + JSON.stringify([n, v]), v])));
     document.getElementById("f-active").innerHTML = act.map(([k, t]) =>
       `<button type="button" class="f-pill" data-k="${esc(k)}" aria-label="Quitar filtro ${esc(t)}">${esc(t)}<span aria-hidden="true">&times;</span></button>`).join("");
     const nAct = act.length, badge = document.getElementById("f-badge");
@@ -1203,6 +1221,7 @@
   function limpiar() {
     Object.assign(st, { q: "", cat: "todos", talle: null, min: null, max: null });
     st.marcas.clear();
+    st.extra = {};
     document.getElementById("f-q").value = "";
     fp.querySelectorAll("input").forEach((i) => { i.value = ""; });
     update();
@@ -1215,6 +1234,7 @@
     if (b.dataset.cat) st.cat = b.dataset.cat;
     else if (b.dataset.marca) { const m = b.dataset.marca; st.marcas.has(m) ? st.marcas.delete(m) : st.marcas.add(m); }
     else if (b.dataset.talle) st.talle = st.talle === b.dataset.talle ? null : b.dataset.talle;
+    else if (b.dataset.xf) { const set = st.extra[b.dataset.xf] = st.extra[b.dataset.xf] || new Set(); set.has(b.dataset.xv) ? set.delete(b.dataset.xv) : set.add(b.dataset.xv); }
     else return;
     update();
   });
@@ -1226,6 +1246,7 @@
     if (k === "q") { st.q = ""; document.getElementById("f-q").value = ""; }
     else if (k === "cat") st.cat = "todos";
     else if (k === "talle") st.talle = null;
+    else if (k.startsWith("x:")) { const [n, v] = JSON.parse(k.slice(2)); st.extra[n] && st.extra[n].delete(v); }
     else st.marcas.delete(k.slice(6));
     update();
   });

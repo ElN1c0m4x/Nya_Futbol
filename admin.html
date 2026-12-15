@@ -97,6 +97,8 @@
   .up{display:grid;grid-template-columns:90px 1fr;gap:12px;align-items:center}
   .up img{width:90px;height:110px;object-fit:contain;border-radius:10px;border:1px dashed var(--line)}
   .checker{background:repeating-conic-gradient(#2a2a2e 0 25%,#1c1c1f 0 50%) 0 0/16px 16px}
+  .fl-fila{display:grid;grid-template-columns:minmax(120px,1fr) 2fr auto;gap:8px;align-items:center}
+  @media (max-width:560px){.fl-fila{grid-template-columns:1fr}}
   .colores{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
   .colores input{padding:4px;height:46px;cursor:pointer}
   .datos{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
@@ -125,6 +127,7 @@
       <button type="button" role="tab" aria-selected="true" aria-controls="tab-productos" data-tab="productos">Productos</button>
       <button type="button" role="tab" aria-selected="false" aria-controls="tab-inicio" data-tab="inicio">Inicio (carrusel)</button>
       <button type="button" role="tab" aria-selected="false" aria-controls="tab-clientes" data-tab="clientes">Clientes</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="tab-filtros" data-tab="filtros">Filtros</button>
       <button type="button" role="tab" aria-selected="false" aria-controls="tab-fechas" data-tab="fechas">Fechas especiales</button>
     </div>
     <div id="tab-productos" role="tabpanel">
@@ -163,6 +166,25 @@
       <p class="hint">Fotos e historias que mandan los clientes. Podés elegir varias a la vez: las verticales largas quedan como historia y las demás como foto. Las nuevas aparecen primero. Antes de subir, recortá caras o nombres si el cliente no dio permiso.</p>
       <p class="msg" id="cli-msg"></p>
       <div class="list" id="cli-lista"></div>
+    </div>
+
+    <div id="tab-filtros" role="tabpanel" hidden>
+      <div class="bar"><h2>Filtros del catálogo</h2></div>
+      <p class="hint" style="margin-bottom:14px">Elegí qué filtros ve la gente arriba de los productos y creá filtros propios (por ejemplo Liga, Temporada o Manga). Los filtros propios aparecen en “Más filtros”.</p>
+      <form class="card" id="form-filtros">
+        <div class="field">
+          <label>Filtros que se muestran</label>
+          <div class="list" id="fl-base" style="gap:8px"></div>
+        </div>
+        <div class="field">
+          <label>Filtros propios</label>
+          <p class="hint" style="margin:0 0 10px">Escribí el nombre y las opciones separadas por coma. Después, en cada producto (Editar) elegís qué opción le corresponde.</p>
+          <div id="fl-extra" class="list" style="gap:10px"></div>
+          <button type="button" class="btn btn-ghost" id="fl-agregar" style="margin-top:10px">+ Agregar filtro</button>
+        </div>
+        <button class="btn btn-gold" id="fl-guardar">Guardar</button>
+        <p class="msg" id="fl-msg"></p>
+      </form>
     </div>
 
     <div id="tab-fechas" role="tabpanel" hidden>
@@ -213,6 +235,7 @@
       </div>
       <div class="field"><label for="f-tag">Etiqueta</label><input id="f-tag" maxlength="30" placeholder="Nuevo, Más pedido…"></div>
       <div class="field"><label for="f-ig">Publicación de Instagram (opcional)</label><input id="f-ig" placeholder="Pegá el link del posteo"></div>
+      <div id="f-extras"></div>
       <div class="field"><label class="check"><input type="checkbox" id="f-retro"> Es retro</label></div>
       <div class="field"><label class="check"><input type="checkbox" id="f-activo" checked> Visible en la web</label></div>
       <p class="msg" id="form-msg"></p>
@@ -350,7 +373,7 @@
     $("login").hidden = !!session;
     $("panel").hidden = !session;
     $("salir").hidden = !session;
-    if (session) cargar();
+    if (session) { cargar(); cargarFiltros(true); }
   }
   $("login").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -518,6 +541,7 @@
     $("f-linea").value = p?.linea || "adulto";
     $("f-tag").value = p?.etiqueta || "";
     $("f-ig").value = p?.instagram_post || "";
+    dibujarExtras(p?.extras || {});
     $("f-retro").checked = !!p?.retro;
     $("f-activo").checked = p ? p.activo : true;
     dibujarStock($("f-linea").value, p?.talles);
@@ -579,6 +603,7 @@
         etiqueta: $("f-tag").value.trim() || null,
         instagram_post: (/instagram\.com\/(?:[^/]+\/)?(?:p|reel)\/([\w-]+)/.exec(ig) || [, ig || null])[1],
         retro: $("f-retro").checked,
+        extras: leerExtras(),
         activo: $("f-activo").checked,
         talles,
         fotos: urls,
@@ -607,7 +632,8 @@
     const t = e.target.closest("[data-tab]");
     if (!t) return;
     document.querySelectorAll(".tabs [data-tab]").forEach((b) => b.setAttribute("aria-selected", b === t));
-    ["productos", "inicio", "clientes", "fechas"].forEach((n) => { $("tab-" + n).hidden = t.dataset.tab !== n; });
+    ["productos", "inicio", "clientes", "filtros", "fechas"].forEach((n) => { $("tab-" + n).hidden = t.dataset.tab !== n; });
+    if (t.dataset.tab === "filtros") cargarFiltros();
     if (t.dataset.tab === "clientes" && !clientesCargado) cargarClientes();
     if (t.dataset.tab === "inicio" && !inicioCargado) cargarInicio();
     if (t.dataset.tab === "fechas") cargarTema();
@@ -878,6 +904,69 @@
       msg("cli-form-msg", "No se pudo guardar: " + (err.message || err), "err");
     } finally { $("cli-guardar").disabled = false; }
   });
+
+  // ---- Filtros del catálogo ----
+  const FL_BASE = [["buscar", "Buscar"], ["marca", "Marca"], ["talle", "Talle"], ["precio", "Precio"], ["categoria", "Categoría (en Más filtros)"], ["gustados", "Más gustados en Instagram (en Más filtros)"]];
+  let filtrosCfg = { ocultos: [], extra: [] };
+  async function cargarFiltros(silencioso) {
+    if (!silencioso) msg("fl-msg", "Cargando…");
+    const { data, error } = await sb.from("ajustes").select("valor").eq("clave", "filtros").maybeSingle();
+    if (error) return silencioso || msg("fl-msg", "No se pudo cargar: " + error.message, "err");
+    try { filtrosCfg = Object.assign({ ocultos: [], extra: [] }, JSON.parse(data?.valor || "{}")); } catch (e) { filtrosCfg = { ocultos: [], extra: [] }; }
+    if (silencioso) return;
+    $("fl-base").innerHTML = FL_BASE.map(([k, n]) =>
+      `<label class="check"><input type="checkbox" data-fl="${k}" ${filtrosCfg.ocultos.includes(k) ? "" : "checked"}> ${n}</label>`).join("");
+    $("fl-extra").innerHTML = "";
+    (filtrosCfg.extra || []).forEach((f) => filaFiltro(f.nombre, (f.opciones || []).join(", ")));
+    msg("fl-msg", "");
+  }
+  function filaFiltro(nombre = "", opciones = "") {
+    const d = document.createElement("div");
+    d.className = "fl-fila";
+    d.innerHTML = `<input class="fl-n" maxlength="30" placeholder="Nombre (ej. Liga)" aria-label="Nombre del filtro">
+      <input class="fl-o" maxlength="300" placeholder="Opciones: Premier, La Liga, Serie A" aria-label="Opciones del filtro">
+      <button type="button" class="btn btn-red" data-quitar>Quitar</button>`;
+    d.querySelector(".fl-n").value = nombre;
+    d.querySelector(".fl-o").value = opciones;
+    $("fl-extra").appendChild(d);
+    return d;
+  }
+  $("fl-agregar").addEventListener("click", () => filaFiltro().querySelector(".fl-n").focus());
+  $("fl-extra").addEventListener("click", (e) => { if (e.target.closest("[data-quitar]")) e.target.closest(".fl-fila").remove(); });
+  $("form-filtros").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const ocultos = [...$("fl-base").querySelectorAll("[data-fl]")].filter((i) => !i.checked).map((i) => i.dataset.fl);
+    const extra = [], vistos = new Set();
+    for (const f of $("fl-extra").querySelectorAll(".fl-fila")) {
+      const nombre = f.querySelector(".fl-n").value.trim();
+      const opciones = [...new Set(f.querySelector(".fl-o").value.split(",").map((x) => x.trim()).filter(Boolean))];
+      if (!nombre && !opciones.length) continue;
+      if (!nombre) return msg("fl-msg", "A un filtro le falta el nombre.", "err");
+      if (!opciones.length) return msg("fl-msg", `“${nombre}” necesita al menos una opción.`, "err");
+      if (vistos.has(nombre.toLowerCase())) return msg("fl-msg", `Hay dos filtros llamados “${nombre}”.`, "err");
+      vistos.add(nombre.toLowerCase());
+      extra.push({ nombre, opciones });
+    }
+    $("fl-guardar").disabled = true;
+    msg("fl-msg", "Guardando…");
+    const cfg = { ocultos, extra };
+    const { error } = await sb.from("ajustes").upsert({ clave: "filtros", valor: JSON.stringify(cfg) }, { onConflict: "clave" });
+    $("fl-guardar").disabled = false;
+    if (error) return msg("fl-msg", "No se pudo guardar: " + error.message, "err");
+    filtrosCfg = cfg;
+    msg("fl-msg", extra.length ? "Guardado. Ahora en cada producto (Editar) elegí su opción para los filtros propios." : "Guardado. Ya se ve en la web.", "ok");
+  });
+  function dibujarExtras(valores) {
+    const ex = filtrosCfg.extra || [];
+    $("f-extras").innerHTML = ex.length ? `<div class="row">${ex.map((f, i) =>
+      `<div class="field"><label for="f-x${i}">${esc(f.nombre)}</label><select id="f-x${i}" data-x="${esc(f.nombre)}"><option value="">—</option>${
+        f.opciones.map((o) => `<option value="${esc(o)}" ${valores[f.nombre] === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></div>`).join("")}</div>` : "";
+  }
+  function leerExtras() {
+    const r = {};
+    $("f-extras").querySelectorAll("[data-x]").forEach((sel) => { if (sel.value) r[sel.dataset.x] = sel.value; });
+    return r;
+  }
 
   // ---- Fechas especiales ----
   const FECHAS = [
