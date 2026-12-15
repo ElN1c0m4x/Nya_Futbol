@@ -1528,15 +1528,15 @@
   if (ajustes.mp_activo === "1") {
     document.querySelector('.pay-opts[aria-label="Forma de pago"]').insertAdjacentHTML("afterbegin", '<label><input type="radio" name="pago" value="mercadopago">Mercado Pago</label>');
   }
-  // Vuelta desde Mercado Pago
-  (() => {
+  // Vuelta desde Mercado Pago (al final de la carga, cuando el carrito ya está listo)
+  setTimeout(() => {
     const q = new URLSearchParams(location.search), r = q.get("pago"), cod = q.get("pedido");
     if (!r || !/^NYA-[A-Z0-9]{5}$/.test(cod || "")) return;
     history.replaceState(null, "", location.pathname + location.hash);
     if (r === "ok") { cart = []; saveCart(); toast(`¡Pago aprobado! Pedido ${cod} confirmado. Te escribimos por WhatsApp para coordinar.`); }
     else if (r === "pendiente") toast(`Tu pago del pedido ${cod} está pendiente. Te avisamos cuando se acredite.`);
     else toast(`El pago del pedido ${cod} no se completó. Podés intentar de nuevo o pagar por transferencia.`);
-  })();
+  }, 0);
   $("cart-nombre").addEventListener("input", (e) => { e.target.classList.remove("err"); drawCart(); });
   try { $("cart-nombre").value = localStorage.getItem("nya-nombre") || ""; } catch (e) {}
   // Forma de pago: transferencia (muestra alias/CBU cargados en el panel) u otro medio
@@ -1574,7 +1574,7 @@
   $("cart-open").addEventListener("click", () => { drawCart(); $("cart").showModal(); });
   drawCart();
 
-  let toastT = null;
+  var toastT = null; // var: puede usarse antes de esta línea (aviso de vuelta de Mercado Pago)
   function toast(t) {
     const el = $("toast");
     el.textContent = t;
