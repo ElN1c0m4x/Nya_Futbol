@@ -194,6 +194,15 @@
   .f-badge[hidden]{display:none}
   .f-sort{min-height:42px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:600 .88rem var(--body);padding:0 .9em;max-width:132px;min-width:0}
   .f-active{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .cat-bar{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 14px;margin-bottom:4px;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+  .cat-bar::-webkit-scrollbar{display:none}
+  .cat-chip{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:600 .9rem var(--body);cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s,color .2s,transform .2s}
+  .cat-chip .n{font-size:.75rem;color:var(--muted);font-weight:700}
+  .cat-chip:hover{border-color:var(--gold);transform:translateY(-1px)}
+  .cat-chip[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#1a1408}
+  .cat-chip[aria-pressed="true"] .n{color:rgba(26,20,8,.65)}
+  .cat-chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  @media (min-width:1024px){.cat-bar{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none}}
   .f-active:empty{display:none}
   .f-pill{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:.25em .5em .25em .85em;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);color:var(--text);font:600 .8rem var(--body);cursor:pointer}
   .f-pill span{font-size:1.1rem;line-height:1;color:var(--muted)}
@@ -671,7 +680,6 @@
             <label class="f-title" for="f-q">Buscar</label>
             <div class="f-search"><input type="search" id="f-q" placeholder="River, Boca, retro…" autocomplete="off"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
           </div>
-          <div class="f-block min"><button type="button" class="f-title f-tog" aria-expanded="false">Categorías</button><ul class="f-list" id="f-cat"></ul></div>
           <div class="f-block min"><button type="button" class="f-title f-tog" aria-expanded="false">Marca</button><ul class="f-list" id="f-marca"></ul></div>
           <div class="f-block min">
             <button type="button" class="f-title f-tog" aria-expanded="false">Talle</button>
@@ -686,6 +694,7 @@
           </div>
         </aside>
         <div class="results">
+          <div class="cat-bar" id="f-cat" role="group" aria-label="Categorías"></div>
           <div class="toolbar">
             <p class="f-count"><b id="f-n">24</b> <span>camisetas</span></p>
             <div class="tb-r">
@@ -1147,7 +1156,8 @@
   function drawSide() {
     document.getElementById("f-cat").innerHTML = CATS.map(([id, txt]) => {
       const n = productos.filter((p) => pasa(p, "cat") && enCat(p, id)).length;
-      return `<li><button type="button" class="f-opt" data-cat="${esc(id)}" aria-pressed="${st.cat === id}"><span class="dot"></span>${esc(txt)}<span class="n">${n}</span></button></li>`;
+      if (!n && id !== "todos" && st.cat !== id) return "";
+      return `<button type="button" class="cat-chip" data-cat="${esc(id)}" aria-pressed="${st.cat === id}">${esc(txt)}<span class="n">${n}</span></button>`;
     }).join("");
     document.getElementById("f-marca").innerHTML = marcas
       .map((m) => [m, productos.filter((p) => pasa(p, "marca") && (p.marca || "Varias marcas") === m).length])
@@ -1171,7 +1181,6 @@
     document.getElementById("f-empty").hidden = vis.length > 0;
     const act = [];
     if (st.q) act.push(["q", `“${st.q}”`]);
-    if (st.cat !== "todos") act.push(["cat", CATS.find((c) => c[0] === st.cat)[1]]);
     st.marcas.forEach((m) => act.push(["marca:" + m, m]));
     if (st.talle) act.push(["talle", "Talle " + st.talle]);
     document.getElementById("f-active").innerHTML = act.map(([k, t]) =>
@@ -1198,6 +1207,13 @@
     else if (b.dataset.talle) st.talle = st.talle === b.dataset.talle ? null : b.dataset.talle;
     else return;
     update();
+  });
+  document.getElementById("f-cat").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-cat]");
+    if (!b) return;
+    st.cat = b.dataset.cat;
+    update();
+    document.querySelector('#f-cat [aria-pressed="true"]')?.scrollIntoView({ block: "nearest", inline: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   });
   document.getElementById("f-q").addEventListener("input", (e) => { st.q = e.target.value.trim(); update(); });
   document.getElementById("f-sort").addEventListener("change", (e) => { st.sort = e.target.value; update(); });
