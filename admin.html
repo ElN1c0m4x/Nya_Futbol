@@ -221,6 +221,7 @@
   .tabla th{text-align:left;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800;padding:0 8px 8px}
   .tabla td{padding:8px;border-top:1px solid var(--line);vertical-align:middle}
   .tabla td.n,.tabla th.n{text-align:right;white-space:nowrap}
+  .tabla .ib{display:inline-grid;vertical-align:middle}
   .hb{display:grid;gap:10px}
   .hb-f{display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:center;font-size:.88rem}
   .hb-f i{display:block;height:10px;border-radius:0 4px 4px 0;background:var(--gold);min-width:2px}
@@ -277,6 +278,7 @@
         <button type="button" role="tab" aria-selected="true" aria-controls="tab-productos" data-tab="productos"><svg viewBox="0 0 24 24"><path d="M8 3 4 6v4h3v11h10V10h3V6l-4-3-2 2h-4z"/></svg><span>Productos</span></button>
         <button type="button" role="tab" aria-selected="false" aria-controls="tab-pedidos" data-tab="pedidos"><svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span>Pedidos</span><span class="tab-n" id="ped-badge" hidden></span></button>
         <button type="button" role="tab" aria-selected="false" aria-controls="tab-ventas" data-tab="ventas"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Ventas</span></button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="tab-caja" data-tab="caja"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14.5h2"/></svg><span>Caja y gastos</span></button>
         <p class="side-h">Sitio web</p>
         <button type="button" role="tab" aria-selected="false" aria-controls="tab-inicio" data-tab="inicio"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg><span>Inicio (carrusel)</span></button>
         <button type="button" role="tab" aria-selected="false" aria-controls="tab-clientes" data-tab="clientes"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg><span>Clientes</span></button>
@@ -291,6 +293,29 @@
       </div>
     </aside>
     <div class="contenido">
+    <div id="tab-caja" role="tabpanel" hidden>
+      <div class="bar">
+        <h2>Caja y gastos</h2>
+        <div class="acts"><button class="btn btn-ghost" id="cj-csv">⬇ Excel</button><button class="btn btn-gold" id="cj-nuevo">+ Gasto</button></div>
+      </div>
+      <p class="sub">Lo que entró por ventas (pagadas, enviadas o entregadas) y lo que salió en gastos, por período y por medio de pago.</p>
+      <div class="chips" id="cj-per" role="group" aria-label="Período">
+        <button type="button" class="chip" data-p="hoy" aria-pressed="false">Hoy</button>
+        <button type="button" class="chip" data-p="7" aria-pressed="false">Últimos 7 días</button>
+        <button type="button" class="chip" data-p="mes" aria-pressed="true">Este mes</button>
+        <button type="button" class="chip" data-p="mesant" aria-pressed="false">Mes pasado</button>
+        <button type="button" class="chip" data-p="todo" aria-pressed="false">Todo</button>
+      </div>
+      <div class="stats" id="cj-stats"></div>
+      <p class="hint" id="cj-aviso" hidden></p>
+      <p class="msg" id="cj-msg"></p>
+      <div class="dos">
+        <div class="box"><div class="box-head"><h3>Por medio de pago</h3><small style="color:var(--muted)">Para contar la caja</small></div><div class="box-body" id="cj-medios"></div></div>
+        <div class="box"><div class="box-head"><h3>Gastos por categoría</h3></div><div class="box-body"><div class="hb" id="cj-cats"></div></div></div>
+      </div>
+      <div class="box vt-box"><div class="box-head"><h3>Gastos del período</h3></div><div class="box-body" id="cj-lista"></div></div>
+    </div>
+
     <div id="tab-ventas" role="tabpanel" hidden>
       <div class="bar">
         <h2>Ventas</h2>
@@ -534,6 +559,32 @@
       <p class="msg" id="ini-form-msg"></p>
     </div>
     <div class="dlg-foot"><button type="button" class="btn btn-ghost" data-cerrar>Cancelar</button><button class="btn btn-gold" id="ini-guardar">Guardar</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-gasto" aria-labelledby="g-t">
+  <form id="form-gasto">
+    <div class="dlg-head"><h2 id="g-t">Nuevo gasto</h2><button type="button" class="x" data-cerrar aria-label="Cerrar">&times;</button></div>
+    <div class="dlg-body">
+      <div class="row">
+        <div class="field"><label for="g-fecha">Fecha</label><input id="g-fecha" type="date" required></div>
+        <div class="field"><label for="g-monto">Monto ($)</label><input id="g-monto" type="number" min="1" step="1" inputmode="numeric" required></div>
+      </div>
+      <div class="field"><label for="g-concepto">Concepto</label><input id="g-concepto" maxlength="120" required placeholder="Ej. 10 camisetas Boca, envío Andreani…"></div>
+      <div class="row">
+        <div class="field"><label for="g-cat">Categoría</label><select id="g-cat">
+          <option value="mercaderia">Mercadería (compra a proveedor)</option><option value="envios">Envíos</option><option value="alquiler">Alquiler</option>
+          <option value="servicios">Servicios (luz, internet…)</option><option value="publicidad">Publicidad</option><option value="sueldos">Sueldos</option>
+          <option value="impuestos">Impuestos</option><option value="comisiones">Comisiones (MP, tarjeta…)</option><option value="otros">Otros</option></select></div>
+        <div class="field"><label for="g-medio">Cómo se pagó</label><select id="g-medio"><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option><option value="mercadopago">Mercado Pago</option><option value="tarjeta">Tarjeta</option><option value="otro">Otro</option></select></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="g-prov">Proveedor (opcional)</label><input id="g-prov" maxlength="80"></div>
+        <div class="field"><label for="g-nota">Nota (opcional)</label><input id="g-nota" maxlength="300"></div>
+      </div>
+      <p class="msg" id="g-msg"></p>
+    </div>
+    <div class="dlg-foot"><button type="button" class="btn btn-ghost" data-cerrar>Cancelar</button><button class="btn btn-gold" id="g-guardar">Guardar gasto</button></div>
   </form>
 </dialog>
 
@@ -1098,7 +1149,8 @@
     const t = e.target.closest("[data-tab]");
     if (!t) return;
     document.querySelectorAll(".tabs [data-tab]").forEach((b) => b.setAttribute("aria-selected", b === t));
-    ["productos", "pedidos", "ventas", "inicio", "clientes", "filtros", "fechas"].forEach((n) => { $("tab-" + n).hidden = t.dataset.tab !== n; });
+    ["productos", "pedidos", "ventas", "caja", "inicio", "clientes", "filtros", "fechas"].forEach((n) => { $("tab-" + n).hidden = t.dataset.tab !== n; });
+    if (t.dataset.tab === "caja") cargarCaja();
     if (t.dataset.tab === "pedidos") cargarPedidos();
     if (t.dataset.tab === "ventas") cargarVentas();
     if (t.dataset.tab === "filtros") cargarFiltros();
@@ -1593,15 +1645,15 @@
     msg("vt-msg", "");
     dibujarVentas();
   }
-  function rangoVentas() {
+  function rangoDe(per, primero) {
     const hoy = diaAR(Date.now());
-    if (vtPer === "hoy") return [hoy, hoy];
-    if (vtPer === "7") return [sumaDias(hoy, -6), hoy];
-    if (vtPer === "mes") return [hoy.slice(0, 8) + "01", hoy];
-    if (vtPer === "mesant") { const ini = sumaDias(hoy.slice(0, 8) + "01", -1).slice(0, 8) + "01"; return [ini, sumaDias(hoy.slice(0, 8) + "01", -1)]; }
-    const pri = ventas.length ? diaAR(ventas[ventas.length - 1].creado) : hoy;
-    return [pri, hoy];
+    if (per === "hoy") return [hoy, hoy];
+    if (per === "7") return [sumaDias(hoy, -6), hoy];
+    if (per === "mes") return [hoy.slice(0, 8) + "01", hoy];
+    if (per === "mesant") { const ini = sumaDias(hoy.slice(0, 8) + "01", -1).slice(0, 8) + "01"; return [ini, sumaDias(hoy.slice(0, 8) + "01", -1)]; }
+    return [primero && primero < hoy ? primero : hoy, hoy];
   }
+  const rangoVentas = () => rangoDe(vtPer, ventas.length ? diaAR(ventas[ventas.length - 1].creado) : null);
   // Monto de un pedido: el total si está; si no, la suma de los ítems con precio
   const montoItem = (i) => (i.precio != null ? i.precio * i.q : null);
   function dibujarVentas() {
@@ -1708,6 +1760,121 @@
     dibujarVentas();
   });
   $("vt-recargar").addEventListener("click", cargarVentas);
+
+  // ---- Caja y gastos ----
+  const CAT_GASTO = { mercaderia: "Mercadería", envios: "Envíos", alquiler: "Alquiler", servicios: "Servicios", publicidad: "Publicidad", sueldos: "Sueldos", impuestos: "Impuestos", comisiones: "Comisiones", otros: "Otros" };
+  const MEDIOS = { efectivo: "Efectivo", transferencia: "Transferencia", mercadopago: "Mercado Pago", tarjeta: "Tarjeta", otro: "Otro / a coordinar" };
+  let gastos = [], cjPer = "mes", editGasto = null;
+  const fechaDia = (k) => k.slice(8, 10) + "/" + k.slice(5, 7) + "/" + k.slice(0, 4);
+  async function cargarCaja() {
+    msg("cj-msg", "Cargando…");
+    const [g] = await Promise.all([sb.from("gastos").select("*").order("fecha", { ascending: false }).order("creado", { ascending: false }).limit(5000), cargarVentasSilencioso()]);
+    if (g.error) return msg("cj-msg", "No se pudieron cargar los gastos: " + g.error.message, "err");
+    gastos = g.data;
+    msg("cj-msg", "");
+    dibujarCaja();
+  }
+  async function cargarVentasSilencioso() {
+    const { data, error } = await sb.from("pedidos").select("codigo,creado,estado,canal,pago,entrega,nombre,items,total").in("estado", VENDIDO).order("creado", { ascending: false }).limit(5000);
+    if (!error) ventas = data;
+  }
+  const montoVenta = (v) => (v.total != null ? v.total : (v.items || []).reduce((a, i) => a + (montoItem(i) || 0), 0));
+  function rangoCaja() {
+    const pv = ventas.length ? diaAR(ventas[ventas.length - 1].creado) : null, pg = gastos.length ? gastos[gastos.length - 1].fecha : null;
+    return rangoDe(cjPer, [pv, pg].filter(Boolean).sort()[0]);
+  }
+  function dibujarCaja() {
+    const [ini, fin] = rangoCaja();
+    const vs = ventas.filter((v) => { const d = diaAR(v.creado); return d >= ini && d <= fin; });
+    const gs = gastos.filter((g) => g.fecha >= ini && g.fecha <= fin);
+    const ingresos = vs.reduce((a, v) => a + montoVenta(v), 0), egresos = gs.reduce((a, g) => a + g.monto, 0), res = ingresos - egresos;
+    const merc = gs.filter((g) => g.categoria === "mercaderia").reduce((a, g) => a + g.monto, 0);
+    $("cj-stats").innerHTML = [["Entró (ventas)", pesos(ingresos), "good"], ["Salió (gastos)", pesos(egresos), egresos ? "bad" : ""], ["Resultado", (res < 0 ? "− " : "") + pesos(Math.abs(res)), res > 0 ? "gold" : res < 0 ? "bad" : ""], ["Compra de mercadería", pesos(merc), ""]]
+      .map(([t, n, c]) => `<div class="stat" style="cursor:default"><small>${t}</small><b class="${c}">${n}</b></div>`).join("");
+    const sinPrecio = vs.filter((v) => v.total == null && (v.items || []).some((i) => i.precio == null)).length;
+    $("cj-aviso").hidden = !sinPrecio;
+    $("cj-aviso").textContent = sinPrecio ? `${sinPrecio} venta${sinPrecio > 1 ? "s" : ""} sin precio no suma${sinPrecio > 1 ? "n" : ""} a lo que entró.` : "";
+    // Por medio de pago
+    const med = {};
+    vs.forEach((v) => { const k = v.pago || "otro"; med[k] = med[k] || { e: 0, s: 0 }; med[k].e += montoVenta(v); });
+    gs.forEach((g) => { med[g.medio] = med[g.medio] || { e: 0, s: 0 }; med[g.medio].s += g.monto; });
+    const filasMed = Object.keys(MEDIOS).filter((k) => med[k]);
+    $("cj-medios").innerHTML = filasMed.length ? `<table class="tabla"><thead><tr><th>Medio</th><th class="n">Entró</th><th class="n">Salió</th><th class="n">Neto</th></tr></thead><tbody>${filasMed.map((k) => {
+      const n = med[k].e - med[k].s;
+      return `<tr><td>${MEDIOS[k]}</td><td class="n">${pesos(med[k].e)}</td><td class="n">${pesos(med[k].s)}</td><td class="n"><b style="color:${n < 0 ? "#ff8a80" : "var(--text)"}">${n < 0 ? "− " : ""}${pesos(Math.abs(n))}</b></td></tr>`;
+    }).join("")}</tbody></table>` : '<p class="empty">Sin movimientos de plata en este período.</p>';
+    // Gastos por categoría
+    const cat = {};
+    gs.forEach((g) => { cat[g.categoria] = (cat[g.categoria] || 0) + g.monto; });
+    const cs = Object.entries(cat).sort((a, b) => b[1] - a[1]), mx = Math.max(1, ...cs.map(([, v]) => v));
+    $("cj-cats").innerHTML = cs.length ? cs.map(([k, v]) => `<div class="hb-f"><span>${CAT_GASTO[k]}</span><i style="width:${(v / mx) * 100}%"></i><small>${pesos(v)}</small></div>`).join("") : '<small style="color:var(--muted)">Sin gastos en este período.</small>';
+    // Lista
+    $("cj-lista").innerHTML = gs.length ? `<table class="tabla"><thead><tr><th>Fecha</th><th>Concepto</th><th>Categoría</th><th>Medio</th><th class="n">Monto</th><th></th></tr></thead><tbody>${gs.map((g) => `
+      <tr><td style="white-space:nowrap">${fechaDia(g.fecha)}</td><td>${esc(g.concepto)}${g.proveedor ? `<br><small style="color:var(--muted)">${esc(g.proveedor)}</small>` : ""}${g.nota ? `<br><small style="color:var(--muted)">📝 ${esc(g.nota)}</small>` : ""}</td>
+        <td>${CAT_GASTO[g.categoria]}</td><td>${MEDIOS[g.medio]}</td><td class="n"><b>${pesos(g.monto)}</b></td>
+        <td class="n" style="white-space:nowrap"><button class="ib" data-g-edit="${g.id}" title="Editar" aria-label="Editar gasto">${IC.edit}</button><button class="ib rm" data-g-del="${g.id}" title="Borrar" aria-label="Borrar gasto">${IC.borrar}</button></td></tr>`).join("")}</tbody></table>` :
+      '<p class="empty">No hay gastos en este período. Tocá “+ Gasto” para cargar uno.</p>';
+  }
+  $("cj-per").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-p]");
+    if (!b) return;
+    cjPer = b.dataset.p;
+    $("cj-per").querySelectorAll("[data-p]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    dibujarCaja();
+  });
+  function abrirGasto(g) {
+    editGasto = g || null;
+    $("form-gasto").reset();
+    $("g-t").textContent = g ? "Editar gasto" : "Nuevo gasto";
+    $("g-fecha").value = g ? g.fecha : diaAR(Date.now());
+    $("g-monto").value = g ? g.monto : "";
+    $("g-concepto").value = g ? g.concepto : "";
+    $("g-cat").value = g ? g.categoria : "mercaderia";
+    $("g-medio").value = g ? g.medio : "efectivo";
+    $("g-prov").value = g ? g.proveedor : "";
+    $("g-nota").value = g ? g.nota : "";
+    msg("g-msg", "");
+    $("dlg-gasto").showModal();
+  }
+  $("cj-nuevo").addEventListener("click", () => abrirGasto(null));
+  $("cj-lista").addEventListener("click", async (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const g = gastos.find((x) => x.id === (b.dataset.gEdit || b.dataset.gDel));
+    if (b.dataset.gEdit) return abrirGasto(g);
+    if (b.dataset.gDel) {
+      if (!confirm(`¿Borrar el gasto “${g.concepto}” de ${pesos(g.monto)}? No se puede deshacer.`)) return;
+      const { error } = await sb.from("gastos").delete().eq("id", g.id);
+      if (error) return msg("cj-msg", error.message, "err");
+      msg("cj-msg", "Gasto borrado.", "ok");
+      cargarCaja();
+    }
+  });
+  $("form-gasto").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const monto = parseInt($("g-monto").value, 10);
+    if (!(monto > 0)) return msg("g-msg", "El monto tiene que ser mayor a 0.", "err");
+    const fila = { fecha: $("g-fecha").value, monto, concepto: $("g-concepto").value.trim(), categoria: $("g-cat").value, medio: $("g-medio").value, proveedor: $("g-prov").value.trim(), nota: $("g-nota").value.trim() };
+    if (fila.concepto.length < 2) return msg("g-msg", "Escribí un concepto.", "err");
+    $("g-guardar").disabled = true;
+    const { error } = editGasto ? await sb.from("gastos").update(fila).eq("id", editGasto.id) : await sb.from("gastos").insert(fila);
+    $("g-guardar").disabled = false;
+    if (error) return msg("g-msg", "No se pudo guardar: " + error.message, "err");
+    $("dlg-gasto").close();
+    msg("cj-msg", editGasto ? "Gasto actualizado." : "Gasto guardado.", "ok");
+    cargarCaja();
+  });
+  $("cj-csv").addEventListener("click", () => {
+    const [ini, fin] = rangoCaja();
+    const filas = [["Fecha", "Tipo", "Detalle", "Categoría / canal", "Medio", "Entró", "Salió"]];
+    const mov = [
+      ...ventas.filter((v) => { const d = diaAR(v.creado); return d >= ini && d <= fin; }).map((v) => [diaAR(v.creado), "Venta", `${v.codigo} · ${v.nombre}`, CANAL_TXT[v.canal] || v.canal, MEDIOS[v.pago] || v.pago, montoVenta(v), ""]),
+      ...gastos.filter((g) => g.fecha >= ini && g.fecha <= fin).map((g) => [g.fecha, "Gasto", g.concepto + (g.proveedor ? " · " + g.proveedor : ""), CAT_GASTO[g.categoria], MEDIOS[g.medio], "", g.monto]),
+    ].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map((f) => [fechaDia(f[0]), ...f.slice(1)]);
+    if (!mov.length) return msg("cj-msg", "No hay movimientos de plata en este período.", "err");
+    bajarCSV(`nya-caja-${ini}_a_${fin}.csv`, filas.concat(mov));
+    msg("cj-msg", `Descargado: ${mov.length} movimiento${mov.length > 1 ? "s" : ""}.`, "ok");
+  });
 
   // ---- Exportar a Excel (CSV con ; y BOM, como lo abre Excel en español) ----
   function bajarCSV(nombre, filas) {
