@@ -304,6 +304,10 @@
         <button type="button" class="chip" data-p="mesant" aria-pressed="false">Mes pasado</button>
         <button type="button" class="chip" data-p="todo" aria-pressed="false">Todo</button>
       </div>
+      <div class="acts" style="display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 14px">
+        <button type="button" class="btn btn-ghost" id="vt-csv">⬇ Ventas del período (Excel)</button>
+        <button type="button" class="btn btn-ghost" id="vt-csv-mov">⬇ Movimientos de stock del período (Excel)</button>
+      </div>
       <div class="stats" id="vt-stats"></div>
       <p class="hint" id="vt-aviso"></p>
       <p class="msg" id="vt-msg"></p>
@@ -1583,7 +1587,7 @@
   let ventas = [], vtPer = "mes";
   async function cargarVentas() {
     msg("vt-msg", "Cargando…");
-    const { data, error } = await sb.from("pedidos").select("codigo,creado,estado,canal,pago,items,total").in("estado", VENDIDO).order("creado", { ascending: false }).limit(5000);
+    const { data, error } = await sb.from("pedidos").select("codigo,creado,estado,canal,pago,entrega,nombre,items,total").in("estado", VENDIDO).order("creado", { ascending: false }).limit(5000);
     if (error) return msg("vt-msg", "No se pudieron cargar las ventas: " + error.message, "err");
     ventas = data;
     msg("vt-msg", "");
@@ -1704,6 +1708,48 @@
     dibujarVentas();
   });
   $("vt-recargar").addEventListener("click", cargarVentas);
+
+  // ---- Exportar a Excel (CSV con ; y BOM, como lo abre Excel en español) ----
+  function bajarCSV(nombre, filas) {
+    const celda = (v) => {
+      if (v == null) return "";
+      let t = String(v);
+      if (/^[=+\-@\t\r]/.test(t) && typeof v !== "number") t = "'" + t; // evita fórmulas al abrir en Excel
+      return /[";\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+    };
+    const csv = "\ufeff" + filas.map((f) => f.map(celda).join(";")).join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    a.download = nombre;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  const fechaCSV = (iso) => { const d = diaAR(iso); return d.slice(8, 10) + "/" + d.slice(5, 7) + "/" + d.slice(0, 4); };
+  const horaCSV = (iso) => new Date(iso).toLocaleTimeString("es-AR", { timeZone: "America/Argentina/Buenos_Aires", hour: "2-digit", minute: "2-digit" });
+  $("vt-csv").addEventListener("click", () => {
+    const [ini, fin] = rangoVentas();
+    const vs = ventas.filter((v) => { const d = diaAR(v.creado); return d >= ini && d <= fin; }).slice().reverse();
+    if (!vs.length) return msg("vt-msg", "No hay ventas en este período para exportar.", "err");
+    const filas = [["Fecha", "Hora", "Código", "Canal", "Cliente", "Estado", "Pago", "Entrega", "Producto", "SKU", "Talle", "Cantidad", "Precio unitario", "Subtotal", "Costo unitario", "Ganancia"]];
+    vs.forEach((v) => (v.items || []).forEach((i) => {
+      const c = costos[i.id] || {}, sub = i.precio != null ? i.precio * i.q : null;
+      filas.push([fechaCSV(v.creado), horaCSV(v.creado), v.codigo, CANAL_TXT[v.canal] || v.canal, v.nombre, ESTADO_TXT[v.estado], PAGO_TXT[v.pago] || v.pago,
+        v.entrega === "envio" ? "Envío" : "Retiro", i.nombre, c.sku || "", i.talle, i.q, i.precio, sub, c.costo ?? "", sub != null && c.costo != null ? sub - c.costo * i.q : ""]);
+    }));
+    bajarCSV(`nya-ventas-${ini}_a_${fin}.csv`, filas);
+    msg("vt-msg", `Descargado: ${vs.length} venta${vs.length > 1 ? "s" : ""}.`, "ok");
+  });
+  $("vt-csv-mov").addEventListener("click", async () => {
+    const [ini, fin] = rangoVentas();
+    const desde = new Date(ini + "T00:00:00-03:00").toISOString(), hasta = new Date(sumaDias(fin, 1) + "T00:00:00-03:00").toISOString();
+    const { data, error } = await sb.from("movimientos").select("creado,producto_id,talle,cantidad,stock_despues,tipo,nota").gte("creado", desde).lt("creado", hasta).order("creado").limit(10000);
+    if (error) return msg("vt-msg", "No se pudieron leer los movimientos: " + error.message, "err");
+    if (!data.length) return msg("vt-msg", "No hay movimientos de stock en este período.", "err");
+    const nom = Object.fromEntries(productos.map((p) => [p.id, p]));
+    bajarCSV(`nya-movimientos-${ini}_a_${fin}.csv`, [["Fecha", "Hora", "Producto", "SKU", "Talle", "Movimiento", "Stock después", "Tipo", "Nota"],
+      ...data.map((m) => [fechaCSV(m.creado), horaCSV(m.creado), nom[m.producto_id]?.nombre || "(borrado)", costos[m.producto_id]?.sku || "", m.talle, m.cantidad, m.stock_despues, TIPO_MOV[m.tipo] || m.tipo, m.nota])]);
+    msg("vt-msg", `Descargado: ${data.length} movimiento${data.length > 1 ? "s" : ""}.`, "ok");
+  });
   $("vt-reponer").addEventListener("click", (e) => {
     const b = e.target.closest("[data-stock-vt]");
     if (b) abrirStock(productos.find((x) => x.id === b.dataset.stockVt));
