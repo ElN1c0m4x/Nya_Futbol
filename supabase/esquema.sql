@@ -206,3 +206,7 @@ select * from (values
   (30, 'historia', 'https://eln1c0m4x.github.io/Nya_Futbol/img/clientes/cliente-28.webp', 'Conjunto de un cliente', '', '', '')
 ) v
 where not exists (select 1 from public.clientes);
+
+-- 9) Filtros propios: valores por producto para los filtros que se crean desde el panel
+--    (la lista de filtros y cuáles se muestran se guarda en ajustes, clave "filtros", como JSON)
+alter table public.productos add column if not exists extras jsonb not null default '{}'::jsonb;
