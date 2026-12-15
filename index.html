@@ -398,6 +398,9 @@
   .galeria-local .g1{grid-row:span 2}
   @media (min-width:760px){.galeria-local{grid-template-columns:1.2fr 1fr 1fr;grid-auto-rows:215px}}
   .pay{display:flex;flex-direction:column;gap:8px}
+  .cart-in{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:500 .95rem var(--body);padding:0 12px}
+  .cart-in:focus{outline:none;border-color:var(--gold)}
+  .cart-in.err{border-color:var(--red);animation:shake .4s}
   .pay-opts{display:flex;gap:8px}
   .pay-opts label{position:relative;flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 .6em;border:1px solid var(--line);border-radius:10px;font-size:.85rem;font-weight:700;cursor:pointer;text-align:center}
   .pay-opts input{position:absolute;opacity:0;pointer-events:none}
@@ -890,6 +893,17 @@
   <ul class="cart-list" id="cart-list"></ul>
   <div class="cart-empty" id="cart-empty"><p>Todavía no agregaste camisetas.</p><button type="button" class="btn btn-ghost" data-close>Ver catálogo</button></div>
   <div class="cart-foot" id="cart-foot">
+    <div class="pay">
+      <label class="pm-lbl" for="cart-nombre">Tu nombre</label>
+      <input class="cart-in" id="cart-nombre" maxlength="80" autocomplete="name" placeholder="Para identificar tu pedido">
+    </div>
+    <div class="pay">
+      <p class="pm-lbl">Entrega</p>
+      <div class="pay-opts" role="radiogroup" aria-label="Entrega">
+        <label><input type="radio" name="entrega" value="retiro" checked>Retiro en el local</label>
+        <label><input type="radio" name="entrega" value="envio">Envío</label>
+      </div>
+    </div>
     <div class="pay">
       <p class="pm-lbl">Forma de pago</p>
       <div class="pay-opts" role="radiogroup" aria-label="Forma de pago">
@@ -1414,11 +1428,53 @@
     $("cart-total").innerHTML = conTodo ? fmtPrecio(cart.reduce((a, x) => a + byPost(x.post).precio * x.q, 0)) : '<span class="falta">A confirmar</span>';
     const transf = pagoSel() === "transferencia";
     drawPay(transf);
-    $("cart-send").href = waLink("Hola, vi la web y quiero hacer este pedido:\n" +
-      cart.map((x) => `• ${byPost(x.post).nombre} · Talle ${x.talle} · x${x.q}`).join("\n") +
-      "\nForma de pago: " + (transf ? "Transferencia bancaria" : "Otro medio (a coordinar)") +
-      "\n¿Me pasás el precio final y el envío?");
+    $("cart-send").href = waLink(textoPedido(null));
   }
+  const entregaSel = () => document.querySelector('input[name="entrega"]:checked')?.value || "retiro";
+  function textoPedido(codigo) {
+    const nombre = $("cart-nombre").value.trim();
+    return "Hola, vi la web y quiero hacer este pedido" + (codigo ? ` (${codigo})` : "") + ":\n" +
+      cart.map((x) => `• ${byPost(x.post).nombre} · Talle ${x.talle} · x${x.q}`).join("\n") +
+      (nombre ? "\nNombre: " + nombre : "") +
+      "\nEntrega: " + (entregaSel() === "envio" ? "Envío" : "Retiro en el local") +
+      "\nForma de pago: " + (pagoSel() === "transferencia" ? "Transferencia bancaria" : "Otro medio (a coordinar)") +
+      "\n¿Me pasás el precio final" + (entregaSel() === "envio" ? " y el envío" : "") + "?";
+  }
+  // Al enviar: guarda el pedido en la base (la web solo puede agregar) y lo identifica con un código
+  function codigoPedido() {
+    const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r = crypto.getRandomValues(new Uint8Array(5));
+    return "NYA-" + [...r].map((n) => abc[n % abc.length]).join("");
+  }
+  function guardarPedido(codigo) {
+    const cfg = window.NYA_CONFIG || {};
+    if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) return;
+    const conTodo = cart.every((x) => typeof byPost(x.post).precio === "number");
+    const fila = {
+      codigo, nombre: $("cart-nombre").value.trim().slice(0, 80), entrega: entregaSel(), pago: pagoSel() === "transferencia" ? "transferencia" : "otro",
+      items: cart.slice(0, 30).map((x) => { const p = byPost(x.post); return { id: String(p.post), nombre: p.nombre, talle: x.talle, q: x.q, precio: typeof p.precio === "number" ? p.precio : null }; }),
+      total: conTodo ? cart.reduce((a, x) => a + byPost(x.post).precio * x.q, 0) : null,
+    };
+    // keepalive: se completa aunque se abra WhatsApp enseguida
+    fetch(cfg.supabaseUrl + "/rest/v1/pedidos", { method: "POST", keepalive: true,
+      headers: { apikey: cfg.supabaseAnonKey, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(fila) }).catch(() => {});
+  }
+  $("cart-send").addEventListener("click", (e) => {
+    const n = $("cart-nombre");
+    if (n.value.trim().length < 2) {
+      e.preventDefault();
+      n.classList.remove("err"); void n.offsetWidth; n.classList.add("err");
+      n.focus();
+      toast("Escribí tu nombre para identificar el pedido");
+      return;
+    }
+    const codigo = codigoPedido();
+    guardarPedido(codigo);
+    $("cart-send").href = waLink(textoPedido(codigo));
+    try { localStorage.setItem("nya-nombre", n.value.trim()); } catch (err) {}
+    toast("Pedido " + codigo + " listo · Mandalo por WhatsApp");
+  });
+  $("cart-nombre").addEventListener("input", (e) => { e.target.classList.remove("err"); drawCart(); });
+  try { $("cart-nombre").value = localStorage.getItem("nya-nombre") || ""; } catch (e) {}
   // Forma de pago: transferencia (muestra alias/CBU cargados en el panel) u otro medio
   const PAGO = [["pago_alias", "Alias", true], ["pago_cbu", "CBU / CVU", true], ["pago_titular", "Titular", false], ["pago_banco", "Banco", false]];
   const pagoSel = () => document.querySelector('input[name="pago"]:checked')?.value || "transferencia";
@@ -1430,7 +1486,7 @@
         "<p>Cuando te confirmemos el total, transferí y mandanos el comprobante por WhatsApp.</p>"
       : "<p>Te pasamos las opciones de pago por WhatsApp.</p>";
   }
-  $("cart").addEventListener("change", (e) => { if (e.target.name === "pago") drawCart(); });
+  $("cart").addEventListener("change", (e) => { if (e.target.name === "pago" || e.target.name === "entrega") drawCart(); });
   $("pay-box").addEventListener("click", async (e) => {
     const b = e.target.closest("[data-copy]");
     if (!b) return;

@@ -88,6 +88,22 @@
   .tabs{display:flex;gap:4px;margin-top:22px;border-bottom:1px solid var(--line);overflow-x:auto}
   .tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);font:700 .95rem var(--body);padding:12px 14px;cursor:pointer;white-space:nowrap}
   .tabs button[aria-selected="true"]{color:var(--text);border-color:var(--gold)}
+  .tab-n{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:6px;padding:0 6px;border-radius:999px;background:var(--gold);color:#1a1408;font-size:.72rem;font-weight:800}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+  .chip{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:600 .85rem var(--body);cursor:pointer}
+  .chip[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#1a1408}
+  .ped{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px}
+  .ped.nuevo{border-color:var(--gold)}
+  .ped-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+  .ped-top b{font-size:1.02rem}
+  .ped-top small,.ped small{color:var(--muted);font-size:.8rem}
+  .ped ul{list-style:none;display:grid;gap:4px;font-size:.9rem}
+  .ped-pie{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  .ped-pie select{min-height:38px;width:auto}
+  .ped .btn{min-height:38px;padding:.4em .9em;font-size:.82rem}
+  .est{display:inline-block;padding:.15em .6em;border-radius:999px;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;background:var(--surface-2);color:var(--muted)}
+  .est.nuevo{background:var(--gold);color:#1a1408}.est.pendiente_pago{background:#f2c14e33;color:#f2c14e}.est.pagado{background:#3ecf8e33;color:#3ecf8e}
+  .est.enviado,.est.entregado{background:#6cb2e633;color:#6cb2e6}.est.cancelado{background:#ff6b6b26;color:#ff6b6b}
   .slide-th{width:64px;height:80px;border-radius:8px;position:relative;overflow:hidden;background:linear-gradient(135deg,var(--c1),var(--c2))}
   .slide-th img{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);object-fit:contain}
   .prev{position:relative;height:230px;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,var(--c1,#1446a8),var(--c2,#0a2560));margin-bottom:16px}
@@ -129,11 +145,30 @@
   <section id="panel" hidden>
     <div class="tabs" role="tablist" aria-label="Secciones del panel">
       <button type="button" role="tab" aria-selected="true" aria-controls="tab-productos" data-tab="productos">Productos</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="tab-pedidos" data-tab="pedidos">Pedidos<span class="tab-n" id="ped-badge" hidden></span></button>
       <button type="button" role="tab" aria-selected="false" aria-controls="tab-inicio" data-tab="inicio">Inicio (carrusel)</button>
       <button type="button" role="tab" aria-selected="false" aria-controls="tab-clientes" data-tab="clientes">Clientes</button>
       <button type="button" role="tab" aria-selected="false" aria-controls="tab-filtros" data-tab="filtros">Filtros</button>
       <button type="button" role="tab" aria-selected="false" aria-controls="tab-fechas" data-tab="fechas">Fechas especiales</button>
     </div>
+    <div id="tab-pedidos" role="tabpanel" hidden>
+      <div class="bar">
+        <h2>Pedidos <small id="ped-total" style="font:600 .9rem var(--body);color:var(--muted)"></small></h2>
+        <button class="btn btn-ghost" id="ped-recargar">Actualizar</button>
+      </div>
+      <p class="hint">Los pedidos que arman en el carrito de la web. Cada uno tiene un código (ej. NYA-7K2QX) que también llega en el mensaje de WhatsApp, así sabés cuál es cuál.</p>
+      <div class="chips" id="ped-filtro" role="group" aria-label="Filtrar pedidos">
+        <button type="button" class="chip" data-f="activos" aria-pressed="true">Por atender</button>
+        <button type="button" class="chip" data-f="nuevo" aria-pressed="false">Nuevos</button>
+        <button type="button" class="chip" data-f="pendiente_pago" aria-pressed="false">Esperando pago</button>
+        <button type="button" class="chip" data-f="pagado" aria-pressed="false">Pagados</button>
+        <button type="button" class="chip" data-f="cerrados" aria-pressed="false">Entregados / cancelados</button>
+        <button type="button" class="chip" data-f="todos" aria-pressed="false">Todos</button>
+      </div>
+      <p class="msg" id="ped-msg"></p>
+      <div class="list" id="ped-lista"></div>
+    </div>
+
     <div id="tab-productos" role="tabpanel">
     <div class="bar">
       <h2>Productos <small id="total" style="font:600 .9rem var(--body);color:var(--muted)"></small></h2>
@@ -382,7 +417,7 @@
     $("login").hidden = !!session;
     $("panel").hidden = !session;
     $("salir").hidden = !session;
-    if (session) { cargar(); cargarFiltros(true); }
+    if (session) { cargar(); cargarFiltros(true); cargarPedidos(true); }
   }
   $("login").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -677,7 +712,8 @@
     const t = e.target.closest("[data-tab]");
     if (!t) return;
     document.querySelectorAll(".tabs [data-tab]").forEach((b) => b.setAttribute("aria-selected", b === t));
-    ["productos", "inicio", "clientes", "filtros", "fechas"].forEach((n) => { $("tab-" + n).hidden = t.dataset.tab !== n; });
+    ["productos", "pedidos", "inicio", "clientes", "filtros", "fechas"].forEach((n) => { $("tab-" + n).hidden = t.dataset.tab !== n; });
+    if (t.dataset.tab === "pedidos") cargarPedidos();
     if (t.dataset.tab === "filtros") cargarFiltros();
     if (t.dataset.tab === "clientes" && !clientesCargado) cargarClientes();
     if (t.dataset.tab === "inicio" && !inicioCargado) cargarInicio();
@@ -948,6 +984,89 @@
     } catch (err) {
       msg("cli-form-msg", "No se pudo guardar: " + (err.message || err), "err");
     } finally { $("cli-guardar").disabled = false; }
+  });
+
+  // ---- Pedidos del carrito de la web ----
+  const ESTADOS = [["nuevo", "Nuevo"], ["pendiente_pago", "Esperando pago"], ["pagado", "Pagado"], ["enviado", "Enviado"], ["entregado", "Entregado"], ["cancelado", "Cancelado"]];
+  const ESTADO_TXT = Object.fromEntries(ESTADOS);
+  let pedidos = [], pedFiltro = "activos";
+  const fechaHora = (iso) => new Date(iso).toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  async function cargarPedidos(silencioso) {
+    if (!silencioso) msg("ped-msg", "Cargando…");
+    const { data, error } = await sb.from("pedidos").select("*").order("creado", { ascending: false }).limit(300);
+    if (error) return silencioso || msg("ped-msg", "No se pudieron cargar los pedidos: " + error.message, "err");
+    pedidos = data;
+    const nuevos = pedidos.filter((x) => x.estado === "nuevo").length;
+    $("ped-badge").hidden = !nuevos; $("ped-badge").textContent = nuevos;
+    if (!silencioso) msg("ped-msg", "");
+    dibujarPedidos();
+  }
+  function pasaFiltro(x) {
+    if (pedFiltro === "todos") return true;
+    if (pedFiltro === "activos") return !["entregado", "cancelado"].includes(x.estado);
+    if (pedFiltro === "cerrados") return ["entregado", "cancelado"].includes(x.estado);
+    return x.estado === pedFiltro;
+  }
+  const totalPedido = (x) => x.total != null ? pesos(x.total) : "A confirmar";
+  function resumenPedido(x) {
+    return `Pedido ${x.codigo} · ${fechaHora(x.creado)}\n` +
+      (x.items || []).map((i) => `• ${i.nombre} · Talle ${i.talle} · x${i.q}${i.precio != null ? " · " + pesos(i.precio * i.q) : ""}`).join("\n") +
+      `\nEntrega: ${x.entrega === "envio" ? "Envío" : "Retiro en el local"}\nPago: ${x.pago === "transferencia" ? "Transferencia" : "A coordinar"}\nTotal: ${totalPedido(x)}\nEstado: ${ESTADO_TXT[x.estado]}`;
+  }
+  function dibujarPedidos() {
+    const vis = pedidos.filter(pasaFiltro);
+    $("ped-total").textContent = `(${pedidos.length})`;
+    $("ped-lista").innerHTML = vis.length ? vis.map((x) => `
+      <article class="ped ${x.estado === "nuevo" ? "nuevo" : ""}">
+        <div class="ped-top">
+          <div><b>${esc(x.codigo)}</b> · ${esc(x.nombre)} <span class="est ${x.estado}">${ESTADO_TXT[x.estado]}</span></div>
+          <small>${fechaHora(x.creado)}</small>
+        </div>
+        <ul>${(x.items || []).map((i) => `<li>${esc(i.nombre)} · Talle <b>${esc(i.talle)}</b> · x${Number(i.q) || 0}${i.precio != null ? " · " + pesos(i.precio * i.q) : ""}</li>`).join("")}</ul>
+        <small>${x.entrega === "envio" ? "📦 Envío" : "🏬 Retiro en el local"} · ${x.pago === "transferencia" ? "Transferencia" : "Pago a coordinar"} · Total <b style="color:var(--text)">${totalPedido(x)}</b></small>
+        <div class="ped-pie">
+          <label class="sr" for="est-${x.id}">Estado</label>
+          <select id="est-${x.id}" data-estado="${x.id}">${ESTADOS.map(([k, t]) => `<option value="${k}" ${k === x.estado ? "selected" : ""}>${t}</option>`).join("")}</select>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-ghost" data-copiar="${x.id}">Copiar resumen</button>
+            <button class="btn btn-red" data-borrar="${x.id}" title="Para pedidos de prueba o spam">Borrar</button>
+          </div>
+        </div>
+      </article>`).join("") : `<p class="empty">${pedidos.length ? "No hay pedidos en este filtro." : "Todavía no llegaron pedidos desde la web."}</p>`;
+  }
+  $("ped-filtro").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-f]");
+    if (!b) return;
+    pedFiltro = b.dataset.f;
+    $("ped-filtro").querySelectorAll("[data-f]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    dibujarPedidos();
+  });
+  $("ped-recargar").addEventListener("click", () => cargarPedidos());
+  $("ped-lista").addEventListener("change", async (e) => {
+    const sel = e.target.closest("[data-estado]");
+    if (!sel) return;
+    const x = pedidos.find((p) => p.id === sel.dataset.estado);
+    const { error } = await sb.from("pedidos").update({ estado: sel.value, actualizado: new Date().toISOString() }).eq("id", x.id);
+    if (error) { msg("ped-msg", "No se pudo cambiar el estado: " + error.message, "err"); sel.value = x.estado; return; }
+    x.estado = sel.value;
+    msg("ped-msg", `${x.codigo}: ${ESTADO_TXT[x.estado]}.`, "ok");
+    cargarPedidos(true);
+  });
+  $("ped-lista").addEventListener("click", async (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const x = pedidos.find((p) => p.id === (b.dataset.copiar || b.dataset.borrar));
+    if (b.dataset.copiar) {
+      try { await navigator.clipboard.writeText(resumenPedido(x)); msg("ped-msg", "Resumen copiado. Pegalo en WhatsApp.", "ok"); }
+      catch (err) { msg("ped-msg", "No se pudo copiar.", "err"); }
+    }
+    if (b.dataset.borrar) {
+      if (!confirm(`¿Borrar el pedido ${x.codigo}? Usalo solo para pruebas o spam: no se puede deshacer.`)) return;
+      const { error } = await sb.from("pedidos").delete().eq("id", x.id);
+      if (error) return msg("ped-msg", error.message, "err");
+      msg("ped-msg", "Pedido borrado.", "ok");
+      cargarPedidos(true);
+    }
   });
 
   // ---- Filtros del catálogo ----
