@@ -1916,17 +1916,50 @@
     medir(); addEventListener("resize", medir);
     const COL = colores || { nieve: ["#ffffff"], confeti: ["#d4a64a", "#f4f1ea", "#ffd34d", "#e2b75c", "#ff6b6b", "#6cb2e6"], huevos: ["#f7b6c8", "#b8e0d2", "#fde2a7", "#c9b8f0", "#a8d8f0"] }[tipo];
     const sube = tipo === "globos";
-    const R = { nieve: [1.2, 2.6], huevos: [5, 4], corazones: [5, 4], pelotas: [5, 3], flores: [5, 3], globos: [9, 5] }[tipo] || [4, 4];
+    const R = { nieve: [3.5, 6.5], huevos: [5, 4], corazones: [5, 4], pelotas: [5, 3], flores: [5, 3], globos: [9, 5] }[tipo] || [4, 4];
     const V = { nieve: [0.4, 0.9], huevos: [0.6, 0.7], corazones: [0.6, 0.7], pelotas: [0.7, 0.8], flores: [0.5, 0.7], globos: [0.5, 0.6] }[tipo] || [1, 1.4];
     const nueva = (ini) => ({
       x: Math.random() * W, y: ini ? Math.random() * H : sube ? H + 30 : -20,
       r: R[0] + Math.random() * R[1], vy: (V[0] + Math.random() * V[1]) * (sube ? -1 : 1),
-      vx: (Math.random() - 0.5) * 0.6, a: Math.random() * 6.28, va: (Math.random() - 0.5) * (sube ? 0.02 : 0.08),
-      col: COL[Math.floor(Math.random() * COL.length)], o: tipo === "nieve" ? 0.35 + Math.random() * 0.5 : 0.85,
+      vx: (Math.random() - 0.5) * 0.6, a: Math.random() * 6.28, va: (Math.random() - 0.5) * (sube ? 0.02 : tipo === "nieve" ? 0.03 : 0.08),
+      col: COL[Math.floor(Math.random() * COL.length)], o: tipo === "nieve" ? 0.45 + Math.random() * 0.5 : 0.85,
+      // nieve: 4 diseños de copo + puntitos chicos (más lejos) para dar profundidad
+      v: Math.random() < 0.3 ? -1 : Math.floor(Math.random() * 4),
+    });
+    // Copos dibujados una sola vez en lienzos chicos y después solo se copian (rinde mejor que dibujar líneas en cada cuadro)
+    const copos = tipo !== "nieve" ? [] : [0, 1, 2, 3].map((v) => {
+      const L = 64, Rr = 28, k = document.createElement("canvas");
+      k.width = k.height = L;
+      const g = k.getContext("2d");
+      g.translate(L / 2, L / 2); g.strokeStyle = g.fillStyle = "#fff"; g.lineCap = g.lineJoin = "round"; g.lineWidth = 2.6;
+      g.shadowColor = "rgba(30,60,100,.55)"; g.shadowBlur = 3; // se ven también sobre fondos blancos
+      const linea = (x1, y1, x2, y2) => { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
+      for (let i = 0; i < 6; i++) {
+        g.save(); g.rotate(i * Math.PI / 3);
+        if (v === 0) { // clásico: brazo con dos pares de ramitas
+          linea(0, 0, 0, -Rr);
+          [[0.42, 0.3], [0.7, 0.22]].forEach(([d, b]) => { linea(0, -Rr * d, -Rr * b, -Rr * (d + b)); linea(0, -Rr * d, Rr * b, -Rr * (d + b)); });
+        } else if (v === 1) { // estrella: brazo, travesaño y punta redonda
+          linea(0, -Rr * 0.18, 0, -Rr * 0.82); linea(-Rr * 0.16, -Rr * 0.52, Rr * 0.16, -Rr * 0.52);
+          g.beginPath(); g.arc(0, -Rr * 0.9, 3, 0, 6.28); g.fill();
+        } else if (v === 2) { // placa: hexágono al centro y una V grande
+          linea(0, -Rr * 0.36, 0, -Rr); linea(0, -Rr * 0.66, -Rr * 0.26, -Rr * 0.9); linea(0, -Rr * 0.66, Rr * 0.26, -Rr * 0.9);
+          const a = Math.PI / 6; linea(Math.sin(a) * Rr * 0.4, -Math.cos(a) * Rr * 0.4, -Math.sin(a) * Rr * 0.4, -Math.cos(a) * Rr * 0.4);
+        } else { // helecho: muchas ramitas que se achican hacia la punta
+          linea(0, 0, 0, -Rr);
+          [[0.28, 0.24], [0.48, 0.2], [0.66, 0.15], [0.82, 0.1]].forEach(([d, b]) => { linea(0, -Rr * d, -Rr * b, -Rr * (d + b * 0.9)); linea(0, -Rr * d, Rr * b, -Rr * (d + b * 0.9)); });
+        }
+        g.restore();
+      }
+      if (v === 1) { g.beginPath(); g.arc(0, 0, 4, 0, 6.28); g.fill(); }
+      return k;
     });
     const ps = Array.from({ length: innerWidth < 700 ? (sube ? 12 : 26) : (sube ? 20 : 50) }, () => nueva(true));
     const forma = {
-      nieve: (p) => { ctx.beginPath(); ctx.arc(0, 0, p.r, 0, 6.28); ctx.fill(); },
+      nieve: (p) => {
+        if (p.v < 0) { ctx.beginPath(); ctx.arc(0, 0, p.r * 0.35, 0, 6.28); ctx.fill(); return; }
+        const t = p.r * 2.3; ctx.drawImage(copos[p.v], -t / 2, -t / 2, t, t);
+      },
       huevos: (p) => { ctx.beginPath(); ctx.ellipse(0, 0, p.r * 0.78, p.r, 0, 0, 6.28); ctx.fill(); ctx.fillStyle = "rgba(255,255,255,.65)"; ctx.fillRect(-p.r * 0.7, -1, p.r * 1.4, 2); },
       corazones: (p) => { const r = p.r; ctx.beginPath(); ctx.moveTo(0, r * 0.35); ctx.bezierCurveTo(-r * 1.2, -r * 0.5, -r * 0.4, -r * 1.3, 0, -r * 0.5); ctx.bezierCurveTo(r * 0.4, -r * 1.3, r * 1.2, -r * 0.5, 0, r * 0.35); ctx.fill(); },
       pelotas: (p) => { ctx.beginPath(); ctx.arc(0, 0, p.r, 0, 6.28); ctx.fill(); ctx.fillStyle = "#1a1a1a"; ctx.beginPath(); for (let k = 0; k < 5; k++) { const an = k * 1.2566 - 1.5708; ctx.lineTo(Math.cos(an) * p.r * 0.42, Math.sin(an) * p.r * 0.42); } ctx.fill(); },
