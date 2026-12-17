@@ -334,7 +334,8 @@
   .card-acts{margin-top:auto;display:flex;gap:8px}
   .card-acts .btn{margin:0}
   .card-acts .btn-gold{flex:1}
-  .card-acts .add{flex:none;width:42px;padding:0}
+  .card-acts .add{flex:1;gap:8px;white-space:nowrap}
+  @media (max-width:560px){.card-acts .ac-txt{display:none}}
 
   /* Ficha de producto + guía de talles */
   dialog{color:var(--text)}
@@ -661,7 +662,7 @@
   <div class="wrap">
     <a class="logo" href="#inicio" aria-label="NYA Fútbol, inicio">NYA<span>FÚTBOL</span></a>
     <nav aria-label="Secciones">
-      <a href="#destacados">Camisetas</a>
+      <a href="#destacados">Catálogo</a>
       <a href="#envios">Envíos y pagos</a>
       <a href="#clientes">Clientes</a>
       <a href="#local">Local</a>
@@ -695,7 +696,7 @@
     <div class="wrap wrap-wide">
       <p class="kicker">Últimos ingresos · Stock limitado</p>
       <h2>Catálogo</h2>
-      <p class="lead">Filtrá por club, marca o talle. Tocá “Consultar” y te respondemos por WhatsApp con precio y talles disponibles.</p>
+      <p class="lead">Filtrá por club, marca o talle. Tocá una camiseta para ver talles y sumarla al carrito.</p>
       <div class="shop">
         <div class="f-backdrop" id="f-backdrop" hidden></div>
         <aside class="filters" id="filters" aria-label="Filtros del catálogo">
@@ -1185,7 +1186,7 @@
         <h3>${esc(p.nombre)}</h3>
         <p class="meta">${esc(p.detalle)} · ${tallesTxt(p)}</p>
         <p class="price">${typeof p.precio === "number" ? fmtPrecio(p.precio) + (descTransf() ? `<span class="precio-tr">${fmtPrecio(conDesc(p.precio))} con transferencia</span>` : "") : '<span class="falta">Precio a confirmar</span>'}</p>
-        <div class="card-acts"><a class="btn btn-gold" href="${waLink("Hola, vi la web y quería consultar por " + p.nombre)}" target="_blank" rel="noopener">Consultar</a><button type="button" class="btn btn-ghost add" data-open="${i}" aria-label="Agregar ${esc(p.nombre)} al carrito"><svg class="ico"><use href="#i-cart"/></svg></button></div>
+        <div class="card-acts"><button type="button" class="btn btn-gold add" data-open="${i}" aria-label="Agregar ${esc(p.nombre)} al carrito"><svg class="ico"><use href="#i-cart"/></svg> Agregar<span class="ac-txt"> al carrito</span></button></div>
         ${p.ig ? `<a class="ig" href="https://www.instagram.com/nya_futbol/p/${esc(p.ig)}/" target="_blank" rel="noopener">Ver en Instagram</a>` : ""}
       </div>
     </article>`).join("");
