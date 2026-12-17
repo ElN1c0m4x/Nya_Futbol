@@ -240,13 +240,21 @@
   .f-note{margin-top:10px;font-size:.78rem;color:var(--muted);line-height:1.45}
   .f-range{display:flex;gap:8px;align-items:center}
   .f-range input{width:100%;min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:500 .9rem var(--body);padding:0 10px}
-  .f-top{list-style:none;display:grid;gap:10px}
-  .f-top button{width:100%;display:flex;gap:12px;align-items:center;padding:0;border:0;background:none;color:var(--text);text-align:left;cursor:pointer;font:inherit}
-  .f-top img{width:54px;height:54px;border-radius:8px;object-fit:cover;flex:none;background:var(--surface-2)}
-  .f-top b{display:block;font-size:.86rem;line-height:1.25}
-  .f-top small{font-size:.76rem;color:var(--muted)}
-  .f-top small::before{content:"♥ ";color:var(--red)}
-  .f-top button:hover b{color:var(--gold)}
+  .ig-top-box{margin-top:36px;padding-top:28px;border-top:1px solid var(--line)}
+  .ig-top-box h3{font-family:var(--display);text-transform:uppercase;font-size:1.4rem;letter-spacing:.02em}
+  .ig-top-sub{color:var(--muted);font-size:.88rem;margin:6px 0 16px}
+  .ig-top-sub a{color:var(--gold)}
+  .ig-top{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;counter-reset:top}
+  @media (min-width:720px){.ig-top{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .ig-top li{counter-increment:top}
+  .ig-top button{position:relative;width:100%;display:flex;flex-direction:column;gap:8px;padding:0;border:0;background:none;color:var(--text);text-align:left;cursor:pointer;font:inherit}
+  .ig-top button::before{content:counter(top);position:absolute;top:8px;left:8px;z-index:1;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#1a1408;font:800 .8rem var(--body)}
+  .ig-top img{width:100%;aspect-ratio:1;border-radius:12px;object-fit:cover;background:var(--surface-2);border:1px solid var(--line);transition:transform .25s,border-color .25s}
+  .ig-top b{display:block;font-size:.88rem;line-height:1.25}
+  .ig-top small{font-size:.8rem;color:var(--muted)}
+  .ig-top small::before{content:"♥ ";color:var(--red)}
+  .ig-top button:hover img,.ig-top button:focus-visible img{transform:translateY(-3px);border-color:var(--gold)}
+  .ig-top button:hover b{color:var(--gold)}
   .f-foot{position:sticky;bottom:0;display:flex;gap:10px;padding:14px 0 calc(14px + env(safe-area-inset-bottom));background:var(--surface)}
   .f-foot .btn{flex:1;min-height:48px}
   .card .marca{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
@@ -520,8 +528,6 @@
   .f-talle[aria-pressed="true"]{animation:pop .3s}
   .f-pill{animation:pop .25s;transition:border-color .2s}
   .f-pill:hover{border-color:#ff8a80}
-  .f-top button{transition:transform .2s}
-  .f-top button:hover{transform:translateX(4px)}
   .search-in,.f-search input{transition:border-color .2s,box-shadow .2s}
   .f-search input:focus{box-shadow:0 0 0 4px rgba(212,166,74,.15)}
   .pm[open]{animation:pmIn .4s cubic-bezier(.2,.8,.2,1)}
@@ -712,7 +718,6 @@
             <div class="f-drop">
               <div class="f-grupo" data-f="categoria"><p class="f-sub">Categoría</p><ul class="f-list" id="f-cat"></ul></div>
               <div id="f-extra"></div>
-              <div class="f-grupo" data-f="gustados"><p class="f-sub">Más gustados en Instagram</p><ol class="f-top" id="f-top"></ol></div>
             </div>
           </div>
           <div class="f-foot">
@@ -772,7 +777,7 @@
   <section id="clientes">
     <div class="wrap">
       <p class="kicker">Lo que dicen</p>
-      <h2>Clientes NYA</h2>
+      <h2>Clientes NYA Fútbol</h2>
       <p class="lead">Fotos e historias de clientes con sus camisetas. Arrastrá para recorrerlas o tocá una para pasar a la siguiente.</p>
     </div>
     <div class="cl-track" id="cl-track" aria-roledescription="carrusel" aria-label="Fotos e historias de clientes"></div>
@@ -821,6 +826,11 @@
         <a class="btn btn-gold js-wa" data-msg="Hola, vi la web y quería hacer una consulta" href="#"><svg class="ico"><use href="#i-wa"/></svg>WhatsApp</a>
         <a class="btn btn-ghost" href="https://www.instagram.com/nya_futbol/" target="_blank" rel="noopener"><svg class="ico"><use href="#i-ig"/></svg>Instagram</a>
       </div>
+      <div class="ig-top-box" id="ig-top-box">
+        <h3>Más gustados en Instagram</h3>
+        <p class="ig-top-sub">Las publicaciones de <a href="https://www.instagram.com/nya_futbol/" target="_blank" rel="noopener">@nya_futbol</a> con más me gusta. Tocá una para verla.</p>
+        <ol class="ig-top" id="f-top"></ol>
+      </div>
     </div>
   </section>
 </main>
@@ -840,7 +850,7 @@
         <h3>Tienda</h3>
         <ul>
           <li><a href="#destacados">Catálogo</a></li>
-          <li><a href="#clientes">Clientes NYA</a></li>
+          <li><a href="#clientes">Clientes NYA Fútbol</a></li>
           <li><a href="#local">Nuestro local</a></li>
           <li><a href="#contacto">Contacto</a></li>
         </ul>
@@ -1201,7 +1211,8 @@
     .map((f) => ({ nombre: f.nombre.trim(), opciones: f.opciones.map(String).filter(Boolean) }))
     .filter((f) => f.opciones.length);
   document.querySelectorAll("#filters [data-f]").forEach((el) => { el.hidden = OCULTOS.has(el.dataset.f); });
-  document.querySelector("#filters .f-mas").hidden = OCULTOS.has("categoria") && OCULTOS.has("gustados") && !EXTRA.length;
+  document.querySelector("#filters .f-mas").hidden = OCULTOS.has("categoria") && !EXTRA.length;
+  $("ig-top-box").hidden = OCULTOS.has("gustados");
   const valorExtra = (p, n) => (p.extras || {})[n];
   const pasa = (p, skip) =>
     EXTRA.every((f) => skip === "x:" + f.nombre || !(st.extra[f.nombre] && st.extra[f.nombre].size) || st.extra[f.nombre].has(valorExtra(p, f.nombre))) &&
@@ -1345,15 +1356,11 @@
 
   // Más gustados
   document.getElementById("f-top").innerHTML = [...productos].sort((a, b) => b.likes - a.likes).slice(0, 4).map((p) => `
-    <li><button type="button" data-go="${p.post}"><img src="${esc(p.foto)}" alt="" loading="lazy" decoding="async"><span><b>${esc(p.nombre)}</b><small>${fmtLikes(p.likes)}</small></span></button></li>`).join("");
+    <li><button type="button" data-go="${p.post}"><img src="${esc(p.foto)}" alt="" loading="lazy" decoding="async"><span><b>${esc(p.nombre)}</b><small>${fmtLikes(p.likes)} me gusta</small></span></button></li>`).join("");
   document.getElementById("f-top").addEventListener("click", (e) => {
     const id = e.target.closest("button")?.dataset.go;
-    if (!id) return;
-    limpiar();
-    if (side.classList.contains("open")) panel(false);
-    const c = document.getElementById("p-" + id);
-    c.scrollIntoView({ behavior: "smooth", block: "center" });
-    c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash");
+    const i = productos.findIndex((p) => String(p.post) === id);
+    if (i >= 0) abrirFicha(i);
   });
 
   update();
@@ -1636,7 +1643,6 @@
     { tipo: "historia", img: "img/clientes/cliente-01.webp", alt: "Camiseta retro de River de un cliente" },
     { tipo: "foto", img: "img/clientes/cliente-02.webp", alt: "Cliente con camisetas del Milan" },
     { tipo: "historia", img: "img/clientes/cliente-03.webp", alt: "Camisetas del Liverpool de un cliente" },
-    { tipo: "texto", texto: "Un lujo amigo", autor: "@ezequielgomez.23", fuente: "Historia en Instagram" },
     { tipo: "historia", img: "img/clientes/cliente-04.webp", alt: "Camiseta retro de Boca de un cliente" },
     { tipo: "foto", img: "img/clientes/cliente-05.webp", alt: "Cliente con la camiseta de Alemania" },
     { tipo: "historia", img: "img/clientes/cliente-06.webp", alt: "Camisetas de River de un cliente" },
@@ -1646,7 +1652,6 @@
     { tipo: "historia", img: "img/clientes/cliente-10.webp", alt: "Camiseta del Real Madrid de un cliente" },
     { tipo: "foto", img: "img/clientes/cliente-11.webp", alt: "Cliente con la camiseta de Brasil" },
     { tipo: "historia", img: "img/clientes/cliente-12.webp", alt: "Campera de River de un cliente" },
-    { tipo: "texto", texto: "Gracias como siempre amigo", autor: "@gabiromerol10", fuente: "Historia en Instagram" },
     { tipo: "historia", img: "img/clientes/cliente-13.webp", alt: "Clienta con la camiseta del Manchester United" },
     { tipo: "historia", img: "img/clientes/cliente-14.webp", alt: "Camiseta del Santos de un cliente" },
     { tipo: "foto", img: "img/clientes/cliente-15.webp", alt: "Cliente con la camiseta de San Lorenzo" },
@@ -1656,7 +1661,6 @@
     { tipo: "historia", img: "img/clientes/cliente-19.webp", alt: "Camiseta de River de un cliente" },
     { tipo: "historia", img: "img/clientes/cliente-20.webp", alt: "Camisetas retro de un cliente" },
     { tipo: "historia", img: "img/clientes/cliente-21.webp", alt: "Camisetas de un cliente" },
-    { tipo: "texto", texto: "Que bestialidad esa de River 😍🔥", autor: "@ezfon1980", fuente: "Comentario en Instagram" },
     { tipo: "historia", img: "img/clientes/cliente-22.webp", alt: "Camiseta del Chelsea de un cliente" },
     { tipo: "historia", img: "img/clientes/cliente-23.webp", alt: "Campera de Boca de un cliente" },
     { tipo: "historia", img: "img/clientes/cliente-24.webp", alt: "Camiseta de un cliente" },

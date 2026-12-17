@@ -405,7 +405,7 @@
 
     <div id="tab-clientes" role="tabpanel" hidden>
       <div class="bar">
-        <h2>Clientes NYA <small id="cli-total" style="font:600 .9rem var(--body);color:var(--muted)"></small></h2>
+        <h2>Clientes NYA Fútbol <small id="cli-total" style="font:600 .9rem var(--body);color:var(--muted)"></small></h2>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn btn-ghost" id="cli-frase">+ Frase</button>
           <label class="btn btn-gold" for="cli-files" style="cursor:pointer">+ Agregar fotos</label>
@@ -1316,7 +1316,7 @@
     }
   });
 
-  // ---- Clientes NYA ----
+  // ---- Clientes NYA Fútbol ----
   let clientesL = [], clientesCargado = false, editCli = null, cliNueva = null;
   async function cargarClientes() {
     msg("cli-msg", "Cargando…");
@@ -1946,7 +1946,7 @@
   $("vt-graf").addEventListener("focusout", () => { $("vt-tip").hidden = true; });
 
   // ---- Filtros del catálogo ----
-  const FL_BASE = [["buscar", "Buscar"], ["marca", "Marca"], ["talle", "Talle"], ["precio", "Precio"], ["categoria", "Categoría (en Más filtros)"], ["gustados", "Más gustados en Instagram (en Más filtros)"]];
+  const FL_BASE = [["buscar", "Buscar"], ["marca", "Marca"], ["talle", "Talle"], ["precio", "Precio"], ["categoria", "Categoría (en Más filtros)"], ["gustados", "Más gustados en Instagram (abajo, en Contacto)"]];
   let filtrosCfg = { ocultos: [], extra: [] };
   async function cargarFiltros(silencioso) {
     if (!silencioso) msg("fl-msg", "Cargando…");
