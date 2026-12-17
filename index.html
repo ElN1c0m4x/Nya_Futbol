@@ -199,6 +199,8 @@
   .f-pill{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:.25em .5em .25em .85em;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);color:var(--text);font:600 .8rem var(--body);cursor:pointer}
   .f-pill span{font-size:1.1rem;line-height:1;color:var(--muted)}
   .f-pill:hover span{color:var(--text)}
+  .ver-mas{display:flex;justify-content:center;margin-top:22px}
+  .ver-mas .btn{min-width:min(100%,320px)}
   .empty{margin-top:22px;padding:28px 22px;border:1px dashed var(--line);border-radius:var(--radius);text-align:center;color:var(--muted)}
   .empty p+p{margin-top:6px}
   .empty a,.linkbtn{color:var(--gold);font:inherit;background:none;border:0;text-decoration:underline;cursor:pointer;padding:0}
@@ -611,7 +613,7 @@
   @keyframes lucesCorren{from{background-position:0 50%,22px 50%,44px 50%}to{background-position:66px 50%,88px 50%,110px 50%}}
   html.t-navidad .tema-bar{background:linear-gradient(100deg,#8e0b1b 0 30%,#d6322f 44%,#ff7a6b 50%,#d6322f 56%,#8e0b1b 70%) 0 0/300% 100%;animation:brilloBar 4.5s linear infinite;text-shadow:0 1px 2px rgba(0,0,0,.45);
     border-bottom:4px solid transparent;border-image:repeating-linear-gradient(135deg,#fff 0 7px,#d6322f 7px 14px,#fff 14px 21px,#1b8a5a 21px 28px) 4}
-  .adornos{position:absolute;left:0;right:0;top:100%;height:0;pointer-events:none}
+  .adornos{position:absolute;left:0;right:0;top:100%;height:90px;overflow:hidden;pointer-events:none}
   .adornos i{position:absolute;top:0;width:1.5px;height:var(--h);background:linear-gradient(rgba(255,255,255,.15),rgba(255,255,255,.5));transform-origin:50% 0;animation:hamaca var(--t,3s) ease-in-out infinite alternate}
   .adornos i::before{content:"";position:absolute;left:50%;bottom:-3px;width:7px;height:5px;margin-left:-3.5px;border-radius:2px 2px 0 0;background:#d4a64a}
   .adornos i::after{content:"";position:absolute;left:50%;top:calc(100% + 2px);width:var(--s,20px);height:var(--s,20px);margin-left:calc(var(--s,20px) / -2);border-radius:50%;
@@ -776,6 +778,7 @@
           </div>
           <div class="f-active" id="f-active"></div>
           <div class="grid" id="productos"></div>
+          <div class="ver-mas"><button type="button" class="btn btn-ghost" id="ver-mas" hidden></button></div>
           <div class="empty" id="f-empty" hidden>
             <p>No encontramos camisetas con esos filtros.</p>
             <p>Tenemos más de 1000 en stock: <a class="js-wa" data-msg="Hola, vi la web y no encontré la camiseta que busco" href="#">preguntanos por WhatsApp</a> o <button type="button" class="linkbtn" id="f-clear2">limpiá los filtros</button>.</p>
@@ -1210,6 +1213,7 @@
   const enTalle = (p, t) => !t || (t === "8–16" ? p.linea === "nino" : p.linea !== "nino");
   const conPrecio = productos.filter((p) => typeof p.precio === "number");
   const st = { q: "", cat: "todos", marcas: new Set(), talle: null, min: null, max: null, sort: "dest", extra: {} };
+  let verTodo = false;
 
   const grid = document.getElementById("productos");
   productos.forEach((p, i) => { p.i = i; });
@@ -1289,6 +1293,12 @@
     const set = new Set(vis);
     cards.forEach((c) => { c.hidden = !set.has(productos[c.dataset.i]); });
     orden.forEach((p) => grid.appendChild(cards[p.i]));
+    // Se ven 2 filas; el resto con "Ver todas"
+    const cols = Math.max(1, getComputedStyle(grid).gridTemplateColumns.split(" ").length);
+    const lim = verTodo ? Infinity : cols * 2;
+    orden.forEach((p, k) => { if (k >= lim) cards[p.i].hidden = true; });
+    $("ver-mas").hidden = orden.length <= lim;
+    $("ver-mas").textContent = `Ver todas las camisetas (${orden.length})`;
     document.getElementById("f-n").textContent = vis.length;
     document.getElementById("f-n2").textContent = vis.length + (vis.length === 1 ? " camiseta" : " camisetas");
     document.getElementById("f-empty").hidden = vis.length > 0;
@@ -1327,6 +1337,9 @@
   });
   document.getElementById("f-q").addEventListener("input", (e) => { st.q = e.target.value.trim(); update(); });
   document.getElementById("f-sort").addEventListener("change", (e) => { st.sort = e.target.value; update(); });
+  $("ver-mas").addEventListener("click", () => { verTodo = true; update(); });
+  let colsAntes = 0, rT;
+  addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(() => { const c = getComputedStyle(grid).gridTemplateColumns.split(" ").length; if (c !== colsAntes) { colsAntes = c; update(); } }, 150); });
   document.getElementById("f-active").addEventListener("click", (e) => {
     const k = e.target.closest(".f-pill")?.dataset.k;
     if (!k) return;
