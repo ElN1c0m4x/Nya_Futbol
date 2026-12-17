@@ -337,6 +337,9 @@
   .card-open .ver{position:absolute;left:10px;bottom:10px;padding:.35em .8em;border-radius:999px;background:rgba(11,11,12,.78);backdrop-filter:blur(6px);font:700 .72rem var(--body);letter-spacing:.04em;opacity:0;transform:translateY(4px);transition:.2s}
   .card-open:hover .ver,.card-open:focus-visible .ver{opacity:1;transform:none}
   .card-acts{margin-top:auto;display:flex;gap:8px}
+  .card.agotada{filter:grayscale(1) brightness(.62);pointer-events:none;cursor:not-allowed}
+  .card.agotada .card-acts .btn{flex:1}
+  .agot-tag{position:absolute;left:50%;top:50%;z-index:3;transform:translate(-50%,-50%) rotate(-8deg);padding:.4em 1em;border:2px solid #fff;border-radius:8px;background:rgba(0,0,0,.65);color:#fff;font:800 .95rem var(--body);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
   .card-acts .btn{margin:0}
   .card-acts .btn-gold{flex:1}
   .card-acts .add{flex:1;gap:8px;white-space:nowrap}
@@ -1197,6 +1200,8 @@
   const norm = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const enCat = (p, c) => c === "todos" || p.cat === c || (c === "retro" && p.retro);
   const conStock = (p) => p.stock && Object.keys(p.stock).length ? p.stock : null;
+  // Agotado: tiene stock cargado y ningún talle con unidades. Se ve en gris y no se puede abrir.
+  const agotado = (p) => { const s = conStock(p); return !!s && !Object.values(s).some((v) => v > 0); };
   const tallesTxt = (p) => {
     const st = conStock(p);
     if (st) { const d = Object.keys(st).filter((t) => st[t] > 0); return d.length ? "Talles " + esc(d.join(" ")) : '<span class="falta">Sin stock</span>'; }
@@ -1209,15 +1214,15 @@
   const grid = document.getElementById("productos");
   productos.forEach((p, i) => { p.i = i; });
   grid.innerHTML = productos.map((p, i) => `
-    <article class="card" id="p-${p.post}" data-i="${i}">
-      <button type="button" class="card-open" data-open="${i}" aria-label="Ver ${esc(p.nombre)} y elegir talle"><img class="foto" src="${esc(p.foto)}" alt="" width="1080" height="1350" ${i < 4 ? "" : 'loading="lazy"'} decoding="async"><span class="ver">Ver talles</span></button>
+    <article class="card${agotado(p) ? " agotada" : ""}" id="p-${p.post}" data-i="${i}"${agotado(p) ? ' aria-disabled="true"' : ""}>
+      <button type="button" class="card-open" data-open="${i}" aria-label="${agotado(p) ? esc(p.nombre) + ", sin stock" : "Ver " + esc(p.nombre) + " y elegir talle"}"${agotado(p) ? " disabled" : ""}>${agotado(p) ? '<span class="agot-tag">Sin stock</span>' : ""}<img class="foto" src="${esc(p.foto)}" alt="" width="1080" height="1350" ${i < 4 ? "" : 'loading="lazy"'} decoding="async"><span class="ver">Ver talles</span></button>
       <div class="card-body">
         ${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ""}
-        <span class="marca">${esc(p.marca || "Varias marcas")}</span>
+        ${p.marca ? `<span class="marca">${esc(p.marca)}</span>` : ""}
         <h3>${esc(p.nombre)}</h3>
         <p class="meta">${esc(p.detalle)} · ${tallesTxt(p)}</p>
         <p class="price">${typeof p.precio === "number" ? fmtPrecio(p.precio) + (descTransf() ? `<span class="precio-tr">${fmtPrecio(conDesc(p.precio))} con transferencia</span>` : "") : '<span class="falta">Precio a confirmar</span>'}</p>
-        <div class="card-acts"><button type="button" class="btn btn-gold add" data-open="${i}" aria-label="Agregar ${esc(p.nombre)} al carrito"><svg class="ico"><use href="#i-cart"/></svg> Agregar<span class="ac-txt"> al carrito</span></button></div>
+        <div class="card-acts">${agotado(p) ? '<button type="button" class="btn btn-ghost" disabled>Sin stock</button>' : `<button type="button" class="btn btn-gold add" data-open="${i}" aria-label="Agregar ${esc(p.nombre)} al carrito"><svg class="ico"><use href="#i-cart"/></svg> Agregar<span class="ac-txt"> al carrito</span></button>`}</div>
         ${p.ig ? `<a class="ig" href="https://www.instagram.com/nya_futbol/p/${esc(p.ig)}/" target="_blank" rel="noopener">Ver en Instagram</a>` : ""}
       </div>
     </article>`).join("");
@@ -1234,7 +1239,7 @@
     fp.innerHTML = '<span class="falta">Precios a confirmar</span>';
   }
 
-  const marcas = [...new Set(productos.map((p) => p.marca || "Varias marcas"))];
+  const marcas = [...new Set(productos.map((p) => p.marca).filter(Boolean))];
   // Filtros que se prenden/apagan y filtros propios, desde el panel (ajustes.filtros)
   const FCFG = (() => { try { return JSON.parse(ajustes.filtros || "{}") || {}; } catch (e) { return {}; } })();
   const OCULTOS = new Set(Array.isArray(FCFG.ocultos) ? FCFG.ocultos : []);
@@ -1242,7 +1247,7 @@
     .filter((f) => f && typeof f.nombre === "string" && f.nombre.trim() && Array.isArray(f.opciones))
     .map((f) => ({ nombre: f.nombre.trim(), opciones: f.opciones.map(String).filter(Boolean) }))
     .filter((f) => f.opciones.length);
-  document.querySelectorAll("#filters [data-f]").forEach((el) => { el.hidden = OCULTOS.has(el.dataset.f); });
+  document.querySelectorAll("#filters [data-f]").forEach((el) => { el.hidden = OCULTOS.has(el.dataset.f) || (el.dataset.f === "marca" && !marcas.length); });
   document.querySelector("#filters .f-mas").hidden = OCULTOS.has("categoria") && !EXTRA.length;
   $("ig-top-box").hidden = OCULTOS.has("gustados");
   const valorExtra = (p, n) => (p.extras || {})[n];
@@ -1250,7 +1255,7 @@
     EXTRA.every((f) => skip === "x:" + f.nombre || !(st.extra[f.nombre] && st.extra[f.nombre].size) || st.extra[f.nombre].has(valorExtra(p, f.nombre))) &&
     (skip === "q" || !st.q || norm(p.nombre + " " + p.detalle + " " + (p.marca || "")).includes(norm(st.q))) &&
     (skip === "cat" || enCat(p, st.cat)) &&
-    (skip === "marca" || !st.marcas.size || st.marcas.has(p.marca || "Varias marcas")) &&
+    (skip === "marca" || !st.marcas.size || st.marcas.has(p.marca)) &&
     (skip === "talle" || enTalle(p, st.talle)) &&
     (st.min === null || (typeof p.precio === "number" && p.precio >= st.min)) &&
     (st.max === null || (typeof p.precio === "number" && p.precio <= st.max));
@@ -1262,7 +1267,7 @@
       return `<li><button type="button" class="f-opt" data-cat="${esc(id)}" aria-pressed="${st.cat === id}"><span class="dot"></span>${esc(txt)}<span class="n">${n}</span></button></li>`;
     }).join("");
     document.getElementById("f-marca").innerHTML = marcas
-      .map((m) => [m, productos.filter((p) => pasa(p, "marca") && (p.marca || "Varias marcas") === m).length])
+      .map((m) => [m, productos.filter((p) => pasa(p, "marca") && p.marca === m).length])
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
       .map(([m, n]) => `<li><button type="button" class="f-opt" role="checkbox" data-marca="${esc(m)}" aria-checked="${st.marcas.has(m)}"><span class="box"></span>${esc(m)}<span class="n">${n}</span></button></li>`).join("");
     document.getElementById("f-extra").innerHTML = EXTRA.map((f) => `<div class="f-grupo"><p class="f-sub">${esc(f.nombre)}</p><ul class="f-list">${
@@ -1277,10 +1282,10 @@
 
   function update() {
     const vis = productos.filter((p) => pasa(p));
-    const orden = [...vis].sort((a, b) =>
+    const orden = [...vis].sort((a, b) => agotado(a) - agotado(b) || (
       st.sort === "likes" ? b.likes - a.likes :
       st.sort === "az" ? a.nombre.localeCompare(b.nombre, "es") :
-      st.sort === "precio-asc" ? (a.precio ?? Infinity) - (b.precio ?? Infinity) : a.i - b.i);
+      st.sort === "precio-asc" ? (a.precio ?? Infinity) - (b.precio ?? Infinity) : a.i - b.i));
     const set = new Set(vis);
     cards.forEach((c) => { c.hidden = !set.has(productos[c.dataset.i]); });
     orden.forEach((p) => grid.appendChild(cards[p.i]));
@@ -1421,6 +1426,7 @@
   }
   function abrirFicha(i) {
     const p = productos[i];
+    if (!p || agotado(p)) return;
     pmP = p; pmT = null; pmQ = 1;
     pmFotos = p.fotos && p.fotos.length ? p.fotos : [p.foto];
     $("pm-img").src = pmFotos[0];
@@ -1428,7 +1434,8 @@
     $("pm-thumbs").hidden = pmFotos.length < 2;
     $("pm-thumbs").innerHTML = pmFotos.length < 2 ? "" : pmFotos.map((f, k) =>
       `<button type="button" data-f="${k}" aria-current="${k === 0}" aria-label="Ver foto ${k + 1}"><img src="${esc(f)}" alt="" loading="lazy"></button>`).join("");
-    $("pm-marca").textContent = p.marca || "Varias marcas";
+    $("pm-marca").textContent = p.marca || "";
+    $("pm-marca").hidden = !p.marca;
     $("pm-name").textContent = p.nombre;
     $("pm-meta").textContent = p.detalle;
     $("pm-price").innerHTML = typeof p.precio === "number" ? fmtPrecio(p.precio) : '<span class="falta">Precio a confirmar</span>';
