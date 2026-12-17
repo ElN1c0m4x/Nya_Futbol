@@ -599,7 +599,7 @@
   html.t-anio .tema-bar{background:linear-gradient(100deg,#141416 30%,#3a2e14 50%,#141416 70%) 0 0/300% 100%;color:var(--gold);animation:brilloBar 5s linear infinite}
   html.t-pascua .tema-bar{background:linear-gradient(90deg,#f7b6c8,#c9b8f0,#b8e0d2);color:#2a1a33}
   @keyframes brilloBar{from{background-position:100% 0}to{background-position:-100% 0}}
-  .tema-fx{position:fixed;inset:0;z-index:25;pointer-events:none}
+  .tema-fx{position:fixed;left:0;top:0;z-index:25;pointer-events:none}
   html[class*="t-"] .top .logo{position:relative}
   html[class*="t-"] .top .logo::before{content:"";position:absolute;pointer-events:none;background:no-repeat center/contain}
   html.t-navidad .top .logo::before{left:-13px;top:-12px;width:28px;height:24px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 34'%3E%3Cpath d='M5 26C10 10 22 1 34 7c-4 5-6 11-4 19z' fill='%23d6322f'/%3E%3Crect x='2' y='23' width='33' height='9' rx='4.5' fill='%23fff'/%3E%3Ccircle cx='35' cy='7' r='4.5' fill='%23fff'/%3E%3C/svg%3E");transform:rotate(-20deg)}
@@ -1982,8 +1982,13 @@
     document.body.appendChild(c);
     const ctx = c.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1);
     let W = 0, H = 0;
-    const medir = () => { W = innerWidth; H = innerHeight; c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    // Tamaño CSS fijo = área que se dibuja (en celular la barra del navegador cambia el alto y estiraba el dibujo)
+    const medir = () => {
+      W = innerWidth; H = innerHeight; c.width = W * dpr; c.height = H * dpr;
+      c.style.width = W + "px"; c.style.height = H + "px"; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
     medir(); addEventListener("resize", medir);
+    if (window.visualViewport) visualViewport.addEventListener("resize", medir);
     const COL = colores || { nieve: ["#ffffff"], confeti: ["#d4a64a", "#f4f1ea", "#ffd34d", "#e2b75c", "#ff6b6b", "#6cb2e6"], huevos: ["#f7b6c8", "#b8e0d2", "#fde2a7", "#c9b8f0", "#a8d8f0"] }[tipo];
     const sube = tipo === "globos";
     const R = { nieve: [3.5, 6.5], huevos: [5, 4], corazones: [5, 4], pelotas: [5, 3], flores: [5, 3], globos: [9, 5] }[tipo] || [4, 4];
@@ -2045,7 +2050,7 @@
       if (!corre || !c.isConnected) return;
       ctx.clearRect(0, 0, W, H);
       // Nieve: no pasa del manto de nieve del pie de página
-      const tope = pie ? pie.getBoundingClientRect().top - 16 : H;
+      const tope = pie ? pie.getBoundingClientRect().top - 18 : H;
       if (tope <= 0) { requestAnimationFrame(cuadro); return; }
       const recorta = tope < H;
       if (recorta) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, tope); ctx.clip(); }
