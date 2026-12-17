@@ -600,10 +600,28 @@
   html.t-navidad .top .logo::before{left:-13px;top:-12px;width:28px;height:24px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 34'%3E%3Cpath d='M5 26C10 10 22 1 34 7c-4 5-6 11-4 19z' fill='%23d6322f'/%3E%3Crect x='2' y='23' width='33' height='9' rx='4.5' fill='%23fff'/%3E%3Ccircle cx='35' cy='7' r='4.5' fill='%23fff'/%3E%3C/svg%3E");transform:rotate(-20deg)}
   html.t-anio .top .logo::before{left:-8px;top:-16px;width:20px;height:24px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 34'%3E%3Cpath d='M15 4 27 31H3z' fill='%23d4a64a'/%3E%3Cpath d='M10 15h10M7 22h16' stroke='%231a1408' stroke-width='2.2'/%3E%3Ccircle cx='15' cy='4' r='3.5' fill='%23fff'/%3E%3C/svg%3E");transform:rotate(-18deg)}
   html.t-pascua .top .logo::before{left:0;top:-19px;width:30px;height:26px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 34'%3E%3Cg transform='rotate(-12 12 17)'%3E%3Cellipse cx='12' cy='17' rx='6' ry='15' fill='%23fff'/%3E%3Cellipse cx='12' cy='18' rx='3' ry='11' fill='%23f7b6c8'/%3E%3C/g%3E%3Cg transform='rotate(12 28 17)'%3E%3Cellipse cx='28' cy='17' rx='6' ry='15' fill='%23fff'/%3E%3Cellipse cx='28' cy='18' rx='3' ry='11' fill='%23f7b6c8'/%3E%3C/g%3E%3C/svg%3E")}
-  html.t-navidad header.top::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:12px;pointer-events:none;
-    background:radial-gradient(circle,#ff4d4d 0 3px,transparent 3.6px) 0 50%/66px 12px repeat-x,radial-gradient(circle,#3ecf8e 0 3px,transparent 3.6px) 22px 50%/66px 12px repeat-x,radial-gradient(circle,#ffd34d 0 3px,transparent 3.6px) 44px 50%/66px 12px repeat-x;
-    animation:luces 1.4s steps(2) infinite}
+  html.t-navidad header.top::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:16px;pointer-events:none;
+    background:radial-gradient(circle,#ff4d4d 0 4.2px,transparent 5px) 0 50%/66px 16px repeat-x,radial-gradient(circle,#3ecf8e 0 4.2px,transparent 5px) 22px 50%/66px 16px repeat-x,radial-gradient(circle,#ffd34d 0 4.2px,transparent 5px) 44px 50%/66px 16px repeat-x;
+    filter:drop-shadow(0 0 4px rgba(255,210,120,.9));animation:lucesCorren 1.8s steps(3) infinite}
   @keyframes luces{50%{filter:brightness(.5) saturate(.6)}}
+  /* Navidad reforzada: las luces "corren", barra con brillo y borde de bastón, bolas colgando, nieve en el pie */
+  @keyframes lucesCorren{from{background-position:0 50%,22px 50%,44px 50%}to{background-position:66px 50%,88px 50%,110px 50%}}
+  html.t-navidad .tema-bar{background:linear-gradient(100deg,#8e0b1b 0 30%,#d6322f 44%,#ff7a6b 50%,#d6322f 56%,#8e0b1b 70%) 0 0/300% 100%;animation:brilloBar 4.5s linear infinite;text-shadow:0 1px 2px rgba(0,0,0,.45);
+    border-bottom:4px solid transparent;border-image:repeating-linear-gradient(135deg,#fff 0 7px,#d6322f 7px 14px,#fff 14px 21px,#1b8a5a 21px 28px) 4}
+  .adornos{position:absolute;left:0;right:0;top:100%;height:0;pointer-events:none}
+  .adornos i{position:absolute;top:0;width:1.5px;height:var(--h);background:linear-gradient(rgba(255,255,255,.15),rgba(255,255,255,.5));transform-origin:50% 0;animation:hamaca var(--t,3s) ease-in-out infinite alternate}
+  .adornos i::before{content:"";position:absolute;left:50%;bottom:-3px;width:7px;height:5px;margin-left:-3.5px;border-radius:2px 2px 0 0;background:#d4a64a}
+  .adornos i::after{content:"";position:absolute;left:50%;top:calc(100% + 2px);width:var(--s,20px);height:var(--s,20px);margin-left:calc(var(--s,20px) / -2);border-radius:50%;
+    background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.85) 0 9%,var(--c) 38%,color-mix(in srgb,var(--c) 55%,#000) 100%);box-shadow:0 0 14px color-mix(in srgb,var(--c) 70%,transparent)}
+  @keyframes hamaca{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+  @media (max-width:700px){.adornos i:nth-child(n+3){display:none}}
+  html.t-navidad .deco.in{opacity:.5;filter:drop-shadow(0 0 6px currentColor)}
+  html.t-navidad footer.site{position:relative;margin-top:22px}
+  html.t-navidad footer.site::before{content:"";position:absolute;left:0;right:0;top:-22px;height:26px;pointer-events:none;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 26' preserveAspectRatio='none'%3E%3Cpath d='M0 26V14c14-10 26-12 40-6s24 8 38 0 28-12 44-4 26 10 40 2 30-10 44-2 22 8 34 4v18z' fill='%23f4f6fa'/%3E%3C/svg%3E") 0 0/480px 26px repeat-x;filter:drop-shadow(0 -2px 4px rgba(170,200,255,.35))}
+  html.t-navidad footer.site{border-top-color:#f4f6fa}
+  html.t-navidad .card:hover{box-shadow:0 0 0 1px rgba(214,50,47,.45),0 14px 34px rgba(214,50,47,.22)}
+  @media (prefers-reduced-motion:reduce){html.t-navidad header.top::after,html.t-navidad .tema-bar,.adornos i{animation:none}}
   html.t-anio header.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--gold),#fff,var(--gold),transparent) 0 0/40% 100% no-repeat;animation:brilloLinea 3s linear infinite}
   @keyframes brilloLinea{from{background-position:-60% 0}to{background-position:160% 0}}
   html.t-pascua header.top::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:8px;pointer-events:none;
@@ -1819,7 +1837,7 @@
     const root = document.documentElement;
     [...root.classList].filter((c) => c.startsWith("t-")).forEach((c) => root.classList.remove(c));
     ["--tb", "--tc", "--tl1", "--tl2", "--tl3", "--tacc"].forEach((v) => root.style.removeProperty(v));
-    document.querySelectorAll(".tema-fx, .deco-capa").forEach((e) => e.remove());
+    document.querySelectorAll(".tema-fx, .deco-capa, .adornos").forEach((e) => e.remove());
     document.querySelectorAll(".con-deco").forEach((e) => e.classList.remove("con-deco"));
     $("tema-bar").hidden = true;
   }
@@ -1847,6 +1865,11 @@
     bar.textContent = texto;
     bar.hidden = false;
     decorar(t);
+    if (t === "navidad") {
+      // Bolas que cuelgan de las luces del menú (izq. y der., lejos del contenido)
+      const B = [["left:2.5%", 34, 20, "#d6322f", 2.8], ["right:3%", 46, 22, "#d4a64a", 3.4], ["left:7.5%", 22, 16, "#1b8a5a", 3.1], ["right:8.5%", 28, 17, "#6cb2e6", 2.6]];
+      document.querySelector("header.top").insertAdjacentHTML("beforeend", `<div class="adornos" aria-hidden="true">${B.map(([pos, h, sz, c, tt]) => `<i style="${pos};--h:${h}px;--s:${sz}px;--c:${c};--t:${tt}s"></i>`).join("")}</div>`);
+    }
     if (T.fx && !matchMedia("(prefers-reduced-motion: reduce)").matches) particulas(T.fx, T.col);
   }
   // ---- Dibujos de fondo según la fecha: aparecen (se dibujan) a medida que bajás ----
@@ -1965,7 +1988,8 @@
       if (v === 1) { g.beginPath(); g.arc(0, 0, 4, 0, 6.28); g.fill(); }
       return k;
     });
-    const ps = Array.from({ length: innerWidth < 700 ? (sube ? 12 : 26) : (sube ? 20 : 50) }, () => nueva(true));
+    const nieve = tipo === "nieve";
+    const ps = Array.from({ length: innerWidth < 700 ? (sube ? 12 : nieve ? 42 : 26) : (sube ? 20 : nieve ? 85 : 50) }, () => nueva(true));
     const forma = {
       nieve: (p) => {
         if (p.v < 0) { ctx.beginPath(); ctx.arc(0, 0, p.r * 0.35, 0, 6.28); ctx.fill(); return; }
