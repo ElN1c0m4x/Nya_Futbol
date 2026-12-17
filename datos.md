@@ -91,6 +91,7 @@ Confirmar con el dueño que tiene estos modelos en stock y si prefiere fotos pro
 
 ## Fotos del inicio (actualizado)
 - El carrusel usa 4 camisetas completas con fondo transparente que pasó el usuario: River titular, Boca titular, Argentina y Real Madrid (`img/hero/`). Confirmar con el dueño que tiene esos modelos.
+- Fondo de la página (`img/fondo/estadio-*.webp`): foto de estadio de noche que pasó el usuario (`referencias/football-stadium-night.jpg`), origen desconocido. Confirmar que tiene licencia de uso comercial.
 
 ## Pendientes del dueño (cambios de diciembre)
 - Correo de contacto: falta (aparece "A confirmar" en la burbuja de contacto).
